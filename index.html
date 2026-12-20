@@ -2461,5 +2461,34 @@
     })();
 
   </script>
+  <script>
+    // 쿠팡 파트너스 · 토스쇼핑 링크 클릭 수 집계 (이동은 막지 않음)
+    (function initAffiliateClickTracking() {
+      function trackAffiliateClick(ev) {
+        const target = ev.target;
+        const link = target && target.closest ? target.closest("a[href]") : null;
+        if (!link) return;
+        const href = link.getAttribute("href") || "";
+        let eventName = null;
+        if (href.indexOf("link.coupang.com") !== -1) eventName = "coupang_click";
+        else if (href.indexOf("toss.shopping") !== -1) eventName = "toss_click";
+        if (!eventName) return;
+        try {
+          const body = JSON.stringify({ event: eventName });
+          if (navigator.sendBeacon) {
+            navigator.sendBeacon("/api/track", new Blob([body], { type: "application/json" }));
+          } else if (window.fetch) {
+            fetch("/api/track", {
+              method: "POST",
+              keepalive: true,
+              headers: { "Content-Type": "application/json" },
+              body: body,
+            }).catch(function () {});
+          }
+        } catch (_) {}
+      }
+      document.addEventListener("click", trackAffiliateClick, true);
+    })();
+  </script>
 </body>
 </html>

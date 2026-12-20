@@ -5,12 +5,17 @@ import sqlite3
 from datetime import datetime
 from string import Template
 from xml.sax.saxutils import escape as xml_escape
+from zoneinfo import ZoneInfo
 from flask import Flask, Response, jsonify, request, send_from_directory
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 app = Flask(__name__)
 DB_PATH = os.path.join(os.environ.get("DATA_DIR", "."), "site.db")
 POSTS_DATA_PATH = os.path.join(BASE_DIR, "posts_data.json")
+KST = ZoneInfo("Asia/Seoul")
+BOT_UA_KEYWORDS = ("bot", "crawler", "spider", "render", "curl", "python-requests")
+STAT_COLUMNS = ("page_views", "magazine_views", "coupang_clicks", "toss_clicks")
+TRACK_EVENTS = {"coupang_click": "coupang_clicks", "toss_click": "toss_clicks"}
 
 SITE_URL = "https://monstercamping.kr"
 BRAND_NAME = "몬스터 캠핑 & 동행 카라반"
@@ -146,6 +151,27 @@ def get_db():
     return conn
 
 
+def kst_today():
+    return datetime.now(KST).strftime("%Y-%m-%d")
+
+
+def is_bot_request():
+    ua = (request.headers.get("User-Agent") or "").lower()
+    return any(keyword in ua for keyword in BOT_UA_KEYWORDS)
+
+
+def increment_daily_stat(column):
+    if column not in STAT_COLUMNS:
+        raise ValueError(column)
+    day = kst_today()
+    with get_db() as conn:
+        conn.execute(
+            f"INSERT INTO daily_stats (day, {column}) VALUES (?, 1) "
+            f"ON CONFLICT(day) DO UPDATE SET {column} = {column} + 1",
+            (day,),
+        )
+
+
 def init_db():
     os.makedirs(os.path.dirname(DB_PATH) or ".", exist_ok=True)
     with get_db() as conn:
@@ -204,6 +230,17 @@ def init_db():
                 car_type TEXT NOT NULL,
                 content TEXT NOT NULL,
                 created_at TEXT NOT NULL
+            )
+            """
+        )
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS daily_stats (
+                day TEXT PRIMARY KEY,
+                page_views INTEGER DEFAULT 0,
+                magazine_views INTEGER DEFAULT 0,
+                coupang_clicks INTEGER DEFAULT 0,
+                toss_clicks INTEGER DEFAULT 0
             )
             """
         )
@@ -456,8 +493,45 @@ def create_post():
     return jsonify(ok=True, id=slug, posts=fetch_posts())
 
 
+@app.post("/api/track")
+def track_affiliate_click():
+    data = request.get_json(silent=True, force=True) or {}
+    event = data.get("event") if isinstance(data, dict) else None
+    event = event.strip() if isinstance(event, str) else ""
+    column = TRACK_EVENTS.get(event)
+    if not column:
+        return jsonify(ok=False, error="event must be coupang_click or toss_click"), 400
+    increment_daily_stat(column)
+    return jsonify(ok=True, event=event, day=kst_today())
+
+
+@app.get("/api/stats")
+def get_daily_stats():
+    today = kst_today()
+    with get_db() as conn:
+        rows = conn.execute(
+            "SELECT day, page_views, magazine_views, coupang_clicks, toss_clicks "
+            "FROM daily_stats ORDER BY day DESC LIMIT 14"
+        ).fetchall()
+        today_row = conn.execute(
+            "SELECT day, page_views, magazine_views, coupang_clicks, toss_clicks "
+            "FROM daily_stats WHERE day = ?",
+            (today,),
+        ).fetchone()
+    today_totals = dict(today_row) if today_row else {
+        "day": today,
+        "page_views": 0,
+        "magazine_views": 0,
+        "coupang_clicks": 0,
+        "toss_clicks": 0,
+    }
+    return jsonify(ok=True, today=today_totals, days=[dict(r) for r in rows])
+
+
 @app.get("/")
 def serve_home():
+    if not is_bot_request():
+        increment_daily_stat("page_views")
     with open(os.path.join(BASE_DIR, "index.html"), "r", encoding="utf-8") as f:
         html_str = f.read()
     posts = fetch_posts()
@@ -885,6 +959,8 @@ def serve_magazine_post(slug):
     post = fetch_post_by_slug(slug)
     if not post:
         return Response(NOT_FOUND_TEMPLATE.substitute(), status=404, mimetype="text/html; charset=utf-8")
+    if not is_bot_request():
+        increment_daily_stat("magazine_views")
     return Response(render_magazine_page(post), mimetype="text/html; charset=utf-8")
 
 
