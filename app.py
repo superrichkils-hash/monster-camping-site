@@ -2,6 +2,10 @@ import html
 import json
 import os
 import sqlite3
+import threading
+import time
+import urllib.parse
+import urllib.request
 from datetime import datetime
 from string import Template
 from xml.sax.saxutils import escape as xml_escape
@@ -16,6 +20,21 @@ KST = ZoneInfo("Asia/Seoul")
 BOT_UA_KEYWORDS = ("bot", "crawler", "spider", "render", "curl", "python-requests")
 STAT_COLUMNS = ("page_views", "magazine_views", "coupang_clicks", "toss_clicks")
 TRACK_EVENTS = {"coupang_click": "coupang_clicks", "toss_click": "toss_clicks"}
+# Daily stats live permanently in the Google Sheet "monstercamping-stats" (tab: stats),
+# reached through the Apps Script web app "monstercamping-stats-api". Render free-plan
+# instances have an ephemeral disk, so SQLite alone loses stats on every restart/redeploy.
+# Local SQLite (stats_pending) only queues increments that are not acknowledged yet, so a
+# slow or unreachable store never slows down page views.
+STATS_API_URL = os.environ.get(
+    "STATS_API_URL",
+    "https://script.google.com/macros/s/AKfycbwadVS1cq8lMp--im7XW5QSvakxD7IchcTeSNAmoDgO_CbSifX-9V5c_2hT-URTC3g2/exec",
+)
+STATS_API_TOKEN = os.environ.get("STATS_API_TOKEN", "mcstats-7Hq2Lz9Kx4Wt")
+STATS_API_TIMEOUT = float(os.environ.get("STATS_API_TIMEOUT", "12"))
+STATS_CACHE_TTL = float(os.environ.get("STATS_CACHE_TTL", "15"))
+_stats_cache = {"ts": 0.0, "days": None}
+_stats_cache_lock = threading.Lock()
+_stats_flush_lock = threading.Lock()
 
 SITE_URL = "https://monstercamping.kr"
 BRAND_NAME = "몬스터 캠핑 & 동행 카라반"
@@ -160,16 +179,136 @@ def is_bot_request():
     return any(keyword in ua for keyword in BOT_UA_KEYWORDS)
 
 
+def _stats_api_get(days=14):
+    """Read the latest daily stats from the persistent Apps Script store."""
+    if not STATS_API_URL:
+        return None
+    query = urllib.parse.urlencode({"token": STATS_API_TOKEN, "action": "stats", "days": days})
+    req = urllib.request.Request(f"{STATS_API_URL}?{query}", headers={"Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=STATS_API_TIMEOUT) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except Exception:
+        return None
+    if not isinstance(data, dict) or not data.get("ok") or not isinstance(data.get("days"), list):
+        return None
+    cleaned = []
+    for row in data["days"]:
+        if not isinstance(row, dict) or not row.get("day"):
+            continue
+        cleaned.append({
+            "day": str(row["day"]),
+            "page_views": int(row.get("page_views") or 0),
+            "magazine_views": int(row.get("magazine_views") or 0),
+            "coupang_clicks": int(row.get("coupang_clicks") or 0),
+            "toss_clicks": int(row.get("toss_clicks") or 0),
+        })
+    return cleaned
+
+
+def _stats_api_post(day, deltas):
+    """Add deltas for one day to the persistent Apps Script store."""
+    if not STATS_API_URL:
+        return None
+    payload = {"token": STATS_API_TOKEN, "day": day}
+    for col, value in deltas.items():
+        if int(value) > 0:
+            payload[col] = int(value)
+    req = urllib.request.Request(
+        STATS_API_URL,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=STATS_API_TIMEOUT) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except Exception:
+        return None
+    return data if isinstance(data, dict) and data.get("ok") else None
+
+
+def _read_pending_stats():
+    try:
+        with get_db() as conn:
+            rows = conn.execute(
+                "SELECT day, page_views, magazine_views, coupang_clicks, toss_clicks FROM stats_pending"
+            ).fetchall()
+    except sqlite3.Error:
+        return {}
+    return {r["day"]: {c: int(r[c] or 0) for c in STAT_COLUMNS} for r in rows}
+
+
+def _cache_add_row(row):
+    """Merge an authoritative row from the persistent store into the read cache."""
+    with _stats_cache_lock:
+        cached = _stats_cache["days"]
+        if cached is None:
+            return
+        for i, existing in enumerate(cached):
+            if existing["day"] == row["day"]:
+                cached[i] = row
+                return
+        cached.append(row)
+        cached.sort(key=lambda r: r["day"], reverse=True)
+
+
+def _flush_stats_pending():
+    """Push queued stat increments to the persistent store (runs in a background thread)."""
+    if not _stats_flush_lock.acquire(timeout=10):
+        return
+    try:
+        while True:
+            pending = _read_pending_stats()
+            if not pending:
+                return
+            for day, deltas in pending.items():
+                sent = {col: val for col, val in deltas.items() if val > 0}
+                if not sent:
+                    with get_db() as conn:
+                        conn.execute("DELETE FROM stats_pending WHERE day = ?", (day,))
+                    continue
+                res = _stats_api_post(day, sent)
+                if not res:
+                    return  # store unreachable: keep queued, retry on the next increment
+                with get_db() as conn:
+                    for col, val in sent.items():
+                        conn.execute(
+                            f"UPDATE stats_pending SET {col} = MAX({col} - ?, 0) WHERE day = ?",
+                            (val, day),
+                        )
+                    conn.execute(
+                        "DELETE FROM stats_pending WHERE day = ? AND page_views <= 0 "
+                        "AND magazine_views <= 0 AND coupang_clicks <= 0 AND toss_clicks <= 0",
+                        (day,),
+                    )
+                row = res.get("row")
+                if isinstance(row, dict) and row.get("day"):
+                    _cache_add_row({
+                        "day": str(row["day"]),
+                        "page_views": int(row.get("page_views") or 0),
+                        "magazine_views": int(row.get("magazine_views") or 0),
+                        "coupang_clicks": int(row.get("coupang_clicks") or 0),
+                        "toss_clicks": int(row.get("toss_clicks") or 0),
+                    })
+    finally:
+        _stats_flush_lock.release()
+
+
 def increment_daily_stat(column):
     if column not in STAT_COLUMNS:
         raise ValueError(column)
     day = kst_today()
-    with get_db() as conn:
-        conn.execute(
-            f"INSERT INTO daily_stats (day, {column}) VALUES (?, 1) "
-            f"ON CONFLICT(day) DO UPDATE SET {column} = {column} + 1",
-            (day,),
-        )
+    try:
+        with get_db() as conn:
+            conn.execute(
+                f"INSERT INTO stats_pending (day, {column}) VALUES (?, 1) "
+                f"ON CONFLICT(day) DO UPDATE SET {column} = {column} + 1",
+                (day,),
+            )
+    except sqlite3.Error:
+        return
+    threading.Thread(target=_flush_stats_pending, daemon=True).start()
 
 
 def init_db():
@@ -241,6 +380,17 @@ def init_db():
                 magazine_views INTEGER DEFAULT 0,
                 coupang_clicks INTEGER DEFAULT 0,
                 toss_clicks INTEGER DEFAULT 0
+            )
+            """
+        )
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS stats_pending (
+                day TEXT PRIMARY KEY,
+                page_views INTEGER NOT NULL DEFAULT 0,
+                magazine_views INTEGER NOT NULL DEFAULT 0,
+                coupang_clicks INTEGER NOT NULL DEFAULT 0,
+                toss_clicks INTEGER NOT NULL DEFAULT 0
             )
             """
         )
@@ -508,24 +658,46 @@ def track_affiliate_click():
 @app.get("/api/stats")
 def get_daily_stats():
     today = kst_today()
-    with get_db() as conn:
-        rows = conn.execute(
-            "SELECT day, page_views, magazine_views, coupang_clicks, toss_clicks "
-            "FROM daily_stats ORDER BY day DESC LIMIT 14"
-        ).fetchall()
-        today_row = conn.execute(
-            "SELECT day, page_views, magazine_views, coupang_clicks, toss_clicks "
-            "FROM daily_stats WHERE day = ?",
-            (today,),
-        ).fetchone()
-    today_totals = dict(today_row) if today_row else {
+    with _stats_cache_lock:
+        cached = _stats_cache["days"]
+        fresh = cached is not None and (time.time() - _stats_cache["ts"]) < STATS_CACHE_TTL
+    if not fresh:
+        fetched = _stats_api_get(14)
+        if fetched is not None:
+            with _stats_cache_lock:
+                _stats_cache["days"] = fetched
+                _stats_cache["ts"] = time.time()
+                cached = fetched
+        elif cached is None:
+            cached = []
+
+    merged = {}
+    with _stats_cache_lock:
+        snapshot = [dict(r) for r in (cached or [])]
+    for row in snapshot:
+        merged[row["day"]] = row
+    for day, delta in _read_pending_stats().items():
+        base = merged.get(day) or {
+            "day": day,
+            "page_views": 0,
+            "magazine_views": 0,
+            "coupang_clicks": 0,
+            "toss_clicks": 0,
+        }
+        for col in STAT_COLUMNS:
+            base[col] = int(base.get(col) or 0) + int(delta.get(col) or 0)
+        merged[day] = base
+
+    days = sorted(merged.values(), key=lambda r: r["day"], reverse=True)[:14]
+    today_totals = dict(merged.get(today) or {
         "day": today,
         "page_views": 0,
         "magazine_views": 0,
         "coupang_clicks": 0,
         "toss_clicks": 0,
-    }
-    return jsonify(ok=True, today=today_totals, days=[dict(r) for r in rows])
+    })
+    today_totals["day"] = today
+    return jsonify(ok=True, today=today_totals, days=days)
 
 
 @app.get("/")
