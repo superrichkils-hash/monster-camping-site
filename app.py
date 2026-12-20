@@ -746,6 +746,23 @@ MAGAZINE_TEMPLATE = Template("""<!DOCTYPE html>
     .affiliate-card .badge { align-self: flex-start; }
     .affiliate-card h3 { margin: 0; font-size: 18px; line-height: 1.4; }
     .affiliate-card .tagline { margin: 0; font-size: 15px; color: var(--muted); }
+    .affiliate-card .price {
+      margin: 0;
+      color: var(--accent);
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.4;
+    }
+    .affiliate-card .price .discount {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 8px;
+      border-radius: 6px;
+      background: rgba(27, 77, 62, 0.1);
+      font-size: 13px;
+      font-weight: 700;
+      vertical-align: 1px;
+    }
     .btn-primary, .btn-secondary {
       display: flex;
       align-items: center;
@@ -836,15 +853,39 @@ MAGAZINE_TEMPLATE = Template("""<!DOCTYPE html>
         <div class="affiliate-grid">
           <div class="affiliate-card">
             <span class="badge">쿠팡 파트너스</span>
+            <h3>플렉스몰 차량용 냉장고·온장고 16L</h3>
+            <p class="price">159,000원<span class="discount">50% 할인</span></p>
+            <a class="btn-primary" style="margin-top:auto;" href="https://link.coupang.com/a/jC33m0QsDc" target="_blank" rel="noopener">쿠팡 특가 보러가기</a>
+          </div>
+          <div class="affiliate-card">
+            <span class="badge">쿠팡 파트너스</span>
+            <h3>카템 베이직 차박 자충매트 CT223 스웨이드</h3>
+            <p class="price">63,400원</p>
+            <a class="btn-primary" style="margin-top:auto;" href="https://link.coupang.com/a/jC4jxu2WrY" target="_blank" rel="noopener">쿠팡 특가 보러가기</a>
+          </div>
+          <div class="affiliate-card">
+            <span class="badge">쿠팡 파트너스</span>
+            <h3>12V 차량용 차박 전기 매트</h3>
+            <p class="price">82,420원<span class="discount">16% 할인</span></p>
+            <a class="btn-primary" style="margin-top:auto;" href="https://link.coupang.com/a/jC4uF53ay4" target="_blank" rel="noopener">쿠팡 특가 보러가기</a>
+          </div>
+          <div class="affiliate-card">
+            <span class="badge">쿠팡 파트너스</span>
+            <h3>아이카 차량용 3구 시거잭 멀티소켓</h3>
+            <p class="price">9,200원<span class="discount">54% 할인</span></p>
+            <a class="btn-primary" style="margin-top:auto;" href="https://link.coupang.com/a/jC4ASb1bZ6" target="_blank" rel="noopener">쿠팡 특가 보러가기</a>
+          </div>
+          <div class="affiliate-card">
+            <span class="badge">쿠팡 파트너스</span>
             <h3>오늘의 쿠팡 추천 특가</h3>
             <p class="tagline">대표님 엄선 특가 상품 바로가기</p>
-            <a class="btn-primary" href="https://link.coupang.com/a/jCFrIZXU6u" target="_blank" rel="noopener">쿠팡 특가 보러가기</a>
+            <a class="btn-primary" style="margin-top:auto;" href="https://link.coupang.com/a/jCFrIZXU6u" target="_blank" rel="noopener">쿠팡 특가 보러가기</a>
           </div>
           <div class="affiliate-card">
             <span class="badge">토스쇼핑 쉐어링크</span>
             <h3>에브리워터 무라벨, 500ml, 40개</h3>
             <p class="tagline">국산생수 2위 · 평점 4.8 (리뷰 7.9만+)</p>
-            <a class="btn-primary" href="https://toss.shopping/_m/t5pXB7jg" target="_blank" rel="noopener">토스 특가 보러가기</a>
+            <a class="btn-primary" style="margin-top:auto;" href="https://toss.shopping/_m/t5pXB7jg" target="_blank" rel="noopener">토스 특가 보러가기</a>
           </div>
         </div>
         <p class="small" style="margin:10px 0 0;">※ 이 포스팅은 쿠팡 파트너스 및 토스쇼핑 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>

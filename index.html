@@ -319,6 +319,16 @@
       .grid-3 { grid-template-columns: repeat(3, 1fr); }
     }
 
+    .grid-4 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 600px) {
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+
     .grid-2 {
       display: grid;
       grid-template-columns: 1fr;
@@ -362,6 +372,25 @@
       margin: 0;
       color: var(--muted);
       font-size: 14px;
+    }
+
+    .card .price {
+      margin: 0;
+      color: var(--accent);
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.4;
+    }
+
+    .card .price .discount {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 8px;
+      border-radius: 6px;
+      background: rgba(27, 77, 62, 0.1);
+      font-size: 13px;
+      font-weight: 700;
+      vertical-align: 1px;
     }
 
     .spec-list {
@@ -1488,8 +1517,34 @@
         <h2>오늘의 특가 · 추천 아이템</h2>
         <span class="muted-note">차박·캠핑·화제 추천템 바로가기</span>
       </div>
-      <div class="grid-3">
+      <div class="grid-4" aria-label="차박 추천템 4종">
         <div class="card" style="border-color:rgba(27,77,62,0.35);background:#FFFFFF;">
+          <span class="badge">쿠팡 파트너스</span>
+          <h3>플렉스몰 차량용 냉장고·온장고 16L</h3>
+          <p class="price">159,000원<span class="discount">50% 할인</span></p>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://link.coupang.com/a/jC33m0QsDc" target="_blank" rel="noopener">쿠팡 특가 보러가기</a>
+        </div>
+        <div class="card" style="border-color:rgba(27,77,62,0.35);background:#FFFFFF;">
+          <span class="badge">쿠팡 파트너스</span>
+          <h3>카템 베이직 차박 자충매트 CT223 스웨이드</h3>
+          <p class="price">63,400원</p>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://link.coupang.com/a/jC4jxu2WrY" target="_blank" rel="noopener">쿠팡 특가 보러가기</a>
+        </div>
+        <div class="card" style="border-color:rgba(27,77,62,0.35);background:#FFFFFF;">
+          <span class="badge">쿠팡 파트너스</span>
+          <h3>12V 차량용 차박 전기 매트</h3>
+          <p class="price">82,420원<span class="discount">16% 할인</span></p>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://link.coupang.com/a/jC4uF53ay4" target="_blank" rel="noopener">쿠팡 특가 보러가기</a>
+        </div>
+        <div class="card" style="border-color:rgba(27,77,62,0.35);background:#FFFFFF;">
+          <span class="badge">쿠팡 파트너스</span>
+          <h3>아이카 차량용 3구 시거잭 멀티소켓</h3>
+          <p class="price">9,200원<span class="discount">54% 할인</span></p>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://link.coupang.com/a/jC4ASb1bZ6" target="_blank" rel="noopener">쿠팡 특가 보러가기</a>
+        </div>
+      </div>
+      <div class="grid-3" style="margin-top:12px;">
+        <div class="card">
           <span class="badge">쿠팡 추천템</span>
           <h3>SLS 공중부양 무중력 데스크 토이</h3>
           <p class="tagline">쇼츠 화제 아이템 · 35,000원</p>
@@ -1508,7 +1563,7 @@
           <a class="btn btn-primary" style="margin-top:auto;" href="https://link.coupang.com/a/jCFrIZXU6u" target="_blank" rel="noopener">쿠팡 특가 보러가기</a>
         </div>
       </div>
-      <p class="muted-note" style="margin:8px 0 0;font-size:12px;">※ 위 추천 배너는 쿠팡 파트너스 및 토스쇼핑 쉐어링크 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.</p>
+      <p class="muted-note" style="margin:8px 0 0;font-size:13px;">※ 이 포스팅은 쿠팡 파트너스 및 토스쇼핑 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
 
       <div class="sec-head">
         <h2>공식 쇼핑몰 · 채널 바로가기</h2>
