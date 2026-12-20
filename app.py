@@ -676,7 +676,10 @@ def get_daily_stats():
         snapshot = [dict(r) for r in (cached or [])]
     for row in snapshot:
         merged[row["day"]] = row
-    for day, delta in _read_pending_stats().items():
+    pending = _read_pending_stats()
+    if pending:
+        threading.Thread(target=_flush_stats_pending, daemon=True).start()
+    for day, delta in pending.items():
         base = merged.get(day) or {
             "day": day,
             "page_views": 0,
