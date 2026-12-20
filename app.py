@@ -718,14 +718,34 @@ MAGAZINE_TEMPLATE = Template("""<!DOCTYPE html>
       color: var(--accent);
     }
     .faq-item p { margin: 0; }
-    .cta-box, .place-box {
+    .cta-box, .place-box, .affiliate-box {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 20px 18px;
       margin-top: 30px;
     }
-    .cta-box h2, .place-box h2 { margin-top: 0; }
+    .cta-box h2, .place-box h2, .affiliate-box h2 { margin-top: 0; }
+    .affiliate-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 600px) {
+      .affiliate-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .affiliate-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .affiliate-card .badge { align-self: flex-start; }
+    .affiliate-card h3 { margin: 0; font-size: 18px; line-height: 1.4; }
+    .affiliate-card .tagline { margin: 0; font-size: 15px; color: var(--muted); }
     .btn-primary, .btn-secondary {
       display: flex;
       align-items: center;
@@ -811,6 +831,24 @@ MAGAZINE_TEMPLATE = Template("""<!DOCTYPE html>
         <p class="small">※ 내비게이션이 회사 뒤쪽으로 안내할 수 있으니, 꼭 대로변 현대오일뱅크 옆으로 들어와 주세요.</p>
         <a class="btn-secondary" href="$map_url" target="_blank" rel="noopener">네이버 지도로 보기</a>
       </section>
+      <section class="affiliate-box" aria-label="오늘의 특가 추천 아이템">
+        <h2>오늘의 특가 · 추천 아이템</h2>
+        <div class="affiliate-grid">
+          <div class="affiliate-card">
+            <span class="badge">쿠팡 파트너스</span>
+            <h3>오늘의 쿠팡 추천 특가</h3>
+            <p class="tagline">대표님 엄선 특가 상품 바로가기</p>
+            <a class="btn-primary" href="https://link.coupang.com/a/jCFrIZXU6u" target="_blank" rel="noopener">쿠팡 특가 보러가기</a>
+          </div>
+          <div class="affiliate-card">
+            <span class="badge">토스쇼핑 쉐어링크</span>
+            <h3>에브리워터 무라벨, 500ml, 40개</h3>
+            <p class="tagline">국산생수 2위 · 평점 4.8 (리뷰 7.9만+)</p>
+            <a class="btn-primary" href="https://toss.shopping/_m/t5pXB7jg" target="_blank" rel="noopener">토스 특가 보러가기</a>
+          </div>
+        </div>
+        <p class="small" style="margin:10px 0 0;">※ 이 포스팅은 쿠팡 파트너스 및 토스쇼핑 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+      </section>
       <nav class="bottom-nav">
         <a class="btn-secondary" href="/">← 홈으로 돌아가기</a>
       </nav>
@@ -821,6 +859,35 @@ MAGAZINE_TEMPLATE = Template("""<!DOCTYPE html>
       몬스터 캠핑 &amp; 동행 카라반 · 김상길 대표 · 경남 김해시 호계로 277 (대로변 현대오일뱅크 옆)
     </div>
   </footer>
+  <script>
+    // 쿠팡 파트너스 · 토스쇼핑 링크 클릭 수 집계 (이동은 막지 않음)
+    (function initAffiliateClickTracking() {
+      function trackAffiliateClick(ev) {
+        const target = ev.target;
+        const link = target && target.closest ? target.closest("a[href]") : null;
+        if (!link) return;
+        const href = link.getAttribute("href") || "";
+        let eventName = null;
+        if (href.indexOf("link.coupang.com") !== -1) eventName = "coupang_click";
+        else if (href.indexOf("toss.shopping") !== -1) eventName = "toss_click";
+        if (!eventName) return;
+        try {
+          const body = JSON.stringify({ event: eventName });
+          if (navigator.sendBeacon) {
+            navigator.sendBeacon("/api/track", new Blob([body], { type: "application/json" }));
+          } else if (window.fetch) {
+            fetch("/api/track", {
+              method: "POST",
+              keepalive: true,
+              headers: { "Content-Type": "application/json" },
+              body: body,
+            }).catch(function () {});
+          }
+        } catch (_) {}
+      }
+      document.addEventListener("click", trackAffiliateClick, true);
+    })();
+  </script>
 </body>
 </html>
 """)
