@@ -1,0 +1,2450 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>몬스터 캠핑 &amp; 동행 카라반</title>
+  <meta name="description" content="5.8만 유튜버 직영 스타리아 EV·하이브리드 캠핑카 개조, 오프로드 캠핑트레일러, 동행 정박형 카라반 맞춤 제작 및 공식 매거진" />
+  <script id="faq-schema" type="application/ld+json">{}</script>
+  <style>
+    /*
+     * Three things this page could be:
+     * 1. Overland expedition workshop & custom caravan showroom: matte obsidian steel (#111315),
+     *    anodized safety amber (#FF6B2B), warm canvas sand (#F2ECE4), stenciled Do Hyeon headings,
+     *    and JetBrains Mono spec readouts.
+     * 2. Lakeside caravan park brochure: warm pine wood, sunlit canvas beige, topographic lines.
+     * 3. Custom vehicle spec binder: slate aluminum, brushed brass rivets, blueprint grids.
+     *
+     * Chosen: #1 Overland expedition workshop & custom caravan showroom.
+     */
+    :root {
+      --bg: #F6F4EF;
+      --panel: #FFFFFF;
+      --panel-2: #EFECE5;
+      --border: #DCD7CC;
+      --text: #1B201E;
+      --muted: #525B56;
+      --accent: #1B4D3E;
+      --accent-ink: #FFFFFF;
+      --ok: #15803D;
+      --radius: 14px;
+      --font-display: 'Do Hyeon', 'Pretendard', sans-serif;
+      --font-body: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      padding-bottom: calc(104px + env(safe-area-inset-bottom));
+    }
+
+    /* Dual-thumb floating affiliate dock */
+    .thumb-dock {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      z-index: 45;
+      max-width: 1056px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px;
+      box-shadow: 0 8px 24px rgba(20, 25, 22, 0.14);
+    }
+
+    .thumb-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 6px 10px;
+      border-radius: 11px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .thumb-btn:active { transform: scale(0.97); }
+
+    .thumb-btn small {
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+
+    .thumb-btn span {
+      font-size: 14px;
+    }
+
+    .thumb-toss,
+    .thumb-coupang {
+      background: #232830;
+      color: #FFFFFF;
+      border: 1px solid #353C47;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(246, 244, 239, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 20px;
+      letter-spacing: 0.01em;
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .call-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 700;
+      font-size: 14px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .call-pill:active { transform: scale(0.97); }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+
+    .nav-tab {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .nav-tab[aria-selected="true"] {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    .section { display: none; padding-top: 20px; }
+    .section.active { display: block; }
+
+    .hero {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 18px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      margin-bottom: 22px;
+      box-shadow: 0 4px 16px rgba(20, 25, 22, 0.05);
+    }
+
+    @media (min-width: 780px) {
+      .hero {
+        grid-template-columns: 1.25fr 0.9fr;
+        align-items: center;
+        padding: 28px;
+      }
+    }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(27px, 5vw, 38px);
+      line-height: 1.18;
+      margin: 0 0 10px;
+      color: var(--text);
+    }
+
+    .hero h1 span { color: var(--accent); }
+
+    .hero p {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .trust-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .trust-chip {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: 0 18px;
+      border-radius: 11px;
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .btn-secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .hero-art {
+      background: #101214;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 24px 0 12px;
+      flex-wrap: wrap;
+    }
+
+    .sec-head h2 {
+      font-family: var(--font-display);
+      font-size: 22px;
+      margin: 0;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 720px) {
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 680px) {
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(27, 77, 62, 0.1);
+      color: #1B4D3E;
+      border: 1px solid rgba(27, 77, 62, 0.25);
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card .tagline {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .spec-list {
+      margin: 4px 0 6px;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .spec-list li::before {
+      content: "▸ ";
+      color: var(--accent);
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .filter-btn {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .post-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .post-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      cursor: pointer;
+    }
+
+    .post-card:hover { border-color: var(--accent); }
+
+    .post-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-family: var(--font-mono);
+    }
+
+    .post-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0 0 8px;
+      line-height: 1.35;
+    }
+
+    .summary-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+      color: var(--text);
+      margin-top: 8px;
+    }
+
+    .summary-box strong {
+      display: block;
+      font-size: 12px;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .article-detail {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .qa-item {
+      border-top: 1px solid var(--border);
+      padding: 14px 0;
+    }
+
+    .qa-item h4 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      color: #1B4D3E;
+    }
+
+    .qa-item p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .form-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      max-width: 680px;
+    }
+
+    .field { margin-bottom: 14px; }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 15px;
+    }
+
+    .field textarea {
+      min-height: 96px;
+      resize: vertical;
+    }
+
+    .toast {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(56, 201, 118, 0.14);
+      border: 1px solid rgba(56, 201, 118, 0.4);
+      color: #9BF0BF;
+      font-size: 14px;
+      display: none;
+    }
+
+    .toast.show { display: block; }
+
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 820px) {
+      .admin-grid { grid-template-columns: 1fr 1fr; align-items: start; }
+    }
+
+    .inq-row {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+
+    .inq-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .status-pill {
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .status-pill.done {
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .muted-note {
+      font-size: 13px;
+      color: var(--muted);
+    }
+  
+    /* Notice Banner & Modal */
+    .notice-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #E9F2EE;
+      border: 1px solid rgba(27, 77, 62, 0.35);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      cursor: pointer;
+    }
+    .notice-bar-text {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.35;
+    }
+    .notice-bar-cta {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-ink);
+      background: var(--accent);
+      padding: 6px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 20, 0.65);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 720px;
+      max-height: 86vh;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+    }
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel-2);
+    }
+    .modal-head h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 20px;
+      line-height: 1.25;
+      color: var(--text);
+    }
+    .modal-close-x {
+      min-width: 40px;
+      min-height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      font-size: 14px;
+    }
+    .modal-foot {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--panel-2);
+    }
+    .step-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .step-item strong {
+      color: var(--accent);
+      display: block;
+      margin-bottom: 4px;
+    }
+    .center-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+    .center-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .center-tel {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(255, 107, 43, 0.14);
+      white-space: nowrap;
+    }
+
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <div class="topbar-inner">
+        <div>
+          <div class="brand-title">몬스터 캠핑 &amp; 동행 카라반</div>
+          <div class="brand-sub">5.8만 유튜버 직영 · 스타리아 개조 · 트레일러 · 카라반</div>
+        </div>
+        <button class="call-pill" type="button" onclick="switchTab('quote')">카톡 문의: item119</button>
+      </div>
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab" role="tab" data-tab="home" aria-selected="true">홈 · 영상</button>
+        <button class="nav-tab" role="tab" data-tab="blog" aria-selected="false">매거진</button>
+        <button class="nav-tab" role="tab" data-tab="community" aria-selected="false">고객 소통방</button>
+        <button class="nav-tab" role="tab" data-tab="quote" aria-selected="false">견적 · 상담</button>
+        <button class="nav-tab" role="tab" data-tab="admin" aria-selected="false">대표님 관리</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- TAB 1: HOME -->
+    <section id="tab-home" class="section active">
+      <div class="notice-bar" role="button" tabindex="0" onclick="openNotice()">
+        <div class="notice-bar-text">📢 [중요 공지] 스타리아 EV 승용 구조변경 속도제한 해제 &amp; 전국 현대하이테크센터 22곳 안내</div>
+        <span class="notice-bar-cta">자세히 보기</span>
+      </div>
+
+      <div class="hero">
+        <div>
+          <h1>내 차와 내 땅에 딱 맞는 <span>몬스터 캠핑 &amp; 동행 카라반</span></h1>
+          <p>구독자 5.8만 유튜브 실전 제작 노하우 그대로, 스타리아 EV·하이브리드 캠핑카 개조부터 오프로드 트레일러·정박형 카라반까지 중간 마진 없이 1:1 직영 제작합니다.</p>
+          <div class="trust-row">
+            <span class="trust-chip">YOUTUBE 5.8만 · 1,000+영상</span>
+            <span class="trust-chip">스타리아 EV 속도제한 해제</span>
+            <span class="trust-chip">합법 구조변경 원스톱</span>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="document.getElementById('video-finder').scrollIntoView({behavior:'smooth'})">차종별 영상 찾기</button>
+            <button class="btn btn-secondary" onclick="switchTab('blog')">매거진 보기</button>
+          </div>
+        </div>
+        <div class="hero-art">
+          <img src="hero-staria.png" alt="몬스터 캠핑 &amp; 동행 카라반 스타리아 커스텀 실내" />
+        </div>
+      </div>
+
+      <div id="video-finder" class="sec-head">
+        <h2>차종 · 주제별 유튜브 영상 찾기</h2>
+        <span class="muted-note">최신 영상이 맨 위에 뜹니다</span>
+      </div>
+      <div id="video-group-row" class="filter-row">
+        <button class="filter-btn active" type="button" data-vgroup="staria" onclick="selectVideoGroup('staria')">스타리아</button><button class="filter-btn" type="button" data-vgroup="starex" onclick="selectVideoGroup('starex')">스타렉스</button><button class="filter-btn" type="button" data-vgroup="staria-ev" onclick="selectVideoGroup('staria-ev')">스타리아 EV</button><button class="filter-btn" type="button" data-vgroup="carnival" onclick="selectVideoGroup('carnival')">카니발</button><button class="filter-btn" type="button" data-vgroup="pv5" onclick="selectVideoGroup('pv5')">PV5</button><button class="filter-btn" type="button" data-vgroup="stationary-caravan" onclick="selectVideoGroup('stationary-caravan')">정박형 카라반</button><button class="filter-btn" type="button" data-vgroup="camping-gear-review" onclick="selectVideoGroup('camping-gear-review')">캠핑용품</button>
+      </div>
+      <div id="vsub-staria" class="filter-row vsub-row" style="display:flex;margin-top:-4px;"><button class="filter-btn active" type="button" data-vcat="staria-passenger" onclick="selectVideoCat('staria-passenger')">승용</button><button class="filter-btn" type="button" data-vcat="staria-seunghap" onclick="selectVideoCat('staria-seunghap')">승합</button><button class="filter-btn" type="button" data-vcat="staria-van" onclick="selectVideoCat('staria-van')">밴</button></div><div id="vsub-starex" class="filter-row vsub-row" style="display:none;margin-top:-4px;"><button class="filter-btn" type="button" data-vcat="starex-passenger" onclick="selectVideoCat('starex-passenger')">승용</button><button class="filter-btn" type="button" data-vcat="starex-seunghap" onclick="selectVideoCat('starex-seunghap')">승합</button><button class="filter-btn" type="button" data-vcat="starex-van" onclick="selectVideoCat('starex-van')">밴</button></div><div id="vsub-staria-ev" class="filter-row vsub-row" style="display:none;margin-top:-4px;"><button class="filter-btn" type="button" data-vcat="staria-ev-passenger" onclick="selectVideoCat('staria-ev-passenger')">승용</button><button class="filter-btn" type="button" data-vcat="staria-ev-seunghap" onclick="selectVideoCat('staria-ev-seunghap')">승합</button><button class="filter-btn" type="button" data-vcat="staria-ev-van" onclick="selectVideoCat('staria-ev-van')">밴</button></div>
+      <div id="vpanel-staria-passenger" class="grid-2 vpanel" style="display:grid;">
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타리아 승용</span>
+            <span>·</span>
+            <span>2026-12-13 (6일 전)</span>
+            <span>·</span>
+            <span>조회수 14,264회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">역대급 6인승 스타리아! 평소엔 데일리, 주말엔 호텔급 차박 캠핑카 (내연기관 라운지 9인승 구조변경)</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=PyMWu9upEk8" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타리아 승용</span>
+            <span>·</span>
+            <span>2026-12-12 (7일 전)</span>
+            <span>·</span>
+            <span>조회수 4,469회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">캠핑카 개조 NO! 스타리아 라운지 9인승→6인승, 의자 1개만 뗐을 뿐인데 광활한 적재공간! (합법 구조변경 &amp; 속도제한 해제)</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=4Ga8VRT6Who" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타리아 승용</span>
+            <span>·</span>
+            <span>2026-12-07 (12일 전)</span>
+            <span>·</span>
+            <span>조회수 7,182회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">6인승 구조변경! 파워뱅크 연동 + 안마·통풍·열선 전동시트까지 675만원 끝!  이정도는 1박2일 작업  스타리아</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=r-pK1ez7JGo" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타리아 승용</span>
+            <span>·</span>
+            <span>2026-12-05 (2주 전)</span>
+            <span>·</span>
+            <span>조회수 5,413회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">굳이 캠핑카 구조변경 안 해도 충분합니다! 스타리아 라운지 9인승→7인승 인승변경 + 커스텀 확장 테이블 (700만 원 미만 당일 출고)</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=lDFkoJrmDOw" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타리아 승용</span>
+            <span>·</span>
+            <span>2026-03-30 (8개월 전)</span>
+            <span>·</span>
+            <span>조회수 19,092회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">9인승 승용 유지하면서 &#x27;차박&#x27;까지 완벽...부가세 1원도 안 뱉고 &#x27;라운지&#x27; 만드는 법#스타리아 투어러9인승캠핑카</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=EKP5TQpn57g" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+      </div><div id="vpanel-staria-seunghap" class="grid-2 vpanel" style="display:none;">
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타리아 승합</span>
+            <span>·</span>
+            <span>2026-08-25 (3개월 전)</span>
+            <span>·</span>
+            <span>조회수 71,569회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">🚨스타리아 캠핑카, 이래도 그냥 타실 겁니까? 1열 공간의 기적 #차박 #캠핑카개조</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=LfF7StJOdVA" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타리아 승합</span>
+            <span>·</span>
+            <span>2026-08-25 (3개월 전)</span>
+            <span>·</span>
+            <span>조회수 10,457회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">스타리아 캠핑카 아직도 좁게 쓰시나요? 1열 공간 활용의 정석! 11인승의 완벽한 4인승 변신</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=JhLKhFD1eZM" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타리아 승합</span>
+            <span>·</span>
+            <span>2026-06-11 (6개월 전)</span>
+            <span>·</span>
+            <span>조회수 7,838회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">캠핑카 세금 피하는 합법적 꼼수?! 스타리아 팝업의 비밀 🤫</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=NrTsRu8ZACE" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타리아 승합</span>
+            <span>·</span>
+            <span>2023-12-31 (2년 전)</span>
+            <span>·</span>
+            <span>조회수 5,704회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">트랜스포머 스타리아 돌고 펼치고 ~ #스타리아캠핑카#차박캠핑카</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=1H5t5wT-kq8" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+      </div><div id="vpanel-staria-van" class="grid-2 vpanel" style="display:none;">
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타리아 밴</span>
+            <span>·</span>
+            <span>2026-06-21 (5개월 전)</span>
+            <span>·</span>
+            <span>조회수 3,934회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">&quot;캠핑카에서 술 마시는 거 좋아하세요? 완벽한 4인 선술집 세팅 스타리아 5밴&quot;</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=QyBa7rhQldA" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타리아 밴</span>
+            <span>·</span>
+            <span>2025-12-13 (1년 전)</span>
+            <span>·</span>
+            <span>조회수 9,111회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">이보다 넓게 쓸수있을까? 역대급 공간 활용! 스타리아 5밴 캠핑카, 에어컨 히터 다 넣고도 운동장 같은 실내</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=7ZmISSPNq3g" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타리아 밴</span>
+            <span>·</span>
+            <span>2025-12-01 (1년 전)</span>
+            <span>·</span>
+            <span>조회수 2,876회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">&quot;스타리아 캠핑카 유튜브 다 보고 오신 고객님의 선택! 꼼꼼한 요청사항 전부 반영한 3밴 출고기&quot;  스타리아 3밴 역대급 디테일&quot;</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=Rh4auR-sGtg" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타리아 밴</span>
+            <span>·</span>
+            <span>2025-09-21 (1년 전)</span>
+            <span>·</span>
+            <span>조회수 1,932회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">&quot;자작 실패한 손님이 찾아온 결과 😳 (스타리아 5벤의 놀라운 반전!)&quot;</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=_ogCqJCJVeI" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타리아 밴</span>
+            <span>·</span>
+            <span>2025-02-15 (1년 전)</span>
+            <span>·</span>
+            <span>조회수 12,497회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">스타리아 5벤이라면 믿으시겠습니까?~ 불편한 스타리아5벤 개조하기</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=I3hxh1ZxEqg" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+      </div><div id="vpanel-starex-passenger" class="grid-2 vpanel" style="display:none;">
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타렉스 승용</span>
+            <span>·</span>
+            <span>2026-10-21 (1개월 전)</span>
+            <span>·</span>
+            <span>조회수 4,447회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">당근에서 주워온 시트의 기적! 200만 원대 스타렉스 캠핑카 초저가 개조 대박 결과물</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=SWLZAV9AE-0" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타렉스 승용</span>
+            <span>·</span>
+            <span>2026-10-05 (2개월 전)</span>
+            <span>·</span>
+            <span>조회수 21,907회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">4시간 미팅의 결과 ㄷㄷ 1,800만 원 태운 스타렉스 캠핑카 역대급 리모델링!</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=NqAedqT0pyk" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타렉스 승용</span>
+            <span>·</span>
+            <span>2026-10-05 (2개월 전)</span>
+            <span>·</span>
+            <span>조회수 13,184회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">4시간 미팅의 결과! 침상 싹 다 뜯어낸 스타렉스 역대급 풀 리모델링 (전기 900Ah, 풀옵션)</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=nTeXHwctWI4" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타렉스 승용</span>
+            <span>·</span>
+            <span>2024-06-08 (2년 전)</span>
+            <span>·</span>
+            <span>조회수 33,424회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">스타렉스 캠핑카 큰돈 안들여도 이렇게 만들수 있어요 하물며 개소세 없음 구조변경포함</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=OSKUJ7ie7cQ" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타렉스 승용</span>
+            <span>·</span>
+            <span>2024-04-30 (2년 전)</span>
+            <span>·</span>
+            <span>조회수 12,187회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">스타렉스리무진중고캠핑카!엄청난공간감!다용도캠핑카~금방거래될듯</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=m1FkJu4mOro" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+      </div><div id="vpanel-starex-seunghap" class="grid-2 vpanel" style="display:none;">
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타렉스 승합</span>
+            <span>·</span>
+            <span>2026-10-14 (2개월 전)</span>
+            <span>·</span>
+            <span>조회수 4,422회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">스타렉스 싼 맛에 차박하려다 550만 원 쓴 사연!?스타렉스에 큰 돈 쓰지 마세요^^</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=zP7cKrv2Ylc" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타렉스 승합</span>
+            <span>·</span>
+            <span>2026-09-12 (3개월 전)</span>
+            <span>·</span>
+            <span>조회수 8,952회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">스타렉스 캠핑카 개조, 딱 500만 원에 끝냈습니다! 화려한 옵션 빼고 실속만 챙긴 12인승 차박 세팅</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=oiRt-5vRlLo" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타렉스 승합</span>
+            <span>·</span>
+            <span>2021-06-07 (5년 전)</span>
+            <span>·</span>
+            <span>조회수 137,255회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">중고 스타렉스 캠핑카 엄청많네요~(어닝 ,전동 리클라이닝시트,무시동히터등등)여기가 중고캠핑카 천국입니다^^</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=DPe-1wvTP9c" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타렉스 승합</span>
+            <span>·</span>
+            <span>2020-06-12 (6년 전)</span>
+            <span>·</span>
+            <span>조회수 107,092회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">스타렉스캠핑카제작 499만원이면 충분합니다.(인산철배터리 태양광패널 물론 암막커튼 카펫트 코일매트는 0짜)</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=i7jAC19WRQ0" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+      </div><div id="vpanel-starex-van" class="grid-2 vpanel" style="display:none;">
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타렉스 밴</span>
+            <span>·</span>
+            <span>2026-11-01 (1개월 전)</span>
+            <span>·</span>
+            <span>조회수 6,408회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">뼈대 빼고 다 바꿨다?! 스타렉스 3밴 캠핑카 풀 리모델링 (천장 루버, 듀얼시트 회전)</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=Z33ELjKwAsk" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타렉스 밴</span>
+            <span>·</span>
+            <span>2026-11-01 (1개월 전)</span>
+            <span>·</span>
+            <span>조회수 3,311회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">조수석 회전 꿀팁스타렉스 3밴 풀 리모델링 🚐💨</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=hQ2B0WKQD4s" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타렉스 밴</span>
+            <span>·</span>
+            <span>2026-10-28 (1개월 전)</span>
+            <span>·</span>
+            <span>조회수 14,333회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">짐차와 캠핑카를 하나로? 스타렉스 5밴 가성비 차박 끝판왕 🚐💤 #스타렉스 #차박</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=aqUiv4mZ5ZQ" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타렉스 밴</span>
+            <span>·</span>
+            <span>2026-10-28 (1개월 전)</span>
+            <span>·</span>
+            <span>조회수 8,224회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">짐 싣고 꿀잠까지, 스타렉스 5밴 공간 활용 끝판왕 | 가성비 차박 개조 비용 공개</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=FKzSpOWdsTw" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타렉스 밴</span>
+            <span>·</span>
+            <span>2026-04-11 (8개월 전)</span>
+            <span>·</span>
+            <span>조회수 1,146회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">화려함보다 기본에 충실했습니다. 잔고장 없이 오래 타는 스타렉스 3밴 캠핑카</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=fM5TqPKoNZQ" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+      </div><div id="vpanel-staria-ev-passenger" class="grid-2 vpanel" style="display:none;">
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타리아 EV 승용</span>
+            <span>·</span>
+            <span>2026-12-19 (12시간 전)</span>
+            <span>·</span>
+            <span>조회수 2,333회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">스타리아 EV 2년 못 기다린다면? 9인승 승용 구조변경으로 속도제한·부가세 한 번에 끝! (총비용 765만원 공개)</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=jaMot1EumXs" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타리아 EV 승용</span>
+            <span>·</span>
+            <span>2026-12-18 (1일 전)</span>
+            <span>·</span>
+            <span>조회수 4,064회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">속도제한 풀고 침대까지! 192cm 평탄화 스타리아 라운지 전기차 6인승 구조변경 (645만 원 견적 공개)</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=OV1yFWIysrA" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타리아 EV 승용</span>
+            <span>·</span>
+            <span>2026-12-09 (10일 전)</span>
+            <span>·</span>
+            <span>조회수 9,654회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">이런 요청은 처음이지만 다 해드렸습니다! 스타리아 투어러 EV 실속형 차박 개조 900만 원대 출고</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=Vocdx0D-dkM" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타리아 EV 승용</span>
+            <span>·</span>
+            <span>2026-11-17 (1개월 전)</span>
+            <span>·</span>
+            <span>조회수 30,067회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">비싼 캠핑카 대신 570만 원으로 완성한 스타리아 EV 6인승 차박</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=9qYA5stS9VE" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타리아 EV 승용</span>
+            <span>·</span>
+            <span>2026-11-07 (1개월 전)</span>
+            <span>·</span>
+            <span>조회수 21,906회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">[스타리아 EV 차박]  부가세 안 뱉고 개소세 0원! 세금 혜택 다 챙기는 완벽한 9인승 승용 세팅 (속도제한 해제는 덤!)</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=cN6-6ReYcn8" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+      </div><div id="vpanel-staria-ev-seunghap" class="grid-2 vpanel" style="display:none;">
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타리아 EV 승합</span>
+            <span>·</span>
+            <span>2026-12-14 (5일 전)</span>
+            <span>·</span>
+            <span>조회수 5,680회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">시트 탈거 ZERO! 스타리아 투어러 11인승 전기차, 1열 회전만 했다?! 단돈 319만 원 가성비 끝판왕 차박 튜닝 솔직 장단점 리뷰 (구조변경 포함)</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=f0bkPy7-JAc" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타리아 EV 승합</span>
+            <span>·</span>
+            <span>2026-12-04 (2주 전)</span>
+            <span>·</span>
+            <span>조회수 5,285회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">불편한 시트 다 뜯어라! 단돈 100만 원으로 스타리아 EV 11인승 7인승 개조하기 (초간단/공간확보)</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=ICLh0kX_YOc" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타리아 EV 승합</span>
+            <span>·</span>
+            <span>2026-12-03 (2주 전)</span>
+            <span>·</span>
+            <span>조회수 12,127회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">스타리아 EV 11인승→9인승 구조변경! 속도제한 풀고 세금까지 아끼는 개인사업자 차박 캠핑카</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=knmrkSOzwkM" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타리아 EV 승합</span>
+            <span>·</span>
+            <span>2026-11-16 (1개월 전)</span>
+            <span>·</span>
+            <span>조회수 14,771회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">[스타리아 EV] 각 회사 1등 옵션만 모아서 만들었습니다! 1,200만 원대 역대급 튜닝 조합🔥</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=BGu1cQOgwwY" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타리아 EV 승합</span>
+            <span>·</span>
+            <span>2026-11-06 (1개월 전)</span>
+            <span>·</span>
+            <span>조회수 15,112회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">스타리아 EV 11인승 시트 탈거 없이 역대급 공간 만드는 방법! (구조변경 포함 400만 원대 가성비 개조)</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=lGEFBCsSvXM" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+      </div><div id="vpanel-staria-ev-van" class="grid-2 vpanel" style="display:none;">
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타리아 EV 밴</span>
+            <span>·</span>
+            <span>2026-11-03 (1개월 전)</span>
+            <span>·</span>
+            <span>조회수 7,384회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">제목: 스타리아 EV 5밴  고객요청 원터치 전동시트 최초 공개</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=0NjONQXpP78" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타리아 EV 밴</span>
+            <span>·</span>
+            <span>2026-11-03 (1개월 전)</span>
+            <span>·</span>
+            <span>조회수 5,016회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">누워서 조작하는 전동시트? 스타리아 EV 5밴 차박 끝판왕 등장! 🏕️⚡</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=tTLJidPiKS0" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타리아 EV 밴</span>
+            <span>·</span>
+            <span>2026-09-13 (3개월 전)</span>
+            <span>·</span>
+            <span>조회수 23,645회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">스타리아 EV 5밴 완벽 순정화 캠핑카! V2L 전기 작업부터 베이지 멀티시트까지 총정리</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=o1JXSgJ2Ojc" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타리아 EV 밴</span>
+            <span>·</span>
+            <span>2026-09-13 (3개월 전)</span>
+            <span>·</span>
+            <span>조회수 18,645회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">스타리아 EV 5밴 샀다고 후회 마세요!</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=kE1pWuZ5VOk" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">스타리아 EV 밴</span>
+            <span>·</span>
+            <span>2026-08-11 (4개월 전)</span>
+            <span>·</span>
+            <span>조회수 3,005회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">스타리아 EV 차주도 은근히 모르는 숨은 수납공간 2곳 완벽 정리! (5밴 오너 필수 시청)</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=B027KQf0i-c" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+      </div><div id="vpanel-carnival" class="grid-2 vpanel" style="display:none;">
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">카니발</span>
+            <span>·</span>
+            <span>2026-06-08 (6개월 전)</span>
+            <span>·</span>
+            <span>조회수 3,458회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">카니발 6인승 유지하면서 차박 캠핑카 개조 가능할까? 신형 멀티시트 장단점 및 솔직 비용 공개</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=sqa8oYlHPO0" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">카니발</span>
+            <span>·</span>
+            <span>2026-05-16 (7개월 전)</span>
+            <span>·</span>
+            <span>조회수 1,808회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">카니발 차박이 좁다는 편견은 버리세요! 505만원으로 끝내는 완벽한 공간 분리 (feat. 전용 신발장)</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=RGa1zQSbrac" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">카니발</span>
+            <span>·</span>
+            <span>2026-01-27 (10개월 전)</span>
+            <span>·</span>
+            <span>조회수 12,251회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">$거래완료 되었습니다$ 이 가격 실화? 카니발 캠핑카가 580만원 전기/히터 되는 카니발 580만원</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=WNnrl7QoDpA" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">카니발</span>
+            <span>·</span>
+            <span>2024-05-19 (2년 전)</span>
+            <span>·</span>
+            <span>조회수 48,963회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">카니발 캠핑카  410만원에 씹어먹어 보겠습니다~ 놀람주의~나 천재인듯~~카니발차박</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=RkhMRCR2FMQ" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">카니발</span>
+            <span>·</span>
+            <span>2024-01-10 (2년 전)</span>
+            <span>·</span>
+            <span>조회수 15,630회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">카니발 캠핑카는 320만원만 있으면 차박 맘껏 할수 있습니다</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=6NxHijV3P6k" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+      </div><div id="vpanel-pv5" class="grid-2 vpanel" style="display:none;">
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">PV5</span>
+            <span>·</span>
+            <span>2026-10-27 (1개월 전)</span>
+            <span>·</span>
+            <span>조회수 12,886회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">[PV5 투밴] 구조변경 ❌ 단돈 325만 원! 1880mm 멀티 쇼파 완벽 세팅 (합법 개조)</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=JNU8UE9LcwE" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">PV5</span>
+            <span>·</span>
+            <span>2026-08-21 (3개월 전)</span>
+            <span>·</span>
+            <span>조회수 26,014회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">[기아 PV5] 🚨더 이상 멀리 가지 마세요🚨 차박 튜닝 끝판왕 패키지 부산/경남 동일 가격 상륙! (팝업루프, ABS마감)</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=BAWaPdiFOX8" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">PV5</span>
+            <span>·</span>
+            <span>2026-05-10 (7개월 전)</span>
+            <span>·</span>
+            <span>조회수 147,828회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">효심으로 꽉 채운  PV5 캠핑카 퀄리티 😲 #PV5 #캠핑카</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=TQrUwqrZKGw" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">PV5</span>
+            <span>·</span>
+            <span>2026-04-28 (7개월 전)</span>
+            <span>·</span>
+            <span>조회수 16,349회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">[최초공개]  PV5 캠핑카, 역대급 복도식 레이아웃! (창문 없는 화물밴의 기막힌 반전)</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=h-CDMPib2Vo" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">PV5</span>
+            <span>·</span>
+            <span>2025-12-15 (1년 전)</span>
+            <span>·</span>
+            <span>조회수 120,686회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">PV5 2밴 차박 끝판왕! 고객님 요청으로 만든 구조변경필요없는 &#x27;고급 분리형 침상&#x27; 공개 (전기 걱정 0원)</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=JZQpq8TupLA" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+      </div><div id="vpanel-stationary-caravan" class="grid-2 vpanel" style="display:none;">
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">정박형 카라반</span>
+            <span>·</span>
+            <span>2026-11-22 (3주 전)</span>
+            <span>·</span>
+            <span>조회수 14,525회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">불경기에 결국 포기했습니다.. 750만원 풀옵션 중고 정박형 카라반 5대 긴급처분! (농막·직원숙소·세컨하우스)</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=dfRPMsgZiik" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">정박형 카라반</span>
+            <span>·</span>
+            <span>2026-11-14 (1개월 전)</span>
+            <span>·</span>
+            <span>조회수 22,386회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">인허가 필요 없는 10평 세컨하우스! 아파트 뺨치는 초대형 정박형 카라반 실내 대공개 (ft. 동행 카라반)</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=twVW5xoKxvg" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">정박형 카라반</span>
+            <span>·</span>
+            <span>2026-09-22 (2개월 전)</span>
+            <span>·</span>
+            <span>조회수 42,382회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">[국내최초] 방 3개 거실 1개! 4룸 카라반의 압도적 스케일 (9m 세컨하우스)</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=j72v3j1-xzI" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">정박형 카라반</span>
+            <span>·</span>
+            <span>2026-04-20 (7개월 전)</span>
+            <span>·</span>
+            <span>조회수 20,526회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">사이즈 미쳤다~10평 초대형 정박형 카라반 타입별 총정리 (1시간 몰아보기)</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=Dvufqw8-NWk" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">정박형 카라반</span>
+            <span>·</span>
+            <span>2026-01-21 (10개월 전)</span>
+            <span>·</span>
+            <span>조회수 115,029회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">하다하다 이제는 10평 초대형 정박형카라반, 실내가 진짜 &#x27;미쳤습니다&#x27; #체류형쉼터#농막#정박형카라반#동행카라반#세컨하우스</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=_f52uWxCePQ" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+      </div><div id="vpanel-camping-gear-review" class="grid-2 vpanel" style="display:none;">
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">캠핑용품 리뷰</span>
+            <span>·</span>
+            <span>2026-08-08 (4개월 전)</span>
+            <span>·</span>
+            <span>조회수 22,516회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">[스타리아 차박] 30만 원 아끼는 환기 세팅 특급 비밀</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=XG8sEdaXuyA" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">캠핑용품 리뷰</span>
+            <span>·</span>
+            <span>2026-07-25 (4개월 전)</span>
+            <span>·</span>
+            <span>조회수 4,583회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">비싼 어닝 달지 마세요! 1분 컷 타프 레일의 비밀 🤫</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=QCcvNY83MqA" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">캠핑용품 리뷰</span>
+            <span>·</span>
+            <span>2026-06-01 (6개월 전)</span>
+            <span>·</span>
+            <span>조회수 4,386회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">무겁고 비싼 어닝 왜 달아요? 요즘 SUV 차박러들이 무조건 이거 다는 이유ㄷㄷ</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=PtiOrhZr7Vc" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">캠핑용품 리뷰</span>
+            <span>·</span>
+            <span>2025-10-29 (1년 전)</span>
+            <span>·</span>
+            <span>조회수 12,689회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">🔥다른 차박 용품 다 버리세요! 🤫 제가 전국 뒤져도 이런 &#x27;역대급&#x27; 스타렉스 차박템모기장은 없었습니다!&quot; #스타리아모기장 #카니발 모기장</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=uMIaf2Jd9B8" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:2px;">
+            <span style="color:var(--accent);font-weight:700;">캠핑용품 리뷰</span>
+            <span>·</span>
+            <span>2021-11-12 (5년 전)</span>
+            <span>·</span>
+            <span>조회수 27,417회</span>
+          </div>
+          <h3 style="font-size:16px;line-height:1.4;">겨울캠핑 필수 아이템 우레탄창 입니다~(스타렉스캠핑카 스타리아캠핑카 모기장 우레탄창)</h3>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/watch?v=wcx9JUR9Yn8" target="_blank" rel="noopener">유튜브에서 보기</a>
+        </div>
+      </div>
+      <!-- VIDEO_END -->
+
+      <div class="sec-head">
+        <h2>오늘의 특가 · 추천 아이템</h2>
+        <span class="muted-note">차박·캠핑·화제 추천템 바로가기</span>
+      </div>
+      <div class="grid-3">
+        <div class="card" style="border-color:rgba(27,77,62,0.35);background:#FFFFFF;">
+          <span class="badge">쿠팡 추천템</span>
+          <h3>SLS 공중부양 무중력 데스크 토이</h3>
+          <p class="tagline">쇼츠 화제 아이템 · 35,000원</p>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.coupang.com/vp/products/8683366760" target="_blank" rel="noopener">특가 보러가기</a>
+        </div>
+        <div class="card">
+          <span class="badge">토스쇼핑 쉐어링크</span>
+          <h3>에브리워터 무라벨, 500ml, 40개</h3>
+          <p class="tagline">국산생수 2위 · 평점 4.8 (리뷰 7.9만+)</p>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://toss.shopping/_m/t5pXB7jg" target="_blank" rel="noopener">토스 특가 보러가기</a>
+        </div>
+        <div class="card">
+          <span class="badge">쿠팡 파트너스</span>
+          <h3>오늘의 쿠팡 추천 특가</h3>
+          <p class="tagline">대표님 엄선 특가 상품 바로가기</p>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://link.coupang.com/a/jCFrIZXU6u" target="_blank" rel="noopener">쿠팡 특가 보러가기</a>
+        </div>
+      </div>
+      <p class="muted-note" style="margin:8px 0 0;font-size:12px;">※ 위 추천 배너는 쿠팡 파트너스 및 토스쇼핑 쉐어링크 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.</p>
+
+      <div class="sec-head">
+        <h2>공식 쇼핑몰 · 채널 바로가기</h2>
+        <span class="muted-note">누르시면 해당 페이지로 바로 이동합니다</span>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <span class="badge">공식 쇼핑몰</span>
+          <h3>공식 네이버 스마트스토어</h3>
+          <p class="tagline">캠핑카·카라반 튜닝 파츠 및 전용 용품 바로 구매</p>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://smartstore.naver.com/toutvabien" target="_blank" rel="noopener">쇼핑몰 바로가기</a>
+        </div>
+        <div class="card">
+          <span class="badge">YOUTUBE 5.8만</span>
+          <h3>공식 유튜브 채널</h3>
+          <p class="tagline">스타리아 EV·하이브리드·카라반 실전 출고 영상 1,000+</p>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.youtube.com/@tv_82market" target="_blank" rel="noopener">유튜브 바로가기</a>
+        </div>
+        <div class="card">
+          <span class="badge">INSTAGRAM</span>
+          <h3>인스타그램 (@campingcar_caravan)</h3>
+          <p class="tagline">스타리아·스타렉스·카니발·PV5·카라반 출고 소식</p>
+          <a class="btn btn-primary" style="margin-top:auto;" href="https://www.instagram.com/campingcar_caravan/" target="_blank" rel="noopener">인스타 바로가기</a>
+        </div>
+        <div class="card">
+          <span class="badge">공식 블로그</span>
+          <h3>네이버 블로그 (playb2)</h3>
+          <p class="tagline">캠핑카·카라반 제작기 및 맞춤 상담 안내</p>
+          <a class="btn btn-secondary" style="margin-top:auto;" href="https://blog.naver.com/playb2" target="_blank" rel="noopener">블로그 바로가기</a>
+        </div>
+        <div class="card">
+          <span class="badge">커뮤니티</span>
+          <h3>몬스터트레일러 네이버 카페</h3>
+          <p class="tagline">제작 후기, 출고 인증 및 차주 소통 공간</p>
+          <a class="btn btn-secondary" style="margin-top:auto;" href="https://cafe.naver.com/monstertrailer" target="_blank" rel="noopener">카페 바로가기</a>
+        </div>
+        <div class="card">
+          <span class="badge">카톡 전용 상담</span>
+          <h3>카카오톡 1:1 문의 (ID: <span style="user-select:all;color:var(--accent);">item119</span>)</h3>
+          <p class="tagline">사이트 유입 고객은 전화 대신 카카오톡으로만 상담받습니다. 카카오톡 ID <strong style="user-select:all;color:var(--text);">item119</strong>로 문의하실 때 <strong>연락처를 남겨 주시면 확인 후 연락드리겠습니다.</strong></p>
+          <div class="btn-row" style="margin-top:auto;">
+            <a class="btn btn-primary" href="https://pf.kakao.com/_xlxenIb" target="_blank" rel="noopener">카톡 채널 바로가기</a>
+            <button class="btn btn-secondary" type="button" onclick="switchTab('quote')">견적 폼 남기기</button>
+          </div>
+        </div>
+      </div>
+      <div class="sec-head">
+        <h2>오시는 길 · 제작소 안내</h2>
+      </div>
+      <div class="card" style="margin-bottom:12px;">
+        <span class="badge">몬스터 캠핑 &amp; 동행 카라반</span>
+        <h3>경남 김해시 호계로 277 <span style="color:var(--accent);">(대로변 현대오일뱅크 옆)</span></h3>
+        <p class="tagline" style="color:var(--text);font-weight:600;">※ 내비게이션이 회사 뒤쪽으로 안내할 수 있으니, 꼭 <b>대로변 현대오일뱅크 옆</b>으로 들어와 주세요!</p>
+        <p class="tagline">방문 상담 및 출고는 카카오톡 ID <strong style="user-select:all;color:var(--text);">item119</strong> 로 먼저 일정 잡아주시면 편하게 안내해 드립니다.</p>
+        <div class="btn-row" style="margin-top:4px;">
+          <a class="btn btn-secondary" href="https://map.naver.com/v5/search/%EA%B2%BD%EB%82%A8%20%EA%B9%80%ED%95%B4%EC%8B%9C%20%ED%98%B8%EA%B3%84%EB%A1%9C%20277" target="_blank" rel="noopener">네이버 지도로 보기</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MAGAZINE -->
+    <section id="tab-blog" class="section">
+      <div class="sec-head">
+        <h2>몬스터 캠핑 &amp; 동행 카라반 매거진</h2>
+        <a class="btn btn-secondary" style="min-height:40px;font-size:13px;" href="prompt:몬스터 캠핑 & 동행 카라반 사이트 매거진에 새 글 하나 써서 올려줘">+ 김팀장에게 새 글 맡기기</a>
+      </div>
+      <p class="muted-note" style="margin-top:0;">네이버 블로그와 별도로 운영되는 자체 매거진입니다. 스타리아 개조 기준·세금·카라반 선택법을 핵심 요약과 Q&amp;A로 정리해 검색 유입과 상담 전환을 높입니다.</p>
+
+      <div id="blog-filters" class="filter-row"></div>
+      <div id="blog-view"></div>
+    </section>
+
+    <!-- TAB 2.5: COMMUNITY -->
+    <section id="tab-community" class="section">
+      <div class="sec-head">
+        <h2>고객 자유 소통방</h2>
+        <span class="muted-note">차박 후기·구조변경 팁·옵션 질문 자유롭게 나누세요</span>
+      </div>
+      <div class="form-panel" style="margin-bottom:18px;">
+        <form id="community-form">
+          <div class="grid-2" style="gap:10px;">
+            <div class="field" style="margin-bottom:10px;">
+              <label for="c-nick">닉네임</label>
+              <input id="c-nick" type="text" placeholder="예: 스타리아오너" required />
+            </div>
+            <div class="field" style="margin-bottom:10px;">
+              <label for="c-car">차종 / 주제</label>
+              <select id="c-car">
+                <option value="스타리아">스타리아</option>
+                <option value="스타리아 EV">스타리아 EV</option>
+                <option value="스타렉스">스타렉스</option>
+                <option value="카니발">카니발</option>
+                <option value="PV5">PV5</option>
+                <option value="정박형 카라반">정박형 카라반</option>
+                <option value="캠핑용품·자유수다">캠핑용품·자유수다</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="c-content">내용</label>
+            <textarea id="c-content" placeholder="출고 후기, 하이테크센터 예약 팁, 차박 궁금증 등 편하게 남겨주세요." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">소통방에 글 올리기</button>
+          <div id="community-toast" class="toast"></div>
+        </form>
+      </div>
+      <div id="community-list" class="post-list"></div>
+    </section>
+
+    <!-- TAB 3: QUOTE FORM -->
+    <section id="tab-quote" class="section">
+      <div class="sec-head">
+        <h2>1:1 맞춤 제작 · 견적 · 카톡 상담</h2>
+      </div>
+      <div class="summary-box" style="margin-bottom:16px;max-width:680px;">
+        <strong>카카오톡 전용 상담 안내</strong>
+        전화 상담은 받지 않습니다. 카카오톡 친구추가에서 ID <strong style="display:inline;font-size:15px;user-select:all;">item119</strong> 로 문의하실 때 <strong>연락처를 남겨 주시면 연락드리겠습니다.</strong> 아래 폼으로 남기셔도 바로 확인합니다.
+      </div>
+      <div class="form-panel">
+        <form id="quote-form">
+          <div class="field">
+            <label for="q-model">문의 분야</label>
+            <select id="q-model">
+              <option value="스타리아 EV 승용·차박 개조">스타리아 EV 승용·차박 개조</option>
+              <option value="스타리아 하이브리드·파워뱅크 세팅">스타리아 하이브리드·파워뱅크 세팅</option>
+              <option value="스타렉스 개조">스타렉스 개조</option>
+              <option value="카니발 개조">카니발 개조</option>
+              <option value="기타 차량 개조">기타 차량 개조</option>
+              <option value="동행 정박형 카라반 · 트레일러">동행 정박형 카라반 · 트레일러</option>
+              <option value="캠핑장 컨설팅 · 촬영 · 제휴 문의">캠핑장 컨설팅 · 촬영 · 제휴 문의</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="q-people">사용 목적 / 인원</label>
+            <select id="q-people">
+              <option value="1~2인 차박·출퇴근 겸용">1~2인 차박·출퇴근 겸용</option>
+              <option value="3~4인 가족형">3~4인 가족형</option>
+              <option value="사업·영업용 (농막/글램핑/업체제휴)">사업·영업용 (농막/글램핑/업체제휴)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="q-budget">예상 예산대</label>
+            <select id="q-budget">
+              <option value="상담 후 결정">상담 후 결정</option>
+              <option value="300만 ~ 700만 원대 (가성비 세팅)">300만 ~ 700만 원대 (가성비 세팅)</option>
+              <option value="1,000만 ~ 3,000만 원대">1,000만 ~ 3,000만 원대</option>
+              <option value="3,000만 원 이상 풀커스텀·카라반">3,000만 원 이상 풀커스텀·카라반</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="q-name">성함 / 업체명</label>
+            <input id="q-name" type="text" placeholder="예: 홍길동" required />
+          </div>
+          <div class="field">
+            <label for="q-phone">연락처</label>
+            <input id="q-phone" type="tel" placeholder="예: 010-1234-5678" required />
+          </div>
+          <div class="field">
+            <label for="q-msg">차량 연식 / 원하는 옵션 / 문의사항</label>
+            <textarea id="q-msg" placeholder="예: 스타리아 EV 11인승인데 9인승 승용 개조 + 평탄화 견적 궁금합니다."></textarea>
+          </div>
+          <div class="summary-box" style="margin-bottom:14px;">
+            <strong style="margin-bottom:8px;">개인정보 수집·이용 및 안내 수신 동의</strong>
+            <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;margin-bottom:8px;font-size:13px;line-height:1.45;">
+              <input id="q-privacy" type="checkbox" style="width:20px;height:20px;min-height:20px;margin-top:2px;flex-shrink:0;" required />
+              <span><b>[필수]</b> 견적·상담 연락을 위해 성함, 연락처, 문의 내용을 수집·이용하는 데 동의합니다. (상담 완료 후 1년 보관 또는 철회 시 즉시 파기 · 동의 시 문의가 접수됩니다)</span>
+            </label>
+            <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13px;line-height:1.45;color:var(--muted);">
+              <input id="q-marketing" type="checkbox" style="width:20px;height:20px;min-height:20px;margin-top:2px;flex-shrink:0;" />
+              <span><b style="color:var(--text);">[선택]</b> 행사 특가, 신차 개조 프로모션, 추천 캠핑용품 링크 등 유용한 혜택 소식을 연락처로 받아보겠습니다.</span>
+            </label>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">동의하고 상담 문의 남기기</button>
+          <div id="quote-toast" class="toast"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 4: ADMIN -->
+    <section id="tab-admin" class="section">
+      <div class="sec-head">
+        <h2>대표님 관리실</h2>
+        <a class="btn btn-secondary" style="min-height:40px;font-size:13px;" href="prompt:몬스터 캠핑 & 동행 카라반 사이트에 들어온 상담 문의 정리해줘">김팀장에게 문의 요약 받기</a>
+      </div>
+      <div class="admin-grid">
+        <div class="card">
+          <h3>고객 DB (자동 분류 · 수신 동의 관리)</h3>
+          <div id="inq-filter-row" class="filter-row" style="margin-bottom:8px;">
+            <button class="filter-btn active" type="button" data-ifilter="전체" onclick="setInqFilter('전체')">전체</button>
+            <button class="filter-btn" type="button" data-ifilter="캠핑카 문의" onclick="setInqFilter('캠핑카 문의')">캠핑카 문의</button>
+            <button class="filter-btn" type="button" data-ifilter="카라반 문의" onclick="setInqFilter('카라반 문의')">카라반 문의</button>
+            <button class="filter-btn" type="button" data-ifilter="수신동의" onclick="setInqFilter('수신동의')">특가 수신동의만</button>
+          </div>
+          <div id="admin-inquiries" class="muted-note">불러오는 중...</div>
+
+          <div style="border-top:1px solid var(--border);margin-top:12px;padding-top:14px;">
+            <h3 style="font-size:16px;margin-bottom:8px;">특가 · 쿠팡 링크 안내 문구 만들기</h3>
+            <div class="field">
+              <label for="promo-target">대상 DB 선택 (특가 수신 동의 고객만)</label>
+              <select id="promo-target" onchange="buildPromoPreview()">
+                <option value="캠핑카 문의">캠핑카 문의 + 수신 동의 고객</option>
+                <option value="카라반 문의">카라반 문의 + 수신 동의 고객</option>
+                <option value="전체">전체 수신 동의 고객</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="promo-item">특가 상품명 / 혜택 한 줄</label>
+              <input id="promo-item" type="text" placeholder="예: 차박용 인산철 파워뱅크 오늘의 특가" oninput="buildPromoPreview()" />
+            </div>
+            <div class="field">
+              <label for="promo-url">쿠팡 / 스마트스토어 링크</label>
+              <input id="promo-url" type="url" placeholder="https://..." oninput="buildPromoPreview()" />
+            </div>
+            <div id="promo-preview" class="summary-box" style="user-select:all;white-space:pre-wrap;">대상 고객과 특가 문구 미리보기가 여기에 표시됩니다.</div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>매거진 새 글 바로 발행</h3>
+          <form id="post-form">
+            <div class="field">
+              <label for="p-cat">카테고리</label>
+              <select id="p-cat">
+                <option value="스타리아 EV·개조">스타리아 EV·개조</option>
+                <option value="전기·하이브리드">전기·하이브리드</option>
+                <option value="세금·유지비">세금·유지비</option>
+                <option value="카라반·트레일러">카라반·트레일러</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="p-title">글 제목</label>
+              <input id="p-title" type="text" placeholder="핵심 질문이 들어간 제목" required />
+            </div>
+            <div class="field">
+              <label for="p-summary">핵심 요약 (결론 2~3줄)</label>
+              <textarea id="p-summary" placeholder="질문에 대한 결론·가격·기준부터 명확하게 적어주세요." required></textarea>
+            </div>
+            <div class="field">
+              <label for="p-q1">핵심 질문 Q1</label>
+              <input id="p-q1" type="text" placeholder="예: 스타리아 EV 9인승 개조 비용은 어느 정도인가요?" />
+            </div>
+            <div class="field">
+              <label for="p-a1">답변 A1</label>
+              <textarea id="p-a1" placeholder="구체적인 기간·기준·비용 구조를 적어주세요."></textarea>
+            </div>
+            <div class="field">
+              <label for="p-cta">연결할 견적 분야</label>
+              <select id="p-cta">
+                <option value="스타리아 EV 승용·차박 개조">스타리아 EV 승용·차박 개조</option>
+                <option value="스타리아 하이브리드·파워뱅크 세팅">스타리아 하이브리드·파워뱅크 세팅</option>
+                <option value="스타렉스 개조">스타렉스 개조</option>
+                <option value="카니발 개조">카니발 개조</option>
+                <option value="기타 차량 개조">기타 차량 개조</option>
+                <option value="동행 정박형 카라반 · 트레일러">동행 정박형 카라반 · 트레일러</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">매거진에 발행</button>
+            <div id="post-toast" class="toast"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+
+  <!-- DUAL-THUMB FLOATING AFFILIATE DOCK -->
+  <div class="thumb-dock" aria-label="추천 특가 바로가기">
+    <a class="thumb-btn thumb-toss" href="https://toss.shopping/_m/t5pXB7jg" target="_blank" rel="noopener">
+      <small>토스쇼핑 특가</small>
+      <span>에브리워터 40개</span>
+    </a>
+    <a class="thumb-btn thumb-coupang" href="https://link.coupang.com/a/jCFrIZXU6u" target="_blank" rel="noopener">
+      <small>쿠팡 파트너스</small>
+      <span>오늘의 추천 특가</span>
+    </a>
+  </div>
+
+  <!-- NOTICE MODAL -->
+  <div id="notice-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="notice-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <span class="badge" style="margin-bottom:6px;">중요 공지 · 스타리아 EV</span>
+          <h2 id="notice-title">스타리아 EV 속도제한 해제 &amp; 현대하이테크센터 안내</h2>
+        </div>
+        <button class="modal-close-x" type="button" aria-label="공지 닫기" onclick="closeNotice(false)">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="filter-row" style="margin-bottom:12px;">
+          <button class="filter-btn active" type="button" data-ntab="guide" onclick="switchNoticeTab('guide')">해제 절차 · 예약방법</button>
+          <button class="filter-btn" type="button" data-ntab="centers" onclick="switchNoticeTab('centers')">전국 하이테크센터 (22곳)</button>
+        </div>
+
+        <div id="npanel-guide">
+          <div class="summary-box" style="margin-top:0;margin-bottom:12px;">
+            <strong>핵심 요약</strong>
+            스타리아 EV 11인승 승합은 출고 시 110km/h 속도제한이 걸려 있습니다. 9인승 이하 <strong>승용</strong>으로 합법 구조변경을 마친 뒤 현대자동차 <strong>하이테크센터</strong>에 예약 방문하면 속도제한 해제가 가능합니다. (승합 상태 임의 해제는 불법)
+          </div>
+          <div class="step-item">
+            <strong>1단계 · 구조변경(튜닝) 승인 신청</strong>
+            한국교통안전공단 사이버검사소(cyberts.kr, PC 전용) 또는 검사소 방문 신청 (처리 10일 이내 · 전자승인 35,000원 / 방문 60,000원)
+          </div>
+          <div class="step-item">
+            <strong>2단계 · 좌석 제거·개조 작업 및 튜닝검사</strong>
+            등록 정비업체에서 승인 내용대로 작업 후 45일 이내 교통안전공단 튜닝검사(24,000원, 1577-0990) 합격
+          </div>
+          <div class="step-item">
+            <strong>3단계 · 차량등록사업소 승용 등록 변경</strong>
+            승용으로 자동차등록증 재발급 및 승용 번호판 교체 (미신청 시 과태료 대상 · 자동차세/보험도 승용 기준 변경)
+          </div>
+          <div class="step-item">
+            <strong>4단계 · 현대하이테크센터 예약 및 해제 작업</strong>
+            <b>예약 전용 번호 080-600-6000</b> (평일 08:30~18:00, 최소 3일 전 사전 전화 예약 필수 · 온라인 예약 불가)<br/>
+            지참 서류: <b>승용으로 변경된 자동차등록증 + 튜닝 승인서·튜닝 완료 증명서</b><br/>
+            <span class="muted-note">※ 유상 작업이며, 정확한 비용은 차량·센터별로 달라 예약 시 확인이 필요합니다.</span>
+          </div>
+        </div>
+
+        <div id="npanel-centers" style="display:none;">
+          <p class="muted-note" style="margin-top:0;">공통 운영: 평일 08:30~17:30 (토·일·공휴일 휴무) · <b>100% 전화 예약제 (080-600-6000)</b><br/>충남·세종 지역은 하이테크센터가 없어 인접 권역(대전·청주·수원 등)을 이용합니다.</p>
+          <div id="center-region-row" class="filter-row" style="margin-bottom:10px;">
+            <button class="filter-btn active" type="button" data-rg="전체" onclick="filterCenters('전체')">전체(22)</button>
+            <button class="filter-btn" type="button" data-rg="수도권" onclick="filterCenters('수도권')">수도권(7)</button>
+            <button class="filter-btn" type="button" data-rg="강원" onclick="filterCenters('강원')">강원(1)</button>
+            <button class="filter-btn" type="button" data-rg="충청" onclick="filterCenters('충청')">충청(2)</button>
+            <button class="filter-btn" type="button" data-rg="영남" onclick="filterCenters('영남')">영남(7)</button>
+            <button class="filter-btn" type="button" data-rg="호남" onclick="filterCenters('호남')">호남(4)</button>
+            <button class="filter-btn" type="button" data-rg="제주" onclick="filterCenters('제주')">제주(1)</button>
+          </div>
+          <div id="centers-list">
+          <div class="center-item" data-rgroup="수도권">
+            <div class="center-top">
+              <strong>[서울] 남부하이테크센터</strong>
+              <a class="center-tel" href="tel:02-890-9114">02-890-9114</a>
+            </div>
+            <div class="muted-note">서울특별시 동작구 노량진로 53 대방동</div>
+          </div>          <div class="center-item" data-rgroup="수도권">
+            <div class="center-top">
+              <strong>[서울] 동부하이테크센터</strong>
+              <a class="center-tel" href="tel:02-3408-8000">02-3408-8000</a>
+            </div>
+            <div class="muted-note">서울특별시 성동구 성수이로 134 성수동2가</div>
+          </div>          <div class="center-item" data-rgroup="수도권">
+            <div class="center-top">
+              <strong>[서울] 북부하이테크센터</strong>
+              <a class="center-tel" href="tel:02-3499-8300">02-3499-8300</a>
+            </div>
+            <div class="muted-note">서울특별시 도봉구 방학로 76 방학동</div>
+          </div>          <div class="center-item" data-rgroup="수도권">
+            <div class="center-top">
+              <strong>[경기] 고양하이테크센터</strong>
+              <a class="center-tel" href="tel:031-8036-2114">031-8036-2114</a>
+            </div>
+            <div class="muted-note">경기도 고양시 일산서구 킨텍스로 217-6(대화동)</div>
+          </div>          <div class="center-item" data-rgroup="수도권">
+            <div class="center-top">
+              <strong>[경기] 수원하이테크센터</strong>
+              <a class="center-tel" href="tel:031-206-5151">031-206-5151</a>
+            </div>
+            <div class="muted-note">경기도 용인시 기흥구 중부대로 30 현대자동차 수원하이테크센터</div>
+          </div>          <div class="center-item" data-rgroup="수도권">
+            <div class="center-top">
+              <strong>[경기] 시화하이테크센터</strong>
+              <a class="center-tel" href="tel:031-497-6110">031-497-6110</a>
+            </div>
+            <div class="muted-note">경기도 시흥시 경제로 137 정왕동</div>
+          </div>          <div class="center-item" data-rgroup="수도권">
+            <div class="center-top">
+              <strong>[인천] 인천하이테크센터</strong>
+              <a class="center-tel" href="tel:032-578-2350">032-578-2350</a>
+            </div>
+            <div class="muted-note">인천광역시 서구 가좌로83번길 22 가좌동</div>
+          </div>          <div class="center-item" data-rgroup="강원">
+            <div class="center-top">
+              <strong>[강원] 강릉하이테크센터</strong>
+              <a class="center-tel" href="tel:033-653-9120">033-653-9120</a>
+            </div>
+            <div class="muted-note">강원특별자치도 강릉시 강변로534번길 9 입암동</div>
+          </div>          <div class="center-item" data-rgroup="충청">
+            <div class="center-top">
+              <strong>[대전] 대전하이테크센터</strong>
+              <a class="center-tel" href="tel:042-621-0711">042-621-0711</a>
+            </div>
+            <div class="muted-note">대전광역시 동구 동대전로 271 가양동</div>
+          </div>          <div class="center-item" data-rgroup="충청">
+            <div class="center-top">
+              <strong>[충북] 청주하이테크센터</strong>
+              <a class="center-tel" href="tel:043-230-0100">043-230-0100</a>
+            </div>
+            <div class="muted-note">충청북도 청주시 흥덕구 직지대로 257 비하동</div>
+          </div>          <div class="center-item" data-rgroup="영남">
+            <div class="center-top">
+              <strong>[대구] 대구하이테크센터</strong>
+              <a class="center-tel" href="tel:053-357-5141">053-357-5141</a>
+            </div>
+            <div class="muted-note">대구광역시 북구 노원로 6 (노원동3가)</div>
+          </div>          <div class="center-item" data-rgroup="영남">
+            <div class="center-top">
+              <strong>[경북] 포항하이테크센터</strong>
+              <a class="center-tel" href="tel:054-286-2111">054-286-2111</a>
+            </div>
+            <div class="muted-note">경상북도 포항시 남구 연일읍 동문로 102</div>
+          </div>          <div class="center-item" data-rgroup="영남">
+            <div class="center-top">
+              <strong>[울산] 울산하이테크센터</strong>
+              <a class="center-tel" href="tel:052-283-7500">052-283-7500</a>
+            </div>
+            <div class="muted-note">울산광역시 북구 염포로 317</div>
+          </div>          <div class="center-item" data-rgroup="영남">
+            <div class="center-top">
+              <strong>[부산] 부산하이테크센터</strong>
+              <a class="center-tel" href="tel:051-850-4000">051-850-4000</a>
+            </div>
+            <div class="muted-note">부산광역시 연제구 중앙대로 1168 거제동</div>
+          </div>          <div class="center-item" data-rgroup="영남">
+            <div class="center-top">
+              <strong>[부산] 사상하이테크센터</strong>
+              <a class="center-tel" href="tel:051-309-1300">051-309-1300</a>
+            </div>
+            <div class="muted-note">부산광역시 사상구 가야대로 86 학장동</div>
+          </div>          <div class="center-item" data-rgroup="영남">
+            <div class="center-top">
+              <strong>[경남] 창원하이테크센터</strong>
+              <a class="center-tel" href="tel:055-210-7800">055-210-7800</a>
+            </div>
+            <div class="muted-note">경상남도 창원시 성산구 봉양로 397 신촌동</div>
+          </div>          <div class="center-item" data-rgroup="영남">
+            <div class="center-top">
+              <strong>[경남] 서부산하이테크센터</strong>
+              <a class="center-tel" href="tel:055-320-1472">055-320-1472</a>
+            </div>
+            <div class="muted-note">경상남도 김해시 김해대로 2736 지내동</div>
+          </div>          <div class="center-item" data-rgroup="호남">
+            <div class="center-top">
+              <strong>[전북] 전주하이테크센터</strong>
+              <a class="center-tel" href="tel:063-212-7111">063-212-7111</a>
+            </div>
+            <div class="muted-note">전북특별자치도 전주시 덕진구 여산로 96 여의동</div>
+          </div>          <div class="center-item" data-rgroup="호남">
+            <div class="center-top">
+              <strong>[전북] 군산하이테크센터</strong>
+              <a class="center-tel" href="tel:063-467-4111">063-467-4111</a>
+            </div>
+            <div class="muted-note">전북특별자치도 군산시 해망로 570 소룡동</div>
+          </div>          <div class="center-item" data-rgroup="호남">
+            <div class="center-top">
+              <strong>[전남광주] 광주하이테크센터</strong>
+              <a class="center-tel" href="tel:062-673-2111">062-673-2111</a>
+            </div>
+            <div class="muted-note">전남광주통합특별시 남구 송암로76번길 31 송하동</div>
+          </div>          <div class="center-item" data-rgroup="호남">
+            <div class="center-top">
+              <strong>[전남광주] 순천하이테크센터</strong>
+              <a class="center-tel" href="tel:061-723-4111">061-723-4111</a>
+            </div>
+            <div class="muted-note">전남광주통합특별시 순천시 순광로 197 조례동</div>
+          </div>          <div class="center-item" data-rgroup="제주">
+            <div class="center-top">
+              <strong>[제주] 제주하이테크센터</strong>
+              <a class="center-tel" href="tel:064-784-4111">064-784-4111</a>
+            </div>
+            <div class="muted-note">제주특별자치도 제주시 조천읍 일주동로 1323</div>
+          </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-secondary" type="button" style="min-height:42px;font-size:13px;" onclick="closeNotice(true)">오늘 하루 보지 않기</button>
+        <button class="btn btn-primary" type="button" style="min-height:42px;font-size:13px;" onclick="closeNotice(false)">확인 · 닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      data: window.initialData || { lineup: [], posts: [] },
+      activeTab: sessionStorage.getItem("monster_tab") || "home",
+      selectedCategory: "전체",
+      openPostId: null
+    };
+
+    function escapeHtml(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function updateFaqSchema(posts) {
+      const mainEntity = [];
+      (posts || []).forEach((p) => {
+        (p.qa_blocks || []).forEach((qa) => {
+          mainEntity.push({
+            "@type": "Question",
+            "name": qa.q,
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": qa.a
+            }
+          });
+        });
+      });
+      document.getElementById("faq-schema").textContent = JSON.stringify({
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "AutoRepair",
+            "name": "몬스터 캠핑 & 동행 카라반",
+            "description": "스타리아, 스타렉스, 스타리아 EV, 카니발, 기아 PV5 캠핑카 맞춤 개조 및 정박형 카라반 직영 제작 전문 업체",
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "호계로 277",
+              "addressLocality": "김해시",
+              "addressRegion": "경상남도",
+              "addressCountry": "KR"
+            },
+            "sameAs": [
+              "https://www.youtube.com/@tv_82market",
+              "https://www.instagram.com/campingcar_caravan/",
+              "https://smartstore.naver.com/toutvabien",
+              "https://blog.naver.com/playb2",
+              "https://cafe.naver.com/monstertrailer"
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": mainEntity
+          }
+        ]
+      });
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      sessionStorage.setItem("monster_tab", tab);
+      document.querySelectorAll(".nav-tab").forEach((btn) => {
+        btn.setAttribute("aria-selected", btn.dataset.tab === tab ? "true" : "false");
+      });
+      document.querySelectorAll(".section").forEach((sec) => {
+        sec.classList.toggle("active", sec.id === "tab-" + tab);
+      });
+      if (tab === "admin") loadAdminInquiries();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openQuote(modelName) {
+      const sel = document.getElementById("q-model");
+      if (modelName && [...sel.options].some((o) => o.value === modelName)) {
+        sel.value = modelName;
+      }
+      switchTab("quote");
+    }
+
+    const GROUP_FIRST_CAT = {
+      "staria": "staria-passenger",
+      "starex": "starex-passenger",
+      "staria-ev": "staria-ev-passenger",
+      "carnival": "carnival",
+      "pv5": "pv5",
+      "stationary-caravan": "stationary-caravan",
+      "camping-gear-review": "camping-gear-review"
+    };
+
+    function selectVideoGroup(gid) {
+      document.querySelectorAll("#video-group-row .filter-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.vgroup === gid);
+      });
+      document.querySelectorAll(".vsub-row").forEach((r) => {
+        r.style.display = (r.id === "vsub-" + gid) ? "flex" : "none";
+      });
+      selectVideoCat(GROUP_FIRST_CAT[gid] || gid);
+    }
+
+    function selectVideoCat(cid) {
+      document.querySelectorAll(".vsub-row .filter-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.vcat === cid);
+      });
+      document.querySelectorAll(".vpanel").forEach((p) => {
+        p.style.display = (p.id === "vpanel-" + cid) ? "grid" : "none";
+      });
+    }
+
+    function renderHome() {
+      // Static video finder panels and channel links are rendered directly in HTML for native link support
+    }
+
+    function renderBlog() {
+      const posts = state.data.posts || [];
+      const cats = ["전체", ...new Set(posts.map((p) => p.category))];
+      document.getElementById("blog-filters").innerHTML = cats.map((c) => `
+        <button class="filter-btn ${state.selectedCategory === c ? "active" : ""}" onclick="setCategory('${escapeHtml(c)}')">${escapeHtml(c)}</button>
+      `).join("");
+
+      const view = document.getElementById("blog-view");
+      if (state.openPostId) {
+        const post = posts.find((p) => p.id === state.openPostId);
+        if (post) {
+          view.innerHTML = `
+            <div class="article-detail">
+              <button class="btn btn-secondary" style="min-height:38px;font-size:13px;margin-bottom:14px;" onclick="closePost()">← 목록으로</button>
+              <div class="post-meta">
+                <span>${escapeHtml(post.category)}</span>
+                <span>·</span>
+                <span>${escapeHtml(post.published_at)}</span>
+                <span>·</span>
+                <span>읽는 시간 ${escapeHtml(post.read_time)}</span>
+              </div>
+              <h3 style="font-size:22px;margin:0 0 12px;line-height:1.35;">${escapeHtml(post.title)}</h3>
+              <div class="summary-box">
+                <strong>핵심 요약</strong>
+                ${escapeHtml(post.summary)}
+              </div>
+              <div style="margin-top:16px;">
+                ${(post.qa_blocks || []).map((qa) => `
+                  <div class="qa-item">
+                    <h4>Q. ${escapeHtml(qa.q)}</h4>
+                    <p>${escapeHtml(qa.a)}</p>
+                  </div>
+                `).join("")}
+              </div>
+              <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn btn-primary" onclick="openQuote('${escapeHtml(post.cta_model)}')">${escapeHtml(post.cta_model)} 문의하기</button>
+              </div>
+            </div>
+          `;
+          return;
+        }
+      }
+
+      const filtered = state.selectedCategory === "전체"
+        ? posts
+        : posts.filter((p) => p.category === state.selectedCategory);
+
+      view.innerHTML = `<div class="post-list">` + filtered.map((p) => `
+        <article class="post-card" onclick="openPost('${escapeHtml(p.id)}')">
+          <div class="post-meta">
+            <span style="color:var(--accent);font-weight:700;">${escapeHtml(p.category)}</span>
+            <span>·</span>
+            <span>${escapeHtml(p.published_at)}</span>
+            <span>·</span>
+            <span>Q&amp;A ${(p.qa_blocks || []).length}개</span>
+          </div>
+          <h3 class="post-title">${escapeHtml(p.title)}</h3>
+          <div class="summary-box">
+            <strong>핵심 요약</strong>
+            ${escapeHtml(p.summary)}
+          </div>
+        </article>
+      `).join("") + `</div>`;
+    }
+
+    function setCategory(cat) {
+      state.selectedCategory = cat;
+      state.openPostId = null;
+      renderBlog();
+    }
+
+    function openPost(id) {
+      state.openPostId = id;
+      localStorage.setItem("last_read_post", id);
+      renderBlog();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function closePost() {
+      state.openPostId = null;
+      renderBlog();
+    }
+
+    let cachedInquiries = [];
+    let activeInqFilter = "전체";
+
+    function setInqFilter(f) {
+      activeInqFilter = f;
+      document.querySelectorAll("#inq-filter-row .filter-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.ifilter === f);
+      });
+      renderAdminInquiries();
+    }
+
+    function renderAdminInquiries() {
+      const box = document.getElementById("admin-inquiries");
+      let list = cachedInquiries || [];
+      if (activeInqFilter === "수신동의") {
+        list = list.filter((i) => i.marketing_consent);
+      } else if (activeInqFilter !== "전체") {
+        list = list.filter((i) => (i.lead_group || "캠핑카 문의") === activeInqFilter);
+      }
+      if (!list.length) {
+        box.innerHTML = `<p class="muted-note">해당 조건의 고객 DB가 아직 없습니다.</p>`;
+        return;
+      }
+      box.innerHTML = list.map((inq) => `
+        <div class="inq-row">
+          <div class="inq-top">
+            <strong>${escapeHtml(inq.name)} (${escapeHtml(inq.phone)})</strong>
+            <button class="status-pill ${inq.status === "상담완료" ? "done" : ""}" onclick="toggleInq(${inq.id}, '${inq.status === "상담완료" ? "신규" : "상담완료"}')">${escapeHtml(inq.status)}</button>
+          </div>
+          <div class="muted-note">${escapeHtml(inq.lead_group || "캠핑카 문의")} · ${escapeHtml(inq.model)} · ${escapeHtml(inq.people)}</div>
+          <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="badge" style="margin:0;">${escapeHtml(inq.lead_group || "캠핑카 문의")}</span>
+            ${inq.marketing_consent ? `<span class="badge" style="margin:0;background:rgba(56,201,118,0.16);color:#9BF0BF;border-color:rgba(56,201,118,0.4);">특가·추천템 수신 동의</span>` : `<span class="muted-note" style="font-size:12px;">마케팅 미동의</span>`}
+          </div>
+          ${inq.message ? `<div style="margin-top:6px;">${escapeHtml(inq.message)}</div>` : ""}
+          <div class="muted-note" style="margin-top:4px;font-family:var(--font-mono);">${escapeHtml(inq.created_at)}</div>
+        </div>
+      `).join("");
+    }
+
+    function buildPromoPreview() {
+      const target = document.getElementById("promo-target").value;
+      const item = document.getElementById("promo-item").value.trim() || "(특가 상품명)";
+      const url = document.getElementById("promo-url").value.trim() || "(링크 입력)";
+      const matched = (cachedInquiries || []).filter((i) => {
+        if (!i.marketing_consent) return false;
+        if (target === "전체") return true;
+        return (i.lead_group || "캠핑카 문의") === target;
+      });
+      const contacts = matched.length
+        ? matched.map((m) => `${m.name} (${m.phone})`).join(", ")
+        : "아직 수신 동의 고객 없음";
+      document.getElementById("promo-preview").textContent =
+        `[발송 대상 ${matched.length}명] ${contacts}\n\n` +
+        `안녕하세요, 몬스터 캠핑 & 동행 카라반입니다.\n` +
+        `혜택 알림 수신에 동의해 주셔서 먼저 안내드려요!\n` +
+        `오늘 눈여겨보실 만한 특가 소식: ${item}\n` +
+        `자세히 보기: ${url}\n` +
+        `(수신 거부를 원하시면 카톡 ID item119로 말씀해 주세요)`;
+    }
+
+    async function loadAdminInquiries() {
+      const box = document.getElementById("admin-inquiries");
+      try {
+        const res = await fetch("api/admin/inquiries");
+        const json = await res.json();
+        if (!json.ok) {
+          box.innerHTML = `<p class="muted-note">${escapeHtml(json.error || "권한이 없습니다.")}</p>`;
+          return;
+        }
+        cachedInquiries = json.inquiries || [];
+        renderAdminInquiries();
+        buildPromoPreview();
+      } catch (e) {
+        box.innerHTML = `<p class="muted-note">문의 목록을 불러오지 못했습니다.</p>`;
+      }
+    }
+
+    async function toggleInq(id, nextStatus) {
+      await fetch(`api/admin/inquiries/${id}/status`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: nextStatus })
+      });
+      loadAdminInquiries();
+    }
+
+    document.querySelectorAll(".nav-tab").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById("quote-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        model: document.getElementById("q-model").value,
+        people: document.getElementById("q-people").value,
+        budget: document.getElementById("q-budget").value,
+        name: document.getElementById("q-name").value,
+        phone: document.getElementById("q-phone").value,
+        message: document.getElementById("q-msg").value,
+        privacy_consent: document.getElementById("q-privacy").checked,
+        marketing_consent: document.getElementById("q-marketing").checked
+      };
+      const toast = document.getElementById("quote-toast");
+      try {
+        const res = await fetch("api/inquiries", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        if (json.ok) {
+          toast.textContent = "상담 문의가 접수되었습니다! 대표님 관리실에 바로 기록됐어요.";
+          toast.classList.add("show");
+          e.target.reset();
+        } else {
+          toast.textContent = json.error || "입력을 확인해 주세요.";
+          toast.classList.add("show");
+        }
+      } catch (err) {
+        toast.textContent = "전송 중 오류가 발생했습니다.";
+        toast.classList.add("show");
+      }
+    });
+
+    document.getElementById("post-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        category: document.getElementById("p-cat").value,
+        title: document.getElementById("p-title").value,
+        summary: document.getElementById("p-summary").value,
+        q1: document.getElementById("p-q1").value,
+        a1: document.getElementById("p-a1").value,
+        cta_model: document.getElementById("p-cta").value
+      };
+      const toast = document.getElementById("post-toast");
+      try {
+        const res = await fetch("api/posts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        if (json.ok) {
+          state.data.posts = json.posts;
+          updateFaqSchema(state.data.posts);
+          renderBlog();
+          toast.textContent = "새 글이 매거진에 발행되었습니다!";
+          toast.classList.add("show");
+          e.target.reset();
+        } else {
+          toast.textContent = json.error || "발행에 실패했습니다.";
+          toast.classList.add("show");
+        }
+      } catch (err) {
+        toast.textContent = "발행 중 오류가 발생했습니다.";
+        toast.classList.add("show");
+      }
+    });
+
+    function renderCommunity() {
+      const box = document.getElementById("community-list");
+      const items = state.data.community || [];
+      if (!items.length) {
+        box.innerHTML = `<div class="card"><p class="muted-note">첫 번째 소통 글을 남겨보세요!</p></div>`;
+        return;
+      }
+      box.innerHTML = items.map((c) => `
+        <div class="card">
+          <div class="post-meta" style="margin-bottom:4px;">
+            <span style="color:var(--accent);font-weight:700;">${escapeHtml(c.car_type)}</span>
+            <span>·</span>
+            <span style="color:var(--text);font-weight:700;">${escapeHtml(c.nickname)}</span>
+            <span>·</span>
+            <span>${escapeHtml(c.created_at)}</span>
+          </div>
+          <div style="font-size:15px;white-space:pre-wrap;line-height:1.5;">${escapeHtml(c.content)}</div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("community-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nick = document.getElementById("c-nick").value.trim();
+      const payload = {
+        nickname: nick,
+        car_type: document.getElementById("c-car").value,
+        content: document.getElementById("c-content").value.trim()
+      };
+      const toast = document.getElementById("community-toast");
+      try {
+        const res = await fetch("api/community", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        if (json.ok) {
+          state.data.community = json.community;
+          renderCommunity();
+          document.getElementById("c-content").value = "";
+          sessionStorage.setItem("community_nick", nick);
+          toast.textContent = "소통방에 글이 올라갔습니다!";
+          toast.classList.add("show");
+        } else {
+          toast.textContent = json.error || "입력을 확인해 주세요.";
+          toast.classList.add("show");
+        }
+      } catch (err) {
+        toast.textContent = "등록 중 오류가 발생했습니다.";
+        toast.classList.add("show");
+      }
+    });
+
+    async function refreshData() {
+      try {
+        const res = await fetch("api/load");
+        if (res.ok) {
+          state.data = await res.json();
+          updateFaqSchema(state.data.posts);
+          renderHome();
+          renderBlog();
+          renderCommunity();
+        }
+      } catch (_) {}
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") refreshData();
+    });
+
+    const savedNick = sessionStorage.getItem("community_nick");
+    if (savedNick) document.getElementById("c-nick").value = savedNick;
+
+    updateFaqSchema(state.data.posts);
+    renderHome();
+    renderBlog();
+    renderCommunity();
+    switchTab(state.activeTab);
+
+    function openNotice() {
+      document.getElementById("notice-modal").classList.add("open");
+    }
+
+    function closeNotice(hideToday) {
+      document.getElementById("notice-modal").classList.remove("open");
+      sessionStorage.setItem("notice_closed_session", "1");
+      if (hideToday) {
+        const d = new Date().toISOString().slice(0, 10);
+        localStorage.setItem("notice_hide_date", d);
+      }
+    }
+
+    function switchNoticeTab(tab) {
+      document.querySelectorAll("[data-ntab]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.ntab === tab);
+      });
+      document.getElementById("npanel-guide").style.display = tab === "guide" ? "block" : "none";
+      document.getElementById("npanel-centers").style.display = tab === "centers" ? "block" : "none";
+    }
+
+    function filterCenters(rg) {
+      document.querySelectorAll("#center-region-row .filter-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.rg === rg);
+      });
+      document.querySelectorAll("#centers-list .center-item").forEach((el) => {
+        el.style.display = (rg === "전체" || el.dataset.rgroup === rg) ? "block" : "none";
+      });
+    }
+
+    (function initNotice() {
+      const today = new Date().toISOString().slice(0, 10);
+      const hiddenDate = localStorage.getItem("notice_hide_date");
+      const closedSession = sessionStorage.getItem("notice_closed_session");
+      if (hiddenDate !== today && !closedSession) {
+        openNotice();
+      }
+    })();
+
+  </script>
+</body>
+</html>
