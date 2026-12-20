@@ -1,11 +1,23 @@
+import html
 import json
 import os
 import sqlite3
 from datetime import datetime
+from string import Template
+from xml.sax.saxutils import escape as xml_escape
 from flask import Flask, Response, jsonify, request, send_from_directory
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 app = Flask(__name__)
 DB_PATH = os.path.join(os.environ.get("DATA_DIR", "."), "site.db")
+POSTS_DATA_PATH = os.path.join(BASE_DIR, "posts_data.json")
+
+SITE_URL = "https://monstercamping.kr"
+BRAND_NAME = "몬스터 캠핑 & 동행 카라반"
+ADDRESS_TEXT = "경남 김해시 호계로 277 (대로변 현대오일뱅크 옆)"
+KAKAO_ID = "item119"
+KAKAO_CHANNEL_URL = "https://pf.kakao.com/_xlxenIb"
+NAVER_MAP_URL = "https://map.naver.com/v5/search/%EA%B2%BD%EB%82%A8%20%EA%B9%80%ED%95%B4%EC%8B%9C%20%ED%98%B8%EA%B3%84%EB%A1%9C%20277"
 
 SEED_POSTS = [
     {
@@ -110,6 +122,24 @@ SEED_COMMUNITY = [
 ]
 
 
+def load_posts_data():
+    """Load magazine posts from posts_data.json (falls back to built-in seeds)."""
+    if os.path.exists(POSTS_DATA_PATH):
+        try:
+            with open(POSTS_DATA_PATH, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict):
+                data = data.get("posts", [])
+            if isinstance(data, list) and data:
+                return data
+        except (OSError, ValueError):
+            pass
+    return SEED_POSTS
+
+
+POSTS_DATA = load_posts_data()
+
+
 def get_db():
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
@@ -123,9 +153,11 @@ def init_db():
             """
             CREATE TABLE IF NOT EXISTS posts (
                 id TEXT PRIMARY KEY,
+                slug TEXT,
                 category TEXT NOT NULL,
                 title TEXT NOT NULL,
                 summary TEXT NOT NULL,
+                body_json TEXT NOT NULL DEFAULT '[]',
                 read_time TEXT NOT NULL,
                 published_at TEXT NOT NULL,
                 qa_json TEXT NOT NULL,
@@ -134,6 +166,11 @@ def init_db():
             )
             """
         )
+        post_cols = [r[1] for r in conn.execute("PRAGMA table_info(posts)").fetchall()]
+        if "slug" not in post_cols:
+            conn.execute("ALTER TABLE posts ADD COLUMN slug TEXT")
+        if "body_json" not in post_cols:
+            conn.execute("ALTER TABLE posts ADD COLUMN body_json TEXT NOT NULL DEFAULT '[]'")
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS inquiries (
@@ -171,26 +208,40 @@ def init_db():
             """
         )
         now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        for p in SEED_POSTS:
-            exists = conn.execute("SELECT 1 FROM posts WHERE id = ?", (p["id"],)).fetchone()
-            if not exists:
-                conn.execute(
-                    """
-                    INSERT INTO posts (id, category, title, summary, read_time, published_at, qa_json, cta_model, created_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    (
-                        p["id"],
-                        p["category"],
-                        p["title"],
-                        p["summary"],
-                        p["read_time"],
-                        p["published_at"],
-                        json.dumps(p["qa_blocks"], ensure_ascii=False),
-                        p["cta_model"],
-                        now,
-                    ),
-                )
+        for p in POSTS_DATA:
+            faq = p.get("faq") if p.get("faq") is not None else p.get("qa_blocks", [])
+            body = p.get("body", [])
+            slug = p.get("slug") or p["id"]
+            conn.execute(
+                """
+                INSERT INTO posts (id, slug, category, title, summary, body_json, read_time, published_at, qa_json, cta_model, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(id) DO UPDATE SET
+                    slug = excluded.slug,
+                    category = excluded.category,
+                    title = excluded.title,
+                    summary = excluded.summary,
+                    body_json = excluded.body_json,
+                    read_time = excluded.read_time,
+                    published_at = excluded.published_at,
+                    qa_json = excluded.qa_json,
+                    cta_model = excluded.cta_model
+                """,
+                (
+                    p["id"],
+                    slug,
+                    p["category"],
+                    p["title"],
+                    p["summary"],
+                    json.dumps(body, ensure_ascii=False),
+                    p.get("read_time", "2분"),
+                    p.get("published_at", now[:10]),
+                    json.dumps(faq, ensure_ascii=False),
+                    p.get("cta_model", "스타리아 EV 승용·차박 개조"),
+                    now,
+                ),
+            )
+        conn.execute("UPDATE posts SET slug = id WHERE slug IS NULL OR slug = ''")
         c_count = conn.execute("SELECT COUNT(*) FROM community_posts").fetchone()[0]
         if c_count == 0:
             for cp in SEED_COMMUNITY:
@@ -203,26 +254,44 @@ def init_db():
                 )
 
 
+def _row_to_post(r):
+    try:
+        body = json.loads(r["body_json"]) if r["body_json"] else []
+    except (TypeError, ValueError):
+        body = []
+    try:
+        qa_blocks = json.loads(r["qa_json"])
+    except (TypeError, ValueError):
+        qa_blocks = []
+    return {
+        "id": r["id"],
+        "slug": r["slug"] or r["id"],
+        "category": r["category"],
+        "title": r["title"],
+        "summary": r["summary"],
+        "body": body,
+        "read_time": r["read_time"],
+        "published_at": r["published_at"],
+        "qa_blocks": qa_blocks,
+        "cta_model": r["cta_model"],
+    }
+
+
 def fetch_posts():
     with get_db() as conn:
         rows = conn.execute(
-            "SELECT id, category, title, summary, read_time, published_at, qa_json, cta_model FROM posts ORDER BY published_at DESC, created_at DESC"
+            "SELECT id, slug, category, title, summary, body_json, read_time, published_at, qa_json, cta_model FROM posts ORDER BY published_at DESC, created_at DESC"
         ).fetchall()
-    result = []
-    for r in rows:
-        result.append(
-            {
-                "id": r["id"],
-                "category": r["category"],
-                "title": r["title"],
-                "summary": r["summary"],
-                "read_time": r["read_time"],
-                "published_at": r["published_at"],
-                "qa_blocks": json.loads(r["qa_json"]),
-                "cta_model": r["cta_model"],
-            }
-        )
-    return result
+    return [_row_to_post(r) for r in rows]
+
+
+def fetch_post_by_slug(slug):
+    with get_db() as conn:
+        row = conn.execute(
+            "SELECT id, slug, category, title, summary, body_json, read_time, published_at, qa_json, cta_model FROM posts WHERE slug = ? OR id = ? LIMIT 1",
+            (slug, slug),
+        ).fetchone()
+    return _row_to_post(row) if row else None
 
 
 def fetch_community():
@@ -367,14 +436,16 @@ def create_post():
     with get_db() as conn:
         conn.execute(
             """
-            INSERT INTO posts (id, category, title, summary, read_time, published_at, qa_json, cta_model, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO posts (id, slug, category, title, summary, body_json, read_time, published_at, qa_json, cta_model, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
+                slug,
                 slug,
                 category,
                 title,
                 summary,
+                "[]",
                 "2분",
                 today,
                 json.dumps(qa_blocks, ensure_ascii=False),
@@ -385,26 +456,436 @@ def create_post():
     return jsonify(ok=True, id=slug, posts=fetch_posts())
 
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-
-
 @app.get("/")
 def serve_home():
     with open(os.path.join(BASE_DIR, "index.html"), "r", encoding="utf-8") as f:
         html_str = f.read()
+    posts = fetch_posts()
     initial = {
         "brand": {
-            "name": "몬스터 캠핑 & 동행 카라반",
+            "name": BRAND_NAME,
             "ceo": "김상길 대표",
-            "kakao": "item119",
+            "kakao": KAKAO_ID,
             "youtube_subs": "5.8만",
         },
-        "posts": fetch_posts(),
+        "posts": posts,
         "community": fetch_community(),
     }
     inject = f"<script>window.initialData = {json.dumps(initial, ensure_ascii=False)};</script>\n"
     html_str = html_str.replace("  <script>\n    const state", inject + "  <script>\n    const state", 1)
+    static_links = (
+        '<noscript><div class="card" style="margin-bottom:14px;"><strong>매거진 글 목록</strong><ul style="margin:8px 0 0;padding-left:18px;">'
+        + "".join(
+            f'<li><a href="/magazine/{html.escape(p["slug"], quote=True)}" style="color:#1B4D3E;text-decoration:underline;">{html.escape(p["title"])}</a></li>'
+            for p in posts
+        )
+        + "</ul></div></noscript>"
+    )
+    html_str = html_str.replace("<!-- STATIC_MAGAZINE_LINKS -->", static_links, 1)
     return Response(html_str, mimetype="text/html; charset=utf-8")
+
+
+def _esc(value):
+    return html.escape(str(value or ""), quote=True)
+
+
+def _json_ld(data):
+    return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+
+
+MAGAZINE_TEMPLATE = Template("""<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>$title | 몬스터 캠핑 &amp; 동행 카라반</title>
+  <meta name="description" content="$description" />
+  <link rel="canonical" href="$canonical" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="몬스터 캠핑 &amp; 동행 카라반" />
+  <meta property="og:title" content="$title" />
+  <meta property="og:description" content="$description" />
+  <meta property="og:url" content="$canonical" />
+  <meta property="og:image" content="$site_url/hero-staria.png" />
+  <meta name="theme-color" content="#1B4D3E" />
+  <script type="application/ld+json">$json_ld</script>
+  <style>
+    :root {
+      --bg: #F6F4EF;
+      --panel: #FFFFFF;
+      --panel-2: #EFECE5;
+      --border: #DCD7CC;
+      --text: #1F2422;
+      --muted: #4B544F;
+      --accent: #1B4D3E;
+      --accent-ink: #FFFFFF;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Pretendard, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 18px;
+      line-height: 1.85;
+      -webkit-font-smoothing: antialiased;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    a { color: inherit; }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 0 18px; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(246, 244, 239, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+    }
+    .brand {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      text-decoration: none;
+      line-height: 1.25;
+    }
+    .home-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 16px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    main { padding: 22px 0 40px; }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: rgba(27, 77, 62, 0.1);
+      color: var(--accent);
+      border: 1px solid rgba(27, 77, 62, 0.3);
+    }
+    h1 {
+      font-size: clamp(26px, 5.4vw, 36px);
+      line-height: 1.35;
+      margin: 0 0 18px;
+      letter-spacing: -0.01em;
+    }
+    h2 {
+      font-size: 23px;
+      line-height: 1.4;
+      margin: 34px 0 10px;
+      padding-left: 12px;
+      border-left: 6px solid var(--accent);
+      color: var(--text);
+    }
+    p { margin: 0 0 14px; font-size: 18px; }
+    @media (min-width: 720px) {
+      html, body { font-size: 19px; }
+      p { font-size: 19px; }
+      h2 { font-size: 24px; }
+    }
+    .summary-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 6px solid var(--accent);
+      border-radius: 12px;
+      padding: 18px 18px 6px;
+      margin: 0 0 26px;
+      box-shadow: 0 3px 12px rgba(20, 25, 22, 0.05);
+    }
+    .summary-box strong {
+      display: block;
+      font-size: 15px;
+      color: var(--accent);
+      margin-bottom: 6px;
+      letter-spacing: 0.02em;
+    }
+    .summary-box p { font-weight: 600; }
+    .article-section { margin-bottom: 8px; }
+    .faq-item {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+    }
+    .faq-item h3 {
+      margin: 0 0 8px;
+      font-size: 19px;
+      line-height: 1.5;
+      color: var(--accent);
+    }
+    .faq-item p { margin: 0; }
+    .cta-box, .place-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 18px;
+      margin-top: 30px;
+    }
+    .cta-box h2, .place-box h2 { margin-top: 0; }
+    .btn-primary, .btn-secondary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 54px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: 800;
+      text-align: center;
+      text-decoration: none;
+      margin: 6px 0 10px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border: 1px solid var(--accent);
+    }
+    .btn-secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .kakao-id {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 6px;
+      background: rgba(27, 77, 62, 0.1);
+      color: var(--accent);
+      font-weight: 800;
+      user-select: all;
+    }
+    .small { font-size: 15px; color: var(--muted); line-height: 1.7; }
+    .bottom-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 30px;
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 20px 0 34px;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/">몬스터 캠핑 &amp; 동행 카라반</a>
+      <a class="home-pill" href="/">← 홈으로</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <article>
+      <div class="meta">
+        <span class="badge">$category</span>
+        <span>$published_at</span>
+        <span>· 읽는 시간 $read_time</span>
+      </div>
+      <h1>$title</h1>
+      <div class="summary-box">
+        <strong>핵심 요약</strong>
+        <p>$summary</p>
+      </div>
+      $body_sections
+      <section id="faq">
+        <h2>자주 묻는 질문</h2>
+        $faq_items
+      </section>
+      <section class="cta-box">
+        <h2>견적 · 상담 문의</h2>
+        <p>카카오톡 ID <span class="kakao-id">item119</span>로 차종과 원하시는 용도, 연락처를 남겨 주시면 확인 후 직접 연락드립니다.</p>
+        <a class="btn-primary" href="$kakao_url" target="_blank" rel="noopener">카카오톡으로 상담하기 (ID: item119)</a>
+        <p class="small">전화 상담은 받지 않습니다. 카카오톡 친구추가에서 ID item119를 검색해 주세요.</p>
+      </section>
+      <section class="place-box">
+        <h2>제작소 오시는 길</h2>
+        <p><strong>$address</strong></p>
+        <p class="small">※ 내비게이션이 회사 뒤쪽으로 안내할 수 있으니, 꼭 대로변 현대오일뱅크 옆으로 들어와 주세요.</p>
+        <a class="btn-secondary" href="$map_url" target="_blank" rel="noopener">네이버 지도로 보기</a>
+      </section>
+      <nav class="bottom-nav">
+        <a class="btn-secondary" href="/">← 홈으로 돌아가기</a>
+      </nav>
+    </article>
+  </main>
+  <footer>
+    <div class="wrap">
+      몬스터 캠핑 &amp; 동행 카라반 · 김상길 대표 · 경남 김해시 호계로 277 (대로변 현대오일뱅크 옆)
+    </div>
+  </footer>
+</body>
+</html>
+""")
+
+
+NOT_FOUND_TEMPLATE = Template("""<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>글을 찾을 수 없습니다 | 몬스터 캠핑 &amp; 동행 카라반</title>
+  <style>
+    body { margin: 0; background: #F6F4EF; color: #1F2422; font-family: Pretendard, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; font-size: 18px; line-height: 1.8; }
+    .wrap { max-width: 640px; margin: 0 auto; padding: 60px 18px; }
+    h1 { font-size: 26px; line-height: 1.4; }
+    a.btn { display: flex; align-items: center; justify-content: center; min-height: 54px; border-radius: 12px; background: #1B4D3E; color: #FFFFFF; font-weight: 800; text-decoration: none; margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>요청하신 매거진 글을 찾을 수 없습니다</h1>
+    <p>주소가 변경되었거나 삭제된 글입니다. 홈으로 돌아가 다른 글을 확인해 주세요.</p>
+    <a class="btn" href="/">홈으로 돌아가기</a>
+  </div>
+</body>
+</html>
+""")
+
+
+def _build_magazine_json_ld(post, canonical):
+    article_ld = {
+        "@type": "Article",
+        "@id": canonical + "#article",
+        "headline": post["title"],
+        "description": post["summary"],
+        "datePublished": post["published_at"],
+        "dateModified": post["published_at"],
+        "inLanguage": "ko-KR",
+        "mainEntityOfPage": {"@type": "WebPage", "@id": canonical},
+        "url": canonical,
+        "image": [f"{SITE_URL}/hero-staria.png"],
+        "articleSection": post["category"],
+        "author": {"@type": "Organization", "name": BRAND_NAME, "url": SITE_URL + "/"},
+        "publisher": {
+            "@type": "Organization",
+            "name": BRAND_NAME,
+            "url": SITE_URL + "/",
+            "logo": {"@type": "ImageObject", "url": f"{SITE_URL}/hero-staria.png"},
+        },
+    }
+    auto_repair_ld = {
+        "@type": "AutoRepair",
+        "@id": SITE_URL + "/#organization",
+        "name": BRAND_NAME,
+        "description": "스타리아, 스타렉스, 스타리아 EV, 카니발, 기아 PV5 캠핑카 맞춤 개조 및 정박형 카라반 직영 제작 전문 업체",
+        "url": SITE_URL + "/",
+        "image": f"{SITE_URL}/hero-staria.png",
+        "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "호계로 277",
+            "addressLocality": "김해시",
+            "addressRegion": "경상남도",
+            "addressCountry": "KR",
+        },
+        "areaServed": {"@type": "Country", "name": "대한민국"},
+        "sameAs": [
+            "https://www.youtube.com/@tv_82market",
+            "https://www.instagram.com/campingcar_caravan/",
+            "https://smartstore.naver.com/toutvabien",
+            "https://blog.naver.com/playb2",
+            "https://cafe.naver.com/monstertrailer",
+        ],
+    }
+    faq_ld = {
+        "@type": "FAQPage",
+        "@id": canonical + "#faq",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": qa.get("q"),
+                "acceptedAnswer": {"@type": "Answer", "text": qa.get("a")},
+            }
+            for qa in (post.get("qa_blocks") or [])
+            if isinstance(qa, dict) and qa.get("q") and qa.get("a")
+        ],
+    }
+    return {"@context": "https://schema.org", "@graph": [article_ld, auto_repair_ld, faq_ld]}
+
+
+def render_magazine_page(post):
+    slug = post["slug"] or post["id"]
+    canonical = f"{SITE_URL}/magazine/{slug}"
+
+    body_sections = []
+    for section in post.get("body") or []:
+        if not isinstance(section, dict):
+            continue
+        heading = section.get("heading")
+        paragraphs = "".join(f"<p>{_esc(p)}</p>" for p in (section.get("paragraphs") or []))
+        if heading or paragraphs:
+            heading_html = f"<h2>{_esc(heading)}</h2>" if heading else ""
+            body_sections.append(f'<section class="article-section">{heading_html}{paragraphs}</section>')
+    if not body_sections:
+        body_sections.append(f'<section class="article-section"><p>{_esc(post["summary"])}</p></section>')
+
+    faq_items = []
+    for qa in post.get("qa_blocks") or []:
+        if not isinstance(qa, dict) or not qa.get("q"):
+            continue
+        faq_items.append(
+            f'<div class="faq-item"><h3>Q. {_esc(qa.get("q"))}</h3><p>A. {_esc(qa.get("a"))}</p></div>'
+        )
+    if not faq_items:
+        faq_items.append('<div class="faq-item"><p>추가 문의는 카카오톡 ID item119로 남겨 주세요.</p></div>')
+
+    return MAGAZINE_TEMPLATE.substitute(
+        title=_esc(post["title"]),
+        description=_esc(post["summary"]),
+        canonical=_esc(canonical),
+        site_url=SITE_URL,
+        json_ld=_json_ld(_build_magazine_json_ld(post, canonical)),
+        category=_esc(post["category"]),
+        published_at=_esc(post["published_at"]),
+        read_time=_esc(post["read_time"]),
+        summary=_esc(post["summary"]),
+        body_sections="".join(body_sections),
+        faq_items="".join(faq_items),
+        kakao_url=KAKAO_CHANNEL_URL,
+        address=_esc(ADDRESS_TEXT),
+        map_url=NAVER_MAP_URL,
+    )
+
+
+@app.get("/magazine/<slug>")
+def serve_magazine_post(slug):
+    post = fetch_post_by_slug(slug)
+    if not post:
+        return Response(NOT_FOUND_TEMPLATE.substitute(), status=404, mimetype="text/html; charset=utf-8")
+    return Response(render_magazine_page(post), mimetype="text/html; charset=utf-8")
 
 
 @app.get("/hero-staria.png")
@@ -419,8 +900,20 @@ def serve_robots():
 
 @app.get("/sitemap.xml")
 def serve_sitemap():
-    xml = """<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://monstercamping.kr/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>
-</urlset>"""
+    entries = [
+        f"  <url><loc>{SITE_URL}/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>"
+    ]
+    for p in fetch_posts():
+        slug = p["slug"] or p["id"]
+        loc = xml_escape(f"{SITE_URL}/magazine/{slug}")
+        lastmod = f"<lastmod>{xml_escape(p['published_at'])}</lastmod>" if p.get("published_at") else ""
+        entries.append(
+            f"  <url><loc>{loc}</loc>{lastmod}<changefreq>weekly</changefreq><priority>0.8</priority></url>"
+        )
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "\n".join(entries)
+        + "\n</urlset>"
+    )
     return Response(xml, mimetype="application/xml")

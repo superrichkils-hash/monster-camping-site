@@ -436,6 +436,16 @@
       line-height: 1.35;
     }
 
+    .post-title a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .post-title a:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
     .summary-box {
       background: var(--panel-2);
       border: 1px solid var(--border);
@@ -1564,6 +1574,7 @@
         <a class="btn btn-secondary" style="min-height:40px;font-size:13px;" href="prompt:몬스터 캠핑 & 동행 카라반 사이트 매거진에 새 글 하나 써서 올려줘">+ 김팀장에게 새 글 맡기기</a>
       </div>
       <p class="muted-note" style="margin-top:0;">네이버 블로그와 별도로 운영되는 자체 매거진입니다. 스타리아 개조 기준·세금·카라반 선택법을 핵심 요약과 Q&amp;A로 정리해 검색 유입과 상담 전환을 높입니다.</p>
+      <!-- STATIC_MAGAZINE_LINKS -->
 
       <div id="blog-filters" class="filter-row"></div>
       <div id="blog-view"></div>
@@ -2119,6 +2130,7 @@
               </div>
               <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;">
                 <button class="btn btn-primary" onclick="openQuote('${escapeHtml(post.cta_model)}')">${escapeHtml(post.cta_model)} 문의하기</button>
+                <a class="btn btn-secondary" href="/magazine/${escapeHtml(post.slug || post.id)}">이 글 개별 페이지로 열기 →</a>
               </div>
             </div>
           `;
@@ -2139,10 +2151,13 @@
             <span>·</span>
             <span>Q&amp;A ${(p.qa_blocks || []).length}개</span>
           </div>
-          <h3 class="post-title">${escapeHtml(p.title)}</h3>
+          <h3 class="post-title"><a href="/magazine/${escapeHtml(p.slug || p.id)}" onclick="event.stopPropagation();">${escapeHtml(p.title)}</a></h3>
           <div class="summary-box">
             <strong>핵심 요약</strong>
             ${escapeHtml(p.summary)}
+          </div>
+          <div style="margin-top:10px;">
+            <a class="btn btn-secondary" style="min-height:40px;font-size:14px;" href="/magazine/${escapeHtml(p.slug || p.id)}" onclick="event.stopPropagation();">이 글 개별 페이지로 보기 →</a>
           </div>
         </article>
       `).join("") + `</div>`;
