@@ -703,6 +703,15 @@ def get_daily_stats():
     return jsonify(ok=True, today=today_totals, days=days)
 
 
+@app.get("/picks")
+def serve_picks():
+    if not is_bot_request():
+        increment_daily_stat("page_views")
+    with open(os.path.join(BASE_DIR, "picks.html"), "r", encoding="utf-8") as f:
+        html_str = f.read()
+    return Response(html_str, mimetype="text/html; charset=utf-8")
+
+
 @app.get("/")
 def serve_home():
     if not is_bot_request():
@@ -1260,7 +1269,8 @@ def serve_robots():
 @app.get("/sitemap.xml")
 def serve_sitemap():
     entries = [
-        f"  <url><loc>{SITE_URL}/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>"
+        f"  <url><loc>{SITE_URL}/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>",
+        f"  <url><loc>{SITE_URL}/picks</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>",
     ]
     for p in fetch_posts():
         slug = p["slug"] or p["id"]

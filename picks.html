@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>오늘의 추천템 · 실속 픽 | 몬스터 캠핑</title>
+  <meta name="description" content="차박·캠핑·생활, 지금 살 만한 실속 추천템만 모았습니다. 오늘의 특가를 바로 확인하세요." />
+  <link rel="canonical" href="https://monstercamping.kr/picks" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="몬스터 캠핑 &amp; 동행 카라반" />
+  <meta property="og:title" content="오늘의 추천템 · 실속 픽" />
+  <meta property="og:description" content="차박·캠핑·생활, 지금 살 만한 실속 추천템만 모았습니다." />
+  <meta property="og:url" content="https://monstercamping.kr/picks" />
+  <meta property="og:image" content="https://monstercamping.kr/hero-staria.png" />
+  <meta name="theme-color" content="#1B4D3E" />
+  <style>
+    :root {
+      --bg: #F6F4EF;
+      --panel: #FFFFFF;
+      --panel-2: #EFECE5;
+      --border: #DCD7CC;
+      --text: #1B201E;
+      --muted: #525B56;
+      --accent: #1B4D3E;
+      --accent-ink: #FFFFFF;
+      --gold: #B08A2E;
+      --gold-ink: #8A6A1F;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Pretendard, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    a { color: inherit; }
+    .wrap { max-width: 560px; margin: 0 auto; padding: 0 16px; }
+
+    .hero {
+      padding: 34px 0 18px;
+      text-align: center;
+    }
+    .brand-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--gold-ink);
+      background: rgba(176, 138, 46, 0.12);
+      border: 1px solid rgba(176, 138, 46, 0.35);
+      border-radius: 999px;
+      padding: 5px 12px;
+    }
+    .hero h1 {
+      font-size: clamp(27px, 7.5vw, 34px);
+      line-height: 1.2;
+      margin: 14px 0 8px;
+      letter-spacing: -0.02em;
+      font-weight: 900;
+      color: var(--text);
+    }
+    .hero h1 .sep { color: var(--gold); }
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14.5px;
+      line-height: 1.55;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 6px 0 4px;
+    }
+    .pick {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 3px 12px rgba(20, 25, 22, 0.04);
+    }
+    .pick-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(27, 77, 62, 0.1);
+      color: var(--accent);
+      border: 1px solid rgba(27, 77, 62, 0.25);
+      white-space: nowrap;
+    }
+    .pick-no {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: #A39B89;
+      letter-spacing: 0.03em;
+    }
+    .pick h2 {
+      margin: 0;
+      font-size: 17.5px;
+      line-height: 1.35;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+    .pick .tagline {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .pick .price {
+      margin: 0;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1.3;
+    }
+    .pick .price .discount {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 8px;
+      border-radius: 6px;
+      background: rgba(27, 77, 62, 0.1);
+      font-size: 12.5px;
+      font-weight: 800;
+      vertical-align: 2px;
+    }
+    .pick .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      min-height: 50px;
+      margin-top: 4px;
+      padding: 0 14px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 15.5px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+    .pick .btn:active { transform: scale(0.98); }
+    .pick .btn .arrow { font-size: 14px; opacity: 0.85; }
+
+    footer {
+      margin-top: 24px;
+      padding: 22px 0 32px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+    .home-link {
+      display: inline-block;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .disc {
+      margin: 12px 0 0;
+      font-size: 12px;
+      line-height: 1.65;
+      color: #7A827D;
+    }
+    .copy {
+      margin: 10px 0 0;
+      font-size: 12px;
+      color: #9AA19C;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <span class="brand-line">@kilsm520 추천</span>
+      <h1>오늘의 추천템 <span class="sep">·</span> 실속 픽</h1>
+      <p>차박·캠핑·생활, 지금 살 만한 실속 아이템만 골랐습니다.</p>
+    </header>
+
+    <main class="list" aria-label="오늘의 추천템 목록">
+      <article class="pick">
+        <div class="pick-top">
+          <span class="badge">쿠팡 파트너스</span>
+          <span class="pick-no">01</span>
+        </div>
+        <h2>플렉스몰 차량용 냉장고·온장고 16L</h2>
+        <p class="price">159,000원<span class="discount">50% 할인</span></p>
+        <a class="btn" href="https://link.coupang.com/a/jC33m0QsDc" data-track="coupang_click" target="_blank" rel="noopener">쿠팡 특가 보러가기 <span class="arrow">→</span></a>
+      </article>
+
+      <article class="pick">
+        <div class="pick-top">
+          <span class="badge">쿠팡 파트너스</span>
+          <span class="pick-no">02</span>
+        </div>
+        <h2>카템 베이직 차박 자충매트 CT223 스웨이드</h2>
+        <p class="price">63,400원</p>
+        <a class="btn" href="https://link.coupang.com/a/jC4jxu2WrY" data-track="coupang_click" target="_blank" rel="noopener">쿠팡 특가 보러가기 <span class="arrow">→</span></a>
+      </article>
+
+      <article class="pick">
+        <div class="pick-top">
+          <span class="badge">쿠팡 파트너스</span>
+          <span class="pick-no">03</span>
+        </div>
+        <h2>12V 차량용 차박 전기 매트</h2>
+        <p class="price">82,420원<span class="discount">16% 할인</span></p>
+        <a class="btn" href="https://link.coupang.com/a/jC4uF53ay4" data-track="coupang_click" target="_blank" rel="noopener">쿠팡 특가 보러가기 <span class="arrow">→</span></a>
+      </article>
+
+      <article class="pick">
+        <div class="pick-top">
+          <span class="badge">쿠팡 파트너스</span>
+          <span class="pick-no">04</span>
+        </div>
+        <h2>아이카 차량용 3구 시거잭 멀티소켓</h2>
+        <p class="price">9,200원<span class="discount">54% 할인</span></p>
+        <a class="btn" href="https://link.coupang.com/a/jC4ASb1bZ6" data-track="coupang_click" target="_blank" rel="noopener">쿠팡 특가 보러가기 <span class="arrow">→</span></a>
+      </article>
+
+      <article class="pick">
+        <div class="pick-top">
+          <span class="badge">쿠팡 추천템</span>
+          <span class="pick-no">05</span>
+        </div>
+        <h2>SLS 공중부양 무중력 데스크 토이</h2>
+        <p class="price">35,000원</p>
+        <a class="btn" href="https://www.coupang.com/vp/products/8683366760" data-track="coupang_click" target="_blank" rel="noopener">쿠팡에서 보기 <span class="arrow">→</span></a>
+      </article>
+
+      <article class="pick">
+        <div class="pick-top">
+          <span class="badge">토스쇼핑 쉐어링크</span>
+          <span class="pick-no">06</span>
+        </div>
+        <h2>에브리워터 무라벨, 500ml, 40개</h2>
+        <p class="tagline">국산생수 2위 · 평점 4.8 (리뷰 7.9만+)</p>
+        <a class="btn" href="https://toss.shopping/_m/t5pXB7jg" data-track="toss_click" target="_blank" rel="noopener">토스 특가 보러가기 <span class="arrow">→</span></a>
+      </article>
+
+      <article class="pick">
+        <div class="pick-top">
+          <span class="badge">쿠팡 파트너스</span>
+          <span class="pick-no">07</span>
+        </div>
+        <h2>오늘의 쿠팡 추천 특가</h2>
+        <p class="tagline">대표님 엄선 특가 상품 바로가기</p>
+        <a class="btn" href="https://link.coupang.com/a/jCFrIZXU6u" data-track="coupang_click" target="_blank" rel="noopener">쿠팡 특가 보러가기 <span class="arrow">→</span></a>
+      </article>
+    </main>
+
+    <footer>
+      <a class="home-link" href="https://monstercamping.kr">몬스터 캠핑 공식 사이트 보기 →</a>
+      <p class="disc">※ 이 페이지는 쿠팡 파트너스 및 토스쇼핑 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.<br />상품 가격·할인율은 판매처 사정에 따라 달라질 수 있습니다.</p>
+      <p class="copy">몬스터 캠핑 &amp; 동행 카라반</p>
+    </footer>
+  </div>
+
+  <script>
+    // 쿠팡 파트너스 · 토스쇼핑 링크 클릭 수 집계 (이동은 막지 않음)
+    (function initPicksClickTracking() {
+      function trackClick(ev) {
+        var target = ev.target;
+        var link = target && target.closest ? target.closest("a[href]") : null;
+        if (!link) return;
+        var eventName = link.getAttribute("data-track");
+        if (eventName !== "coupang_click" && eventName !== "toss_click") {
+          var href = link.getAttribute("href") || "";
+          if (href.indexOf("link.coupang.com") !== -1) eventName = "coupang_click";
+          else if (href.indexOf("toss.shopping") !== -1) eventName = "toss_click";
+          else if (href.indexOf("coupang.com") !== -1) eventName = "coupang_click";
+          else eventName = null;
+        }
+        if (!eventName) return;
+        try {
+          var body = JSON.stringify({ event: eventName });
+          if (navigator.sendBeacon) {
+            navigator.sendBeacon("/api/track", new Blob([body], { type: "application/json" }));
+          } else if (window.fetch) {
+            fetch("/api/track", {
+              method: "POST",
+              keepalive: true,
+              headers: { "Content-Type": "application/json" },
+              body: body,
+            }).catch(function () {});
+          }
+        } catch (_) {}
+      }
+      document.addEventListener("click", trackClick, true);
+    })();
+  </script>
+</body>
+</html>
