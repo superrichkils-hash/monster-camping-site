@@ -766,6 +766,8 @@ MAGAZINE_TEMPLATE = Template("""<!DOCTYPE html>
   <meta property="og:url" content="$canonical" />
   <meta property="og:image" content="$site_url/hero-staria.png" />
   <meta name="theme-color" content="#1B4D3E" />
+  <meta name="google-adsense-account" content="ca-pub-7481071897730725">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7481071897730725" crossorigin="anonymous"></script>
   <script type="application/ld+json">$json_ld</script>
   <style>
     :root {
@@ -1183,6 +1185,8 @@ NOT_FOUND_TEMPLATE = Template("""<!DOCTYPE html>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>글을 찾을 수 없습니다 | 몬스터 캠핑 &amp; 동행 카라반</title>
+  <meta name="google-adsense-account" content="ca-pub-7481071897730725">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7481071897730725" crossorigin="anonymous"></script>
   <style>
     body { margin: 0; background: #F6F4EF; color: #1F2422; font-family: Pretendard, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; font-size: 18px; line-height: 1.8; }
     .wrap { max-width: 640px; margin: 0 auto; padding: 60px 18px; }
@@ -1487,6 +1491,13 @@ def serve_robots():
     return Response("User-agent: *\nAllow: /\nSitemap: https://monstercamping.kr/sitemap.xml\n", mimetype="text/plain")
 
 
+@app.get("/ads.txt")
+def serve_ads_txt():
+    with open(os.path.join(BASE_DIR, "ads.txt"), "r", encoding="utf-8") as f:
+        content = f.read()
+    return Response(content, mimetype="text/plain")
+
+
 @app.get("/sitemap.xml")
 def serve_sitemap():
     entries = [
@@ -1529,6 +1540,8 @@ STATIC_PAGE_TEMPLATE = Template("""<!DOCTYPE html>
   <meta property="og:url" content="$canonical" />
   <meta property="og:image" content="$site_url/hero-staria.png" />
   <meta name="theme-color" content="#1B4D3E" />
+  <meta name="google-adsense-account" content="ca-pub-7481071897730725">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7481071897730725" crossorigin="anonymous"></script>
   <script type="application/ld+json">$json_ld</script>
   <style>
     :root {
