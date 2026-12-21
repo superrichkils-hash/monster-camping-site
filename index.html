@@ -910,6 +910,165 @@
       .compare-cta p { margin: 0; text-align: left; }
     }
 
+    /* OPTIONS PRICE TABLE & KIA PV5 GUIDE */
+    .price-guide {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: 18px;
+      padding: 20px 14px 18px;
+      margin-bottom: 22px;
+      box-shadow: 0 4px 16px rgba(20, 25, 22, 0.05);
+    }
+    .price-guide-head { text-align: center; margin-bottom: 14px; }
+    .price-guide-eyebrow {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #8A6A1F;
+      background: rgba(176, 138, 46, 0.12);
+      border: 1px solid rgba(176, 138, 46, 0.35);
+      border-radius: 999px;
+      padding: 4px 12px;
+    }
+    .price-guide-head h2 {
+      font-family: var(--font-display);
+      font-size: clamp(21px, 4.8vw, 28px);
+      line-height: 1.25;
+      margin: 10px 0 6px;
+      color: var(--text);
+    }
+    .price-guide-head p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.55; }
+    .price-guide-note {
+      margin: 0 0 14px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(176, 138, 46, 0.09);
+      border: 1px solid rgba(176, 138, 46, 0.32);
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text);
+    }
+    .price-guide-note strong { display: block; margin-bottom: 2px; color: #8A6A1F; font-size: 12.5px; }
+    .price-guide-note.warn { background: rgba(176, 138, 46, 0.13); }
+    .price-guide h3 {
+      margin: 18px 0 8px;
+      padding-left: 10px;
+      border-left: 3px solid #B08A2E;
+      font-family: var(--font-display);
+      font-size: 18px;
+      line-height: 1.3;
+      letter-spacing: 0.01em;
+      color: var(--accent);
+    }
+    .price-guide h4 {
+      margin: 14px 0 6px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.4;
+    }
+    .price-table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #FFFFFF;
+    }
+    .price-table {
+      width: 100%;
+      min-width: 480px;
+      border-collapse: collapse;
+      font-size: 13px;
+      line-height: 1.45;
+      text-align: left;
+    }
+    .price-table.wide { min-width: 640px; }
+    .price-table th {
+      background: var(--accent);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 8px 10px;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    .price-table td {
+      padding: 8px 10px;
+      border-top: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .price-table tbody tr:nth-child(even) td { background: #FAF8F3; }
+    .price-table .cat { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .price-table .num {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .price-table .num.gold { color: #8A6A1F; }
+    .price-foot { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+    .price-person-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding: 7px 0;
+      border-top: 1px dashed var(--border);
+      font-size: 13.5px;
+    }
+    .price-person-row:first-child { border-top: 0; }
+    .price-person-row .label { color: var(--text); }
+    .price-person-row .value {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .price-sum {
+      margin-top: 12px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .price-sum-title { margin: 0 0 4px; font-size: 14px; font-weight: 800; color: var(--text); line-height: 1.4; }
+    .price-sum .price-person-row.total { border-top: 2px solid var(--accent); margin-top: 4px; padding-top: 10px; font-size: 15px; }
+    .price-sum .price-person-row.total .label { font-weight: 800; }
+    .price-sum .price-person-row.total .value { font-family: var(--font-display); font-size: 22px; color: var(--accent); }
+    .price-guide-list {
+      margin: 6px 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--text);
+    }
+    .price-guide-list li { padding-left: 16px; position: relative; }
+    .price-guide-list li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--accent);
+      font-weight: 800;
+    }
+    .price-guide-list.gold li::before { content: "▸"; color: #8A6A1F; }
+    .price-guide-cta { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+    .price-guide-cta .btn { width: 100%; min-height: 48px; font-size: 15px; }
+    .price-guide-cta p { margin: 0; text-align: center; font-size: 13px; color: var(--muted); line-height: 1.5; }
+    @media (min-width: 800px) {
+      .price-guide { padding: 24px 24px 20px; }
+      .price-table { font-size: 14px; }
+      .price-guide-cta { flex-direction: row; align-items: center; justify-content: center; flex-wrap: wrap; }
+      .price-guide-cta .btn { width: auto; padding: 0 26px; }
+    }
+
   </style>
 </head>
 <body>
@@ -1020,6 +1179,181 @@
           <a class="btn btn-primary" href="https://pf.kakao.com/_xlxenIb" target="_blank" rel="noopener">카카오톡 상담하기 · ID item119</a>
           <p>내 차 연식·옵션에 맞춘 정확한 견적은 카카오톡 <strong>item119</strong>로 문의해 주세요.</p>
         </div>
+      </section>
+
+      <!-- OPTIONS PRICE TABLE & KIA PV5 GUIDE -->
+      <section class="price-guide" id="options-guide" aria-labelledby="price-guide-title">
+        <div class="price-guide-head">
+          <span class="price-guide-eyebrow">OPTIONS · PRICE GUIDE</span>
+          <h2 id="price-guide-title">개조 옵션 단가표 &amp; 기아 PV5 가이드</h2>
+          <p>견적 상담 전에 꼭 보세요 — 항목별 단가와 PV5 카고·패신저 세금·보조금 차이를 한 번에 정리했습니다.</p>
+        </div>
+
+        <div class="price-guide-note">
+          <strong>단가 기준 안내</strong>
+          아래는 몬스터 캠핑 견적서 기준이며, 최신 단가(멀티시트·무시동 히터)를 반영한 금액입니다. 차종·연식·옵션과 시점에 따라 최종 견적은 달라집니다.
+        </div>
+
+        <h3>1. 필수 추가 비용 — 밴 패키지 · 레일 · 구조변경 · 센서</h3>
+        <div class="price-table-wrap">
+          <table class="price-table">
+            <thead>
+              <tr><th scope="col">구분</th><th scope="col">품목</th><th scope="col">단가</th><th scope="col">비고</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="cat">밴(화물)</td><td>스타리아 5밴 개조 패키지</td><td class="num">320만 원</td><td>엠보싱 170 + 요트바닥/레일 150 · 화물차 필수</td></tr>
+              <tr><td class="cat">밴(화물)</td><td>스타리아 3밴 개조 패키지</td><td class="num">330만 원</td><td>엠보싱 180 + 요트바닥/레일 150 · 화물차 필수</td></tr>
+              <tr><td class="cat">밴(화물)</td><td>스타렉스 5밴 개조 패키지</td><td class="num">300만 원</td><td>엠보싱 170 + 요트바닥/레일 130 · 화물차 필수</td></tr>
+              <tr><td class="cat">밴(화물)</td><td>스타렉스 3밴 개조 패키지</td><td class="num">310만 원</td><td>엠보싱 180 + 요트바닥/레일 130 · 화물차 필수</td></tr>
+              <tr><td class="cat">승합차</td><td>스타리아 승합(9/11인승) 레일개조</td><td class="num">40만 원</td><td>레일 락 교체 · 승합차 필수</td></tr>
+              <tr><td class="cat">모든 차량</td><td>구조변경 대행비</td><td class="num">50만 원</td><td>교통안전공단 승인 대행 · 모든 차량 필수</td></tr>
+              <tr><td class="cat">해당 차량</td><td>승용/밴 센서작업</td><td class="num">10만 원</td><td>안전벨트·계기판 경고등 소거 및 센서 이식</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="price-foot">※ 구조변경 대행비 50만 원은 모든 차량에, 센서작업 10만 원은 해당 차량에 기본적으로 붙는 비용입니다.</p>
+
+        <h3>2. 시트 · 침상 개조</h3>
+        <div class="price-table-wrap">
+          <table class="price-table">
+            <thead>
+              <tr><th scope="col">구분</th><th scope="col">품목</th><th scope="col">단가</th><th scope="col">비고</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="cat">스타리아·스타렉스</td><td>멀티시트 개조</td><td class="num gold">330만 원부터<br />~ 650만 원 (3인 전동)</td><td>330만 원부터 시작 · 3인 전동 최고급 650만 원</td></tr>
+              <tr><td class="cat">스타리아</td><td>나무침상형</td><td class="num">160만 원</td><td>기본 침상 제작</td></tr>
+              <tr><td class="cat">스타렉스</td><td>나무침상형</td><td class="num">150만 원</td><td>기본 침상 제작</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>3. 전기 · 배터리</h3>
+        <div class="price-table-wrap">
+          <table class="price-table">
+            <thead>
+              <tr><th scope="col">구분</th><th scope="col">품목</th><th scope="col">단가</th><th scope="col">비고</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="cat">배터리</td><td>인산철 배터리 100A</td><td class="num">100만 원</td><td>기본 소용량</td></tr>
+              <tr><td class="cat">배터리</td><td>인산철 배터리 300A</td><td class="num">225만 원</td><td>가성비 추천 (히터 위주 사용)</td></tr>
+              <tr><td class="cat">배터리</td><td>인산철 배터리 600A</td><td class="num">420만 원</td><td>강력 추천 (에어컨 사용 필수) · 무시동에어컨 시 필수</td></tr>
+              <tr><td class="cat">전기 기기</td><td>인버터 3K</td><td class="num">60만 원</td><td>220V 가전제품 사용 시 필수</td></tr>
+              <tr><td class="cat">전기 기기</td><td>주행충전기 50A</td><td class="num">45만 원</td><td>운행 중 충전</td></tr>
+              <tr><td class="cat">전기 기기</td><td>태양광 300W (MPPT 포함)</td><td class="num">70만 원</td><td>주차 중 충전 보조</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>4. 수납 · 가구 (전면장)</h3>
+        <div class="price-table-wrap">
+          <table class="price-table">
+            <thead>
+              <tr><th scope="col">품목</th><th scope="col">단가</th><th scope="col">비고</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>전면장 기본형</td><td class="num">70만 원</td><td>기본 수납장</td></tr>
+              <tr><td>전면장 (전자렌지 매립)</td><td class="num">85만 원</td><td>기본 + 전자렌지</td></tr>
+              <tr><td>전면장 (냉장고 + 전자렌지)</td><td class="num">140만 원</td><td>기본 + 냉장고 + 전자렌지</td></tr>
+              <tr><td>풀옵션 전면장 (수전/샤워기 포함)</td><td class="num">180만 원</td><td>물 사용 가능 패키지</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>5. 냉난방 · 외장 · 편의</h3>
+        <div class="price-table-wrap">
+          <table class="price-table">
+            <thead>
+              <tr><th scope="col">구분</th><th scope="col">품목</th><th scope="col">단가</th><th scope="col">비고</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="cat">냉난방</td><td>무시동 히터</td><td class="num gold">90만 ~ 150만 원</td><td>가성비형 90만 원 / 고급형 최대 150만 원</td></tr>
+              <tr><td class="cat">냉난방</td><td>무시동 에어컨 (벽걸이/토출형)</td><td class="num">180만 원</td><td>여름철 필수 · 마감재 포함</td></tr>
+              <tr><td class="cat">냉난방</td><td>무시동 에어컨 (순정형)</td><td class="num">240만 원</td><td>차량 공조기 연동 · 깔끔 마감</td></tr>
+              <tr><td class="cat">외장</td><td>피아마 어닝 (3m)</td><td class="num">130만 원</td><td>이태리 명품 어닝</td></tr>
+              <tr><td class="cat">외장</td><td>어닝 LED 조명</td><td class="num">20만 원</td><td>야간 캠핑 필수</td></tr>
+              <tr><td class="cat">외장</td><td>루프 팝업 텐트 (수동)</td><td class="num">500만 원</td><td>취침 공간 확장</td></tr>
+              <tr><td class="cat">외장</td><td>루프 팝업 텐트 (전동)</td><td class="num">1,000만 원</td><td>편리한 전동 개폐</td></tr>
+              <tr><td class="cat">편의</td><td>스마트 TV (24인치)</td><td class="num">70만 원</td><td>브라켓 포함</td></tr>
+              <tr><td class="cat">편의</td><td>노래방 기기 세트</td><td class="num">80만 원</td><td>조명 포함 엔터테인먼트</td></tr>
+              <tr><td class="cat">편의</td><td>트렁크 모기장 (우레탄창)</td><td class="num">23만 원</td><td>벌레 차단·우풍 차단 (스타리아 기준)</td></tr>
+              <tr><td class="cat">마감</td><td>요트 바닥 마감 (승합용)</td><td class="num">70만 원</td><td>고급 요트 티크 마감</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>6. 단순 합산 예시 — 스타리아 5밴 + 기본 멀티시트 + 실속 전기·히터</h3>
+        <div class="price-sum">
+          <p class="price-sum-title">공식 패키지가 아닌 견적서 단가 합산 예시입니다</p>
+          <div class="price-person-row"><span class="label">멀티시트 개조 (330만 원부터 기준)</span><span class="value">330만 원</span></div>
+          <div class="price-person-row"><span class="label">스타리아 5밴 개조 패키지 (엠보싱 170 + 요트바닥/레일 150)</span><span class="value">320만 원</span></div>
+          <div class="price-person-row"><span class="label">구조변경 대행비</span><span class="value">50만 원</span></div>
+          <div class="price-person-row"><span class="label">승용/밴 센서작업</span><span class="value">10만 원</span></div>
+          <div class="price-person-row"><span class="label">인산철 배터리 300A</span><span class="value">225만 원</span></div>
+          <div class="price-person-row"><span class="label">인버터 3K</span><span class="value">60만 원</span></div>
+          <div class="price-person-row"><span class="label">무시동 히터 (가성비형)</span><span class="value">90만 원</span></div>
+          <div class="price-person-row total"><span class="label">단순 합계 (최소 기준)</span><span class="value">1,085만 원부터</span></div>
+        </div>
+        <p class="price-foot">※ 차량 구매비·기타 옵션은 별도입니다. 멀티시트를 3인 전동(650만 원)으로 선택하면 합계도 그만큼 올라가며, 실제 견적은 상담 후 확정됩니다.</p>
+
+        <h3>7. 기아 PV5 — 카고 vs 패신저 vs 도너</h3>
+        <div class="price-table-wrap">
+          <table class="price-table wide">
+            <thead>
+              <tr><th scope="col">구분</th><th scope="col">PV5 카고 (Cargo)</th><th scope="col">PV5 패신저 (Passenger)</th><th scope="col">PV5 도너 (Donor)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="cat">법적 차종</td><td>소형 화물자동차</td><td>승용자동차</td><td>승용/화물 (용도에 따라 상이)</td></tr>
+              <tr><td class="cat">주 용도</td><td>물류·배송·화물 운송</td><td>여객·택시·패밀리카</td><td>특장차 제작용 섀시(B2B)</td></tr>
+              <tr><td class="cat">좌석 구성</td><td>3인승(1열)</td><td>5인승/6인승</td><td>1열 시트 외 후석 미장착</td></tr>
+              <tr><td class="cat">배터리 용량</td><td>71.2kWh (롱레인지)</td><td>71.2kWh</td><td>71.2kWh</td></tr>
+              <tr><td class="cat">주요 특징</td><td>높은 보조금, 낮은 자동차세</td><td>승차감 중심, 낮은 보조금</td><td>컨버전 전용 PIM 적용</td></tr>
+              <tr><td class="cat">개조 용이성</td><td>평탄화된 적재 공간</td><td>시트 탈거 필요, 내장재 마감</td><td>구조 변경 최적화</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="price-foot">※ 휠베이스 2,995mm · V2L 3.6kW · 배터리 보증 10년/20만km (PV5 전환 분석 보고서 기준)</p>
+
+        <h3>8. PV5 카고를 캠핑카로 개조하면? — 세금 · 보조금 추정치</h3>
+        <div class="price-guide-note warn">
+          <strong>⚠️ 추정치 · 사전 상담 권장</strong>
+          차량 가격·보조금·실구매가는 모두 예상·추정치(서울시 기준)입니다. 지역·시점·정부 지침·지자체 조례에 따라 달라지므로, 계약 전 사전 상담으로 최신 기준을 확인하세요.
+        </div>
+        <h4>보조금 · 실구매가 (서울시 기준 추정)</h4>
+        <ul class="price-guide-list">
+          <li>카고 롱레인지: 국고 1,150만 원 + 지자체 395만 원 = <b>1,545만 원</b> / 패신저 롱레인지: 국고 458만 원 + 지자체 137만 원 = <b>595만 원</b> → 차이 950만 원</li>
+          <li>차량 가격(예상): 카고 약 4,200~4,470만 원 / 패신저 약 4,580~4,820만 원</li>
+          <li>실구매가(추정): 카고 약 2,655~2,925만 원 / 패신저 약 3,985~4,225만 원 → 약 1,330만 원 차이</li>
+        </ul>
+        <h4>보조금 환수 규정</h4>
+        <ul class="price-guide-list">
+          <li>보조금을 받은 전기화물차를 최초 등록일부터 2년 이내 판매(명의 이전 포함)하는데 누적 주행거리가 2만km 미만이면 보조금의 30% 반납(약 460만 원)</li>
+          <li>수출 말소 의무 기간 8년, 최대 70% 환수</li>
+          <li>타 차종으로 변경하거나 당초 목적(화물 운송)에 위배되는 용도로 사용하면 보조금 지급 취소·환수 대상</li>
+        </ul>
+        <h4>개별소비세 — 카고 개조 vs 패신저 개조</h4>
+        <ul class="price-guide-list">
+          <li>화물차는 면세, 승용·캠핑용은 과세. <b>카고 개조</b>는 과세표준 = 차량 가격 + 개조비 전액, <b>패신저 개조</b>는 과세표준 = 개조비만</li>
+          <li>카고 예시(차량가 4,200 + 개조비 1,000 = 5,200만 원): 개별소비세 5% 260만 원 + 교육세 30% 78만 원 + 부가가치세 약 33만 원 = <b>약 371만 원</b></li>
+          <li>패신저 예시(차량가 4,500 + 개조비 1,000): 개별소비세 50만 원 + 교육세 15만 원 + 부가가치세 약 6.5만 원 = <b>약 71.5만 원</b> → 차이 약 300만 원 추가 (근거: 개별소비세법 시행령 제9조)</li>
+        </ul>
+        <h4>기술 · 보증 리스크</h4>
+        <ul class="price-guide-list">
+          <li>고전압 배터리·PE 시스템 비인가 개조 시 배터리 보증(10년/20만km) 거부</li>
+          <li>캠핑 장비 만재 시 주행거리 10~20% 이상 감소(인증 300km 중후반 → 실주행 200km대 가능)</li>
+          <li>지붕 절개 팝업 텐트는 측면 에어백 센서·고전압 배선 손상 우려</li>
+        </ul>
+        <h4>추천 선택지 3가지</h4>
+        <ul class="price-guide-list gold">
+          <li><b>① 패신저 + 아웃도어 팩</b>(러기지 평탄화 데크, 150kg 하중 러기지 보드, LED 테일게이트 램프) — 추천</li>
+          <li><b>② 카고 + 분리형 캠퍼</b>(2020년 튜닝 규제 완화로 적재물 인정, 차종 변경 없음) — 차선책. 매거진·영상의 "PV5 2밴 구조변경 없는 분리형 침상·멀티쇼파", "PV5 투밴 325만 원 1880mm 멀티쇼파"와 같은 방향입니다.</li>
+          <li><b>③ 도너 모델 기반 인증 캠핑카</b> 구매</li>
+        </ul>
+
+        <div class="price-guide-cta">
+          <button class="btn btn-primary" type="button" onclick="openQuote('기아 PV5 개조')">기아 PV5 개조 상담 문의하기</button>
+          <a class="btn btn-secondary" href="https://pf.kakao.com/_xlxenIb" target="_blank" rel="noopener">카카오톡 상담 · ID item119</a>
+        </div>
+        <p class="price-foot" style="text-align:center;margin-top:8px;">내 차종·연식·원하는 옵션을 알려주시면 위 단가를 기준으로 실제 견적을 안내해 드립니다.</p>
       </section>
 
       <div id="video-finder" class="sec-head">
@@ -1929,6 +2263,7 @@
               <option value="스타리아 하이브리드·파워뱅크 세팅">스타리아 하이브리드·파워뱅크 세팅</option>
               <option value="스타렉스 개조">스타렉스 개조</option>
               <option value="카니발 개조">카니발 개조</option>
+              <option value="기아 PV5 개조">기아 PV5 개조</option>
               <option value="기타 차량 개조">기타 차량 개조</option>
               <option value="동행 정박형 카라반 · 트레일러">동행 정박형 카라반 · 트레일러</option>
               <option value="캠핑장 컨설팅 · 촬영 · 제휴 문의">캠핑장 컨설팅 · 촬영 · 제휴 문의</option>
