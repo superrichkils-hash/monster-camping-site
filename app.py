@@ -994,6 +994,14 @@ MAGAZINE_TEMPLATE = Template("""<!DOCTYPE html>
       color: var(--muted);
       line-height: 1.7;
     }
+    .footer-links { margin-bottom: 8px; }
+    .footer-links a {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .footer-links span { margin: 0 6px; color: #A39B89; }
   </style>
 </head>
 <body>
@@ -1081,6 +1089,9 @@ MAGAZINE_TEMPLATE = Template("""<!DOCTYPE html>
   </main>
   <footer>
     <div class="wrap">
+      <div class="footer-links">
+        <a href="/about">사이트 소개</a><span aria-hidden="true">·</span><a href="/privacy">개인정보처리방침</a>
+      </div>
       몬스터 캠핑 &amp; 동행 카라반 · 김상길 대표 · 경남 김해시 호계로 277 (대로변 현대오일뱅크 옆)
     </div>
   </footer>
@@ -1270,7 +1281,9 @@ def serve_robots():
 def serve_sitemap():
     entries = [
         f"  <url><loc>{SITE_URL}/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>",
+        f"  <url><loc>{SITE_URL}/about</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>",
         f"  <url><loc>{SITE_URL}/picks</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>",
+        f"  <url><loc>{SITE_URL}/privacy</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>",
     ]
     for p in fetch_posts():
         slug = p["slug"] or p["id"]
@@ -1286,3 +1299,548 @@ def serve_sitemap():
         + "\n</urlset>"
     )
     return Response(xml, mimetype="application/xml")
+
+
+# ---------------------------------------------------------------------------
+# Static trust pages required for Google AdSense review: /about and /privacy
+# ---------------------------------------------------------------------------
+STATIC_PAGE_TEMPLATE = Template("""<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>$title | 몬스터 캠핑 &amp; 동행 카라반</title>
+  <meta name="description" content="$description" />
+  <link rel="canonical" href="$canonical" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="몬스터 캠핑 &amp; 동행 카라반" />
+  <meta property="og:title" content="$title" />
+  <meta property="og:description" content="$description" />
+  <meta property="og:url" content="$canonical" />
+  <meta property="og:image" content="$site_url/hero-staria.png" />
+  <meta name="theme-color" content="#1B4D3E" />
+  <script type="application/ld+json">$json_ld</script>
+  <style>
+    :root {
+      --bg: #F6F4EF;
+      --panel: #FFFFFF;
+      --panel-2: #EFECE5;
+      --border: #DCD7CC;
+      --text: #1F2422;
+      --muted: #4B544F;
+      --accent: #1B4D3E;
+      --accent-ink: #FFFFFF;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Pretendard, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 18px;
+      line-height: 1.85;
+      -webkit-font-smoothing: antialiased;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    a { color: inherit; }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 0 18px; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(246, 244, 239, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+    }
+    .brand {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      text-decoration: none;
+      line-height: 1.25;
+    }
+    .home-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 16px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    main { padding: 22px 0 40px; }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: rgba(27, 77, 62, 0.1);
+      color: var(--accent);
+      border: 1px solid rgba(27, 77, 62, 0.3);
+    }
+    h1 {
+      font-size: clamp(26px, 5.4vw, 36px);
+      line-height: 1.35;
+      margin: 0 0 10px;
+      letter-spacing: -0.01em;
+    }
+    h2 {
+      font-size: 22px;
+      line-height: 1.4;
+      margin: 34px 0 10px;
+      padding-left: 12px;
+      border-left: 6px solid var(--accent);
+      color: var(--text);
+    }
+    h3 { font-size: 19px; line-height: 1.45; margin: 22px 0 8px; color: var(--accent); }
+    p { margin: 0 0 14px; font-size: 17px; }
+    .content ul, .content ol { margin: 0 0 16px; padding-left: 22px; }
+    .content li { margin-bottom: 8px; font-size: 17px; line-height: 1.75; }
+    .content a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+    .page-meta { font-size: 15px; color: var(--muted); margin: 0 0 20px; }
+    .summary-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 6px solid var(--accent);
+      border-radius: 12px;
+      padding: 18px 18px 6px;
+      margin: 0 0 24px;
+      box-shadow: 0 3px 12px rgba(20, 25, 22, 0.05);
+    }
+    .summary-box strong {
+      display: block;
+      font-size: 15px;
+      color: var(--accent);
+      margin-bottom: 6px;
+      letter-spacing: 0.02em;
+    }
+    .summary-box p { font-weight: 600; }
+    .page-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0 0 18px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      font-size: 15.5px;
+      line-height: 1.65;
+    }
+    .page-table th, .page-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    .page-table thead th { background: var(--panel-2); }
+    .page-table tbody th, .page-table tr th:first-child:not(:last-child) { background: var(--panel-2); font-weight: 700; }
+    .page-table tr:last-child th, .page-table tr:last-child td { border-bottom: 0; }
+    .page-table a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+    .table-scroll { overflow-x: auto; margin: 0 0 18px; }
+    .table-scroll .page-table { margin-bottom: 0; min-width: 520px; }
+    .contact-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 18px;
+      margin-top: 30px;
+    }
+    .contact-box h2 { margin-top: 0; }
+    .btn-primary, .btn-secondary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 54px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 17px;
+      font-weight: 800;
+      text-align: center;
+      text-decoration: none;
+      margin: 6px 0 12px;
+    }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); border: 1px solid var(--accent); }
+    .btn-secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    .kakao-id {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 6px;
+      background: rgba(27, 77, 62, 0.1);
+      color: var(--accent);
+      font-weight: 800;
+      user-select: all;
+    }
+    .small { font-size: 15px; color: var(--muted); line-height: 1.7; }
+    .bottom-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 30px;
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 20px 0 34px;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    .footer-links { margin-bottom: 8px; }
+    .footer-links a {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .footer-links span { margin: 0 6px; color: #A39B89; }
+    @media (min-width: 720px) {
+      html, body { font-size: 19px; }
+      p { font-size: 18px; }
+      .content li { font-size: 18px; }
+      h2 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/">몬스터 캠핑 &amp; 동행 카라반</a>
+      <a class="home-pill" href="/">← 홈으로</a>
+    </div>
+  </header>
+  <main class="wrap">
+    $content
+    <nav class="bottom-nav">
+      <a class="btn-secondary" href="/">← 홈으로 돌아가기</a>
+    </nav>
+  </main>
+  <footer>
+    <div class="wrap">
+      <div class="footer-links">
+        <a href="/about">사이트 소개</a><span aria-hidden="true">·</span><a href="/privacy">개인정보처리방침</a>
+      </div>
+      몬스터 캠핑 &amp; 동행 카라반 · 김상길 대표 · 경남 김해시 호계로 277 (대로변 현대오일뱅크 옆)
+    </div>
+  </footer>
+</body>
+</html>
+""")
+
+
+PRIVACY_PAGE_CONTENT = """<article class="content">
+  <div class="meta"><span class="badge">사이트 안내</span></div>
+  <h1>개인정보처리방침</h1>
+  <p class="page-meta">시행일 및 최종 수정일: 2026년 12월 21일</p>
+
+  <div class="summary-box">
+    <strong>한눈에 보기</strong>
+    <p>몬스터 캠핑 &amp; 동행 카라반은 견적·상담 문의와 원활한 상담을 위해 필요한 최소한의 개인정보만 수집하며, 수집한 목적 외에는 이용하지 않습니다. 상담을 위해 남겨 주신 정보는 상담 완료 후 1년간 보관하거나 삭제를 요청하시면 즉시 파기합니다.</p>
+  </div>
+
+  <h2>1. 사업자 정보</h2>
+  <table class="page-table">
+    <tbody>
+      <tr><th>상호</th><td>몬스터 캠핑 &amp; 동행 카라반</td></tr>
+      <tr><th>대표자</th><td>김상길</td></tr>
+      <tr><th>소재지</th><td>경남 김해시 호계로 277 (대로변 현대오일뱅크 옆)</td></tr>
+      <tr><th>웹사이트</th><td><a href="https://monstercamping.kr">https://monstercamping.kr</a></td></tr>
+      <tr><th>개인정보 상담 창구</th><td>카카오톡 ID item119 (전화 상담은 받지 않습니다)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>2. 수집하는 개인정보 항목 및 수집 방법</h2>
+  <div class="table-scroll">
+    <table class="page-table">
+      <thead>
+        <tr><th>구분</th><th>수집 항목</th><th>수집 방법</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>견적·상담 문의</td><td>성함(업체명), 연락처, 문의 분야(차종·용도·예산대), 문의 내용, 개인정보 수집·이용 동의 여부, 혜택 안내 수신 동의 여부</td><td>사이트 내 견적·상담 폼</td></tr>
+        <tr><td>카카오톡 상담</td><td>카카오톡 ID·프로필 이름, 대화 내용, 이용자가 직접 남긴 연락처 등</td><td>카카오톡 ID item119 또는 카카오톡 채널</td></tr>
+        <tr><td>고객 소통방</td><td>닉네임, 차종/주제, 작성 내용</td><td>사이트 내 고객 소통방 게시판</td></tr>
+        <tr><td>자동 수집 정보</td><td>접속 일시, 방문 페이지, 이용 브라우저·기기 정보, IP 주소(서버 접속 기록), 쿠키·광고 식별자</td><td>웹사이트 접속 시 자동 생성</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small">· 고객 소통방에 작성한 닉네임과 글은 다른 방문자에게 공개되므로, 연락처·주소 등 개인정보는 게시글에 남기지 말아 주세요.<br />· 만 14세 미만 아동의 개인정보는 수집하지 않으며, 만 14세 미만 아동은 견적·상담 폼을 이용할 수 없습니다.</p>
+
+  <h2>3. 개인정보의 수집 및 이용 목적</h2>
+  <ol>
+    <li>견적·상담 문의에 대한 확인 및 회신, 맞춤 제작 상담, 방문 일정 조율</li>
+    <li>구조변경·옵션·출고 절차 등 상담에 필요한 안내</li>
+    <li>이용자가 선택 동의한 경우에 한해 행사·프로모션·추천 캠핑용품 등 혜택 정보 안내</li>
+    <li>방문자 수·클릭 수 등 개인을 식별하지 않는 통계를 통한 사이트 운영 및 품질 개선</li>
+    <li>관련 법령에 따른 의무 이행 및 분쟁 대응</li>
+  </ol>
+
+  <h2>4. 개인정보의 보유 기간 및 파기 절차·방법</h2>
+  <p>수집·이용 목적이 달성되거나 이용자가 동의를 철회·삭제를 요청하면 해당 정보를 지체 없이 파기합니다.</p>
+  <div class="table-scroll">
+    <table class="page-table">
+      <thead>
+        <tr><th>항목</th><th>보유 기간</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>견적·상담 정보(성함, 연락처, 문의 내용 등)</td><td>상담 완료 후 1년, 또는 동의 철회·삭제 요청 시 즉시 파기</td></tr>
+        <tr><td>혜택 안내(선택 동의) 정보</td><td>동의 철회 시까지 (수신 거부·철회 요청 시 즉시 파기)</td></tr>
+        <tr><td>고객 소통방 게시글</td><td>이용자가 삭제를 요청하거나 운영상 삭제할 때까지</td></tr>
+        <tr><td>계약·결제 등 관련 법령상 보관 기록</td><td>전자상거래 등에서의 소비자보호에 관한 법률 등 관련 법령이 정한 기간(예: 계약 또는 청약철회 등에 관한 기록 5년, 소비자 불만 또는 분쟁 처리에 관한 기록 3년)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>파기 방법: 전자적 파일 형태는 복구할 수 없는 방법으로 삭제하며, 종이 문서는 분쇄합니다.</p>
+
+  <h2>5. 개인정보의 제3자 제공</h2>
+  <p>사이트는 이용자의 개인정보를 제3자에게 제공하지 않습니다. 다만 다음 각 호의 경우는 예외입니다.</p>
+  <ul>
+    <li>이용자가 사전에 동의한 경우</li>
+    <li>법령에 따라 정부기관·수사기관 등이 적법한 절차로 요구하는 경우</li>
+    <li>이용자가 외부 쇼핑몰·제휴 서비스 링크를 눌러 이동하는 경우: 이동한 서비스에는 해당 사업자의 개인정보처리방침이 적용되며, 사이트는 이용자의 개인정보를 넘겨주지 않습니다.</li>
+  </ul>
+
+  <h2>6. 개인정보 처리 위탁 및 국외 이전</h2>
+  <div class="table-scroll">
+    <table class="page-table">
+      <thead>
+        <tr><th>수탁·이전받는 자</th><th>국가</th><th>목적</th><th>항목</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Render Services, Inc.</td><td>미국</td><td>웹사이트 호스팅 및 서버 운영</td><td>접속 기록, 상담 내용·게시글 등 서비스 제공에 필요한 정보</td></tr>
+        <tr><td>Google LLC (Google 스프레드시트·Apps Script)</td><td>미국</td><td>일별 방문·클릭 수 통계 보관</td><td>개인을 식별하지 않는 일별 집계값</td></tr>
+        <tr><td>Google LLC (Google AdSense 등 광고)</td><td>미국</td><td>제3자 광고 게재(적용 시)</td><td>쿠키·광고 식별자, 접속 정보</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small">이전 일시 및 방법: 서비스 이용 시점에 정보통신망을 통해 전송됩니다. 보유 기간: 해당 서비스 제공 기간 또는 위탁 계약 종료 시까지이며, 광고 쿠키의 보유 기간은 Google의 정책에 따릅니다.</p>
+
+  <h2>7. 쿠키 및 광고(Google AdSense)에 관한 사항</h2>
+  <ul>
+    <li>사이트는 방문 통계와 광고 게재를 위해 쿠키(cookie)를 사용할 수 있습니다. 쿠키는 이용자의 브라우저에 저장되는 소량의 정보이며, 이용자는 브라우저 설정에서 쿠키 저장을 거부하거나 삭제할 수 있습니다. 다만 쿠키를 차단하면 사이트 이용에 일부 불편이 있을 수 있습니다.</li>
+    <li>사이트는 Google AdSense 등 제3자 광고 서비스를 이용할 수 있습니다. 이 경우 Google을 포함한 제3자 광고 사업자는 쿠키를 사용하여 이용자가 본 사이트 또는 다른 웹사이트를 이전에 방문한 기록을 기반으로 광고를 게재합니다.</li>
+    <li>Google의 광고 쿠키 사용에 대한 자세한 내용은 <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">https://policies.google.com/technologies/ads</a>에서 확인할 수 있습니다. 이용자는 <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google 광고 설정</a>에서 개인 맞춤 광고를 해제할 수 있습니다.</li>
+    <li>쿠팡 파트너스·토스쇼핑 등 제휴 링크를 눌러 이동한 외부 쇼핑몰의 쿠키 및 정보 수집은 해당 사업자의 정책을 따릅니다. 사이트는 클릭 수만 개인을 식별하지 않는 집계 값으로 저장합니다.</li>
+  </ul>
+
+  <h2>8. 이용자의 권리·행사 방법</h2>
+  <p>이용자는 언제든지 자신의 개인정보에 대해 열람·정정·삭제·처리 정지 및 동의 철회를 요청할 수 있습니다. 카카오톡 ID <strong>item119</strong>로 요청하시면 본인 확인 후 지체 없이 처리합니다. 혜택 안내 수신에 동의하신 분은 언제든지 수신을 거부하거나 동의를 철회할 수 있으며, 철회 시 해당 정보는 더 이상 안내 발송에 이용되지 않고 파기합니다.</p>
+
+  <h2>9. 개인정보의 안전성 확보 조치</h2>
+  <ul>
+    <li>관리적 조치: 고객 문의·연락처 관리는 대표자 전용 관리 화면에서만 확인하며, 개인정보를 취급하는 사람을 최소한으로 제한합니다.</li>
+    <li>기술적 조치: 사이트 전체를 암호화 통신(HTTPS)으로 제공하며, 외부에 공개되는 게시판에는 연락처 등 개인정보를 남기지 않도록 안내합니다.</li>
+    <li>물리적 조치: 개인정보가 저장된 기기와 문서는 관계자 외의 접근을 제한합니다.</li>
+  </ul>
+
+  <h2>10. 개인정보 보호책임자</h2>
+  <table class="page-table">
+    <tbody>
+      <tr><th>성명</th><td>김상길 대표</td></tr>
+      <tr><th>소속</th><td>몬스터 캠핑 &amp; 동행 카라반</td></tr>
+      <tr><th>연락처</th><td>카카오톡 ID item119 (전화 상담은 받지 않습니다)</td></tr>
+    </tbody>
+  </table>
+  <p>개인정보 처리에 관한 문의, 불만, 피해 구제 요청은 위 연락처로 보내 주시면 확인 후 답변드립니다.</p>
+
+  <h2>11. 권익침해 구제 방법</h2>
+  <ul>
+    <li>개인정보 분쟁조정위원회: 1833-6972 (<a href="https://www.kopico.go.kr" target="_blank" rel="noopener">www.kopico.go.kr</a>)</li>
+    <li>개인정보침해신고센터: 국번없이 118 (<a href="https://privacy.kisa.or.kr" target="_blank" rel="noopener">privacy.kisa.or.kr</a>)</li>
+    <li>대검찰청 사이버수사과: 국번없이 1301 (<a href="https://www.spo.go.kr" target="_blank" rel="noopener">www.spo.go.kr</a>)</li>
+    <li>경찰청 사이버수사국: 국번없이 182 (<a href="https://ecrm.police.go.kr" target="_blank" rel="noopener">ecrm.police.go.kr</a>)</li>
+  </ul>
+
+  <h2>12. 방침의 변경</h2>
+  <p>이 개인정보처리방침은 시행일부터 적용됩니다. 내용이 변경될 경우 사이트 공지를 통해 안내하며, 중요한 변경이 있는 경우 시행일 최소 7일 전부터 알립니다.</p>
+  <p class="small">공고일 및 시행일: 2026년 12월 21일</p>
+
+  <div class="contact-box">
+    <h2>개인정보 관련 문의</h2>
+    <p>개인정보 열람·삭제·동의 철회 등은 카카오톡 ID <span class="kakao-id">item119</span>로 보내 주세요.</p>
+    <a class="btn-primary" href="https://pf.kakao.com/_xlxenIb" target="_blank" rel="noopener">카카오톡으로 문의하기 (ID: item119)</a>
+    <p class="small">※ 사업 소개와 상담 안내는 <a href="/about">사이트 소개</a> 페이지에서 확인할 수 있습니다.</p>
+  </div>
+</article>"""
+
+
+ABOUT_PAGE_CONTENT = """<article class="content">
+  <div class="meta"><span class="badge">사이트 소개</span></div>
+  <h1>몬스터 캠핑 &amp; 동행 카라반</h1>
+  <p class="page-meta">구독자 5.8만 유튜브 <a href="https://www.youtube.com/@tv_82market" target="_blank" rel="noopener">@tv_82market</a> 직영 · 경남 김해 제작소</p>
+
+  <div class="summary-box">
+    <strong>한눈에 보기</strong>
+    <p>몬스터 캠핑 &amp; 동행 카라반은 경남 김해시 호계로 277에서 스타리아·스타리아 EV·스타렉스·카니발·기아 PV5 캠핑카 맞춤 개조와 정박형 카라반·트레일러를 직접 제작하는 직영 제작소입니다. 유튜브 @tv_82market에 실제 출고 영상을 1,000편 이상 공개하며, 그 노하우를 그대로 사이트와 매거진에 정리해 올립니다.</p>
+  </div>
+
+  <h2>이런 곳입니다</h2>
+  <ul>
+    <li><strong>실제 출고 영상으로 확인합니다.</strong> 유튜브 채널 @tv_82market(구독자 5.8만)에 실제 고객 차량의 출고·개조 과정을 1,000편 이상 가감 없이 공개하고 있습니다. 사이트 홈에서도 차종·주제별로 영상을 모아 볼 수 있습니다.</li>
+    <li><strong>중간 마진 없는 1:1 직영 제작.</strong> 상담부터 제작·출고까지 대표가 직접 챙기며, 차종·연식·용도에 맞춰 필요한 것만 제안합니다.</li>
+    <li><strong>합법 구조변경 중심.</strong> 교통안전공단 기준에 맞춘 구조변경과 승용 전환을 안내하고, 스타리아 EV는 승용 구조변경 뒤 현대자동차 하이테크센터 예약으로 속도제한을 해제하는 절차까지 원스톱으로 안내합니다.</li>
+    <li><strong>40~80대 차주분들을 위한 쉬운 안내.</strong> 어려운 용어 대신 실제 견적과 사례 중심으로 설명합니다.</li>
+  </ul>
+
+  <h2>무엇을 만드나요?</h2>
+  <table class="page-table">
+    <tbody>
+      <tr><th>구분</th><td>내용</td></tr>
+      <tr><th>캠핑카 개조</th><td>스타리아(승용·승합·밴), 스타리아 EV(승용·승합·밴), 스타렉스(승용·승합·밴), 카니발, 기아 PV5</td></tr>
+      <tr><th>정박형 카라반·트레일러</th><td>세컨드하우스, 농막, 글램핑용 정박형 카라반과 오프로드 트레일러</td></tr>
+      <tr><th>인허가·부지 상담</th><td>체류형 쉼터·농막 인허가와 부지 조건에 따른 설치 상담</td></tr>
+      <tr><th>캠핑용품</th><td>차박·캠핑에 실제로 쓰는 용품 소개와 리뷰</td></tr>
+    </tbody>
+  </table>
+
+  <h3>대표적인 작업</h3>
+  <ul>
+    <li>스타리아 EV 11인승 → 9인승·6인승 승용 구조변경 및 현대하이테크센터 속도제한 해제 안내</li>
+    <li>V2L 킬스위치·파워뱅크 연동, 시동을 끈 상태에서 순정 TV·오디오 구동 세팅</li>
+    <li>실내 평탄화, 1열 회전시트, 전동·통풍·열선 시트, 무시동 히터·에어컨</li>
+  </ul>
+
+  <h3>가격 안내 예시 (스타리아 EV)</h3>
+  <p>스타리아 EV 세팅은 목적에 따라 <strong>110만 원</strong>(11인승→9인승 승용 구조변경 실속 세팅), <strong>319만 원</strong>(1열 회전 가성비 세팅), <strong>765만 원</strong>(승용 구조변경·속도제한 해제 포함 풀 세팅) 등으로 구성됩니다. 차종·연식·옵션과 시점에 따라 최종 견적은 달라지므로, 정확한 금액은 카카오톡 상담으로 안내드립니다.</p>
+
+  <h2>이 사이트에서 할 수 있는 것</h2>
+  <ul>
+    <li><strong>홈 · 차종별 영상</strong>: 스타리아·스타렉스·스타리아 EV·카니발·PV5·정박형 카라반·캠핑용품의 유튜브 영상 모음</li>
+    <li><strong>매거진</strong>: 개조 기준, 세금·유지비, 겨울 캠핑 장비 등 실전 정보를 핵심 요약과 Q&amp;A로 정리한 자체 매거진</li>
+    <li><strong>고객 소통방</strong>: 출고 후기와 구조변경 팁을 차주분들끼리 나누는 공간</li>
+    <li><strong>견적·상담</strong>: 차종·용도·예산을 남기면 확인 후 카카오톡으로 직접 연락</li>
+    <li><strong><a href="/picks">오늘의 추천템</a></strong>: 차박·캠핑에 쓸 만한 제휴 상품 모음 (쿠팡 파트너스·토스쇼핑 활동으로 일정액의 수수료를 받을 수 있습니다)</li>
+  </ul>
+
+  <h2>공식 채널</h2>
+  <ul>
+    <li>유튜브: <a href="https://www.youtube.com/@tv_82market" target="_blank" rel="noopener">@tv_82market</a> (구독자 5.8만)</li>
+    <li>네이버 블로그: <a href="https://blog.naver.com/playb2" target="_blank" rel="noopener">blog.naver.com/playb2</a></li>
+    <li>인스타그램: <a href="https://www.instagram.com/campingcar_caravan/" target="_blank" rel="noopener">@campingcar_caravan</a></li>
+    <li>네이버 카페: <a href="https://cafe.naver.com/monstertrailer" target="_blank" rel="noopener">몬스터트레일러</a></li>
+    <li>스마트스토어: <a href="https://smartstore.naver.com/toutvabien" target="_blank" rel="noopener">smartstore.naver.com/toutvabien</a></li>
+  </ul>
+
+  <h2>안내 사항</h2>
+  <ul>
+    <li>사이트와 매거진에 적힌 가격·옵션·절차는 작성 시점 기준이며, 차종·연식·시점에 따라 달라질 수 있습니다.</li>
+    <li>스타리아 EV 승합의 속도제한은 승용 구조변경 등 합법 절차를 거친 뒤 현대자동차 하이테크센터 예약(080-600-6000)을 통해 해제해야 하며, 승합 상태에서의 임의 해제는 불법입니다.</li>
+    <li>사이트에는 쿠팡 파트너스·토스쇼핑 등 제휴 링크와 Google AdSense 등 제3자 광고가 포함될 수 있으며, 이에 따른 일정액의 수수료를 받을 수 있습니다. 개인정보 처리에 관한 내용은 <a href="/privacy">개인정보처리방침</a>에서 확인해 주세요.</li>
+  </ul>
+
+  <div class="contact-box">
+    <h2>오시는 길 · 카카오톡 상담</h2>
+    <p><strong>경남 김해시 호계로 277</strong> (대로변 현대오일뱅크 옆)</p>
+    <p class="small">※ 내비게이션이 회사 뒤쪽으로 안내할 수 있으니, 꼭 대로변 현대오일뱅크 옆으로 들어와 주세요. 방문 상담·출고는 카카오톡으로 먼저 일정을 잡아 주시면 편하게 안내해 드립니다.</p>
+    <p>전화 상담은 받지 않습니다. 카카오톡 ID <span class="kakao-id">item119</span>로 차종과 원하시는 용도, 연락처를 남겨 주시면 확인 후 직접 연락드립니다.</p>
+    <a class="btn-primary" href="https://pf.kakao.com/_xlxenIb" target="_blank" rel="noopener">카카오톡으로 상담하기 (ID: item119)</a>
+    <a class="btn-secondary" href="https://map.naver.com/v5/search/%EA%B2%BD%EB%82%A8%20%EA%B9%80%ED%95%B4%EC%8B%9C%20%ED%98%B8%EA%B3%84%EB%A1%9C%20277" target="_blank" rel="noopener">네이버 지도로 보기</a>
+  </div>
+</article>"""
+
+
+def _render_static_page(title, description, canonical, content, json_ld_data):
+    return STATIC_PAGE_TEMPLATE.substitute(
+        title=_esc(title),
+        description=_esc(description),
+        canonical=_esc(canonical),
+        site_url=SITE_URL,
+        json_ld=_json_ld(json_ld_data),
+        content=content,
+    )
+
+
+def _build_about_json_ld(canonical):
+    organization = {
+        "@type": "AutoRepair",
+        "@id": SITE_URL + "/#organization",
+        "name": BRAND_NAME,
+        "description": "스타리아, 스타리아 EV, 스타렉스, 카니발, 기아 PV5 캠핑카 맞춤 개조 및 정박형 카라반 직영 제작",
+        "url": SITE_URL + "/",
+        "image": f"{SITE_URL}/hero-staria.png",
+        "founder": {"@type": "Person", "name": "김상길"},
+        "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "호계로 277",
+            "addressLocality": "김해시",
+            "addressRegion": "경상남도",
+            "addressCountry": "KR",
+        },
+        "sameAs": [
+            "https://www.youtube.com/@tv_82market",
+            "https://www.instagram.com/campingcar_caravan/",
+            "https://smartstore.naver.com/toutvabien",
+            "https://blog.naver.com/playb2",
+            "https://cafe.naver.com/monstertrailer",
+        ],
+    }
+    about_page = {
+        "@type": "AboutPage",
+        "@id": canonical + "#about",
+        "name": "사이트 소개 — " + BRAND_NAME,
+        "url": canonical,
+        "inLanguage": "ko-KR",
+        "mainEntity": organization,
+    }
+    return {"@context": "https://schema.org", "@graph": [about_page, organization]}
+
+
+def _build_privacy_json_ld(canonical):
+    return {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "@id": canonical + "#webpage",
+        "name": "개인정보처리방침 — " + BRAND_NAME,
+        "url": canonical,
+        "inLanguage": "ko-KR",
+        "isPartOf": {"@type": "WebSite", "name": BRAND_NAME, "url": SITE_URL + "/"},
+    }
+
+
+@app.get("/about")
+def serve_about():
+    canonical = f"{SITE_URL}/about"
+    html_str = _render_static_page(
+        "사이트 소개",
+        "몬스터 캠핑 & 동행 카라반 사이트 소개. 경남 김해 제작소에서 스타리아·스타리아 EV·스타렉스·카니발·기아 PV5 캠핑카 개조와 정박형 카라반을 직접 제작합니다. 카카오톡 ID item119 상담, 오시는 길 안내.",
+        canonical,
+        ABOUT_PAGE_CONTENT,
+        _build_about_json_ld(canonical),
+    )
+    return Response(html_str, mimetype="text/html; charset=utf-8")
+
+
+@app.get("/privacy")
+def serve_privacy():
+    canonical = f"{SITE_URL}/privacy"
+    html_str = _render_static_page(
+        "개인정보처리방침",
+        "몬스터 캠핑 & 동행 카라반(monstercamping.kr) 개인정보처리방침. 상담 문의 개인정보 수집·이용, 보유 기간, 쿠키 및 Google AdSense 제3자 광고 안내.",
+        canonical,
+        PRIVACY_PAGE_CONTENT,
+        _build_privacy_json_ld(canonical),
+    )
+    return Response(html_str, mimetype="text/html; charset=utf-8")
