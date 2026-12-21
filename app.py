@@ -902,23 +902,51 @@ MAGAZINE_TEMPLATE = Template("""<!DOCTYPE html>
       color: var(--accent);
     }
     .faq-item p { margin: 0; }
-    .cta-box, .place-box, .affiliate-box {
+    .cta-box, .place-box, .picks-box {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 20px 18px;
       margin-top: 30px;
     }
-    .cta-box h2, .place-box h2, .affiliate-box h2 { margin-top: 0; }
-    .affiliate-grid {
+    .cta-box h2, .place-box h2 { margin-top: 0; }
+    .picks-box {
+      border-radius: 16px;
+      padding: 22px 18px 18px;
+    }
+    .picks-eyebrow {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(176, 138, 46, 0.12);
+      border: 1px solid rgba(176, 138, 46, 0.35);
+      color: #8A6A1F;
+    }
+    .picks-box h2 {
+      margin: 10px 0 6px;
+      padding-left: 0;
+      border-left: 0;
+      font-size: 22px;
+      line-height: 1.35;
+    }
+    .picks-desc {
+      margin: 0 0 14px;
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+    .picks-grid {
       display: grid;
       grid-template-columns: 1fr;
       gap: 12px;
     }
     @media (min-width: 600px) {
-      .affiliate-grid { grid-template-columns: 1fr 1fr; }
+      .picks-grid { grid-template-columns: 1fr 1fr; }
     }
-    .affiliate-card {
+    .pick-card {
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -927,17 +955,17 @@ MAGAZINE_TEMPLATE = Template("""<!DOCTYPE html>
       border-radius: 12px;
       padding: 16px;
     }
-    .affiliate-card .badge { align-self: flex-start; }
-    .affiliate-card h3 { margin: 0; font-size: 18px; line-height: 1.4; }
-    .affiliate-card .tagline { margin: 0; font-size: 15px; color: var(--muted); }
-    .affiliate-card .price {
+    .pick-card .badge { align-self: flex-start; }
+    .pick-card h3 { margin: 0; font-size: 18px; line-height: 1.4; }
+    .pick-card .tagline { margin: 0; font-size: 15px; line-height: 1.55; color: var(--muted); }
+    .pick-card .price {
       margin: 0;
       color: var(--accent);
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 800;
       line-height: 1.4;
     }
-    .affiliate-card .price .discount {
+    .pick-card .price .discount {
       display: inline-block;
       margin-left: 6px;
       padding: 1px 8px;
@@ -946,6 +974,55 @@ MAGAZINE_TEMPLATE = Template("""<!DOCTYPE html>
       font-size: 13px;
       font-weight: 700;
       vertical-align: 1px;
+    }
+    .pick-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      min-height: 52px;
+      margin-top: auto;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--accent);
+      background: var(--panel);
+      color: var(--accent);
+      font-size: 16px;
+      font-weight: 800;
+      text-align: center;
+      text-decoration: none;
+    }
+    .pick-btn .arrow { font-size: 15px; opacity: 0.85; }
+    .picks-all-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 56px;
+      margin-top: 14px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 18px;
+      font-weight: 800;
+      text-align: center;
+      text-decoration: none;
+    }
+    .picks-all-btn .arrow { font-size: 17px; opacity: 0.9; }
+    .affiliate-notice {
+      margin: 12px 0 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #FBF6E8;
+      border: 1px solid #E6D5A8;
+      font-size: 14px;
+      line-height: 1.55;
+      font-weight: 700;
+      color: #6B5726;
+      text-align: center;
     }
     .btn-primary, .btn-secondary {
       display: flex;
@@ -1040,47 +1117,15 @@ MAGAZINE_TEMPLATE = Template("""<!DOCTYPE html>
         <p class="small">※ 내비게이션이 회사 뒤쪽으로 안내할 수 있으니, 꼭 대로변 현대오일뱅크 옆으로 들어와 주세요.</p>
         <a class="btn-secondary" href="$map_url" target="_blank" rel="noopener">네이버 지도로 보기</a>
       </section>
-      <section class="affiliate-box" aria-label="오늘의 특가 추천 아이템">
-        <h2>오늘의 특가 · 추천 아이템</h2>
-        <div class="affiliate-grid">
-          <div class="affiliate-card">
-            <span class="badge">쿠팡 파트너스</span>
-            <h3>플렉스몰 차량용 냉장고·온장고 16L</h3>
-            <p class="price">159,000원<span class="discount">50% 할인</span></p>
-            <a class="btn-primary" style="margin-top:auto;" href="https://link.coupang.com/a/jC33m0QsDc" target="_blank" rel="noopener">쿠팡 특가 보러가기</a>
-          </div>
-          <div class="affiliate-card">
-            <span class="badge">쿠팡 파트너스</span>
-            <h3>카템 베이직 차박 자충매트 CT223 스웨이드</h3>
-            <p class="price">63,400원</p>
-            <a class="btn-primary" style="margin-top:auto;" href="https://link.coupang.com/a/jC4jxu2WrY" target="_blank" rel="noopener">쿠팡 특가 보러가기</a>
-          </div>
-          <div class="affiliate-card">
-            <span class="badge">쿠팡 파트너스</span>
-            <h3>12V 차량용 차박 전기 매트</h3>
-            <p class="price">82,420원<span class="discount">16% 할인</span></p>
-            <a class="btn-primary" style="margin-top:auto;" href="https://link.coupang.com/a/jC4uF53ay4" target="_blank" rel="noopener">쿠팡 특가 보러가기</a>
-          </div>
-          <div class="affiliate-card">
-            <span class="badge">쿠팡 파트너스</span>
-            <h3>아이카 차량용 3구 시거잭 멀티소켓</h3>
-            <p class="price">9,200원<span class="discount">54% 할인</span></p>
-            <a class="btn-primary" style="margin-top:auto;" href="https://link.coupang.com/a/jC4ASb1bZ6" target="_blank" rel="noopener">쿠팡 특가 보러가기</a>
-          </div>
-          <div class="affiliate-card">
-            <span class="badge">쿠팡 파트너스</span>
-            <h3>오늘의 쿠팡 추천 특가</h3>
-            <p class="tagline">대표님 엄선 특가 상품 바로가기</p>
-            <a class="btn-primary" style="margin-top:auto;" href="https://link.coupang.com/a/jCFrIZXU6u" target="_blank" rel="noopener">쿠팡 특가 보러가기</a>
-          </div>
-          <div class="affiliate-card">
-            <span class="badge">토스쇼핑 쉐어링크</span>
-            <h3>에브리워터 무라벨, 500ml, 40개</h3>
-            <p class="tagline">국산생수 2위 · 평점 4.8 (리뷰 7.9만+)</p>
-            <a class="btn-primary" style="margin-top:auto;" href="https://toss.shopping/_m/t5pXB7jg" target="_blank" rel="noopener">토스 특가 보러가기</a>
-          </div>
+      <section class="picks-box" id="recommended-picks" aria-labelledby="picks-title">
+        <span class="picks-eyebrow">오늘의 추천템 · /picks</span>
+        <h2 id="picks-title">$picks_title</h2>
+        <p class="picks-desc">$picks_desc</p>
+        <div class="picks-grid">
+          $picks_cards
         </div>
-        <p class="small" style="margin:10px 0 0;">※ 이 포스팅은 쿠팡 파트너스 및 토스쇼핑 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+        <a class="picks-all-btn" href="/picks">전체 추천템 보기 <span class="arrow" aria-hidden="true">→</span></a>
+        <p class="affiliate-notice" role="note">※ $picks_notice</p>
       </section>
       <nav class="bottom-nav">
         <a class="btn-secondary" href="/">← 홈으로 돌아가기</a>
@@ -1102,10 +1147,13 @@ MAGAZINE_TEMPLATE = Template("""<!DOCTYPE html>
         const target = ev.target;
         const link = target && target.closest ? target.closest("a[href]") : null;
         if (!link) return;
-        const href = link.getAttribute("href") || "";
-        let eventName = null;
-        if (href.indexOf("link.coupang.com") !== -1) eventName = "coupang_click";
-        else if (href.indexOf("toss.shopping") !== -1) eventName = "toss_click";
+        let eventName = link.getAttribute("data-track");
+        if (eventName !== "coupang_click" && eventName !== "toss_click") {
+          const href = link.getAttribute("href") || "";
+          if (href.indexOf("link.coupang.com") !== -1) eventName = "coupang_click";
+          else if (href.indexOf("toss.shopping") !== -1) eventName = "toss_click";
+          else eventName = null;
+        }
         if (!eventName) return;
         try {
           const body = JSON.stringify({ event: eventName });
@@ -1151,6 +1199,159 @@ NOT_FOUND_TEMPLATE = Template("""<!DOCTYPE html>
 </body>
 </html>
 """)
+
+
+# 매거진 하단 추천템 카드: /picks·홈에 이미 배포된 검증 링크·상품명만 재사용한다.
+PICKS_DISCLOSURE = "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
+PICKS_CATALOG = {
+    "fridge": {
+        "badge": "쿠팡 파트너스",
+        "name": "플렉스몰 차량용 냉장고·온장고 16L",
+        "price": "159,000원",
+        "discount": "50% 할인",
+        "tagline": "",
+        "url": "https://link.coupang.com/a/jC33m0QsDc",
+        "track": "coupang_click",
+        "cta": "쿠팡 특가 보러가기",
+    },
+    "mat": {
+        "badge": "쿠팡 파트너스",
+        "name": "카템 베이직 차박 자충매트 CT223 스웨이드",
+        "price": "63,400원",
+        "discount": "",
+        "tagline": "",
+        "url": "https://link.coupang.com/a/jC4jxu2WrY",
+        "track": "coupang_click",
+        "cta": "쿠팡 특가 보러가기",
+    },
+    "emat": {
+        "badge": "쿠팡 파트너스",
+        "name": "12V 차량용 차박 전기 매트",
+        "price": "82,420원",
+        "discount": "16% 할인",
+        "tagline": "",
+        "url": "https://link.coupang.com/a/jC4uF53ay4",
+        "track": "coupang_click",
+        "cta": "쿠팡 특가 보러가기",
+    },
+    "socket": {
+        "badge": "쿠팡 파트너스",
+        "name": "아이카 차량용 3구 시거잭 멀티소켓",
+        "price": "9,200원",
+        "discount": "54% 할인",
+        "tagline": "",
+        "url": "https://link.coupang.com/a/jC4ASb1bZ6",
+        "track": "coupang_click",
+        "cta": "쿠팡 특가 보러가기",
+    },
+    "guide_camping": {
+        "badge": "추천템 모음",
+        "name": "⛺ 차박·캠핑 필수템 4종",
+        "price": "",
+        "discount": "",
+        "tagline": "차량용 냉장고·자충매트·전기매트·3구 시거잭",
+        "url": "/picks#sec-camping",
+        "track": "",
+        "cta": "차박·캠핑 추천템 보기",
+    },
+    "guide_daily": {
+        "badge": "추천템 모음",
+        "name": "🌙 일상·휴식 감성템 4종",
+        "price": "",
+        "discount": "",
+        "tagline": "빗소리 무드 가습기·오로라 무드등·디퓨저·텀블러",
+        "url": "/picks#sec-daily",
+        "track": "",
+        "cta": "일상 추천템 보기",
+    },
+}
+PICKS_TOPIC_RULES = (
+    {
+        "key": "admin",
+        "keywords": ("농막", "쉼터", "세금", "자동차세", "유지비", "인허가", "가설건축물", "전입신고"),
+        "scope": ("slug", "category", "title"),
+        "title": "함께 보면 좋은 생활·캠핑 추천템",
+        "desc": "준비하며 챙길 만한 생활·캠핑 아이템을 /picks에 모아 두었습니다.",
+        "cards": ("guide_camping", "guide_daily"),
+    },
+    {
+        "key": "winter",
+        "keywords": ("무시동", "히터", "에러코드", "전기매트", "난방", "한파", "영하", "전압"),
+        "scope": ("slug", "category", "title", "summary"),
+        "title": "겨울 차박, 함께 챙기면 좋은 추천템 2종",
+        "desc": "히터 점검과 함께 챙겨 두면 좋은 12V 차박 아이템입니다.",
+        "cards": ("emat", "socket"),
+    },
+    {
+        "key": "power",
+        "keywords": ("파워뱅크", "하이브리드", "v2l", "배터리", "전기차"),
+        "scope": ("slug", "category", "title"),
+        "title": "차박 전원, 함께 보면 좋은 추천템 2종",
+        "desc": "12V 차박 전원과 함께 쓰기 좋은 실속 아이템입니다.",
+        "cards": ("fridge", "socket"),
+    },
+    {
+        "key": "carbed",
+        "keywords": ("차박", "평탄화", "자충", "침상", "매트", "시트", "수면", "인승", "구조변경"),
+        "scope": ("slug", "category", "title", "summary"),
+        "title": "차박 세팅, 함께 챙기면 좋은 추천템 2종",
+        "desc": "차박 평탄화·수면 준비에 자주 쓰는 실속 아이템입니다.",
+        "cards": ("mat", "socket"),
+    },
+    {
+        "key": "camping",
+        "keywords": ("냉장", "온장", "음식", "취사", "요리", "캠핑"),
+        "scope": ("slug", "category", "title", "summary"),
+        "title": "캠핑 준비, 함께 챙기면 좋은 추천템 2종",
+        "desc": "차박·캠핑 갈 때 미리 챙기면 좋은 가성비 아이템입니다.",
+        "cards": ("fridge", "socket"),
+    },
+)
+PICKS_DEFAULT_TOPIC = {
+    "title": "함께 보면 좋은 차박·캠핑 추천템",
+    "desc": "차박·캠핑 갈 때 미리 챙기면 좋은 실속 아이템을 /picks에 모아 두었습니다.",
+    "cards": ("guide_camping", "guide_daily"),
+}
+
+
+def select_picks_for_post(post):
+    """글 주제에 맞는 검증된 추천템 카드(최대 2개)와 /picks 안내 문구를 고른다."""
+    explicit = post.get("pick_keys")
+    if isinstance(explicit, (list, tuple)):
+        keys = [k for k in explicit if k in PICKS_CATALOG][:2]
+        if keys:
+            return {"title": PICKS_DEFAULT_TOPIC["title"], "desc": PICKS_DEFAULT_TOPIC["desc"], "cards": tuple(keys)}
+    haystacks = {
+        "slug": str(post.get("slug") or post.get("id") or "").lower(),
+        "category": str(post.get("category") or "").lower(),
+        "title": str(post.get("title") or "").lower(),
+        "summary": str(post.get("summary") or "").lower(),
+    }
+    for rule in PICKS_TOPIC_RULES:
+        text = " ".join(haystacks[s] for s in rule["scope"])
+        if any(k.lower() in text for k in rule["keywords"]):
+            return {"title": rule["title"], "desc": rule["desc"], "cards": rule["cards"]}
+    return dict(PICKS_DEFAULT_TOPIC)
+
+
+def _render_pick_card(item):
+    is_external = item["url"].startswith("http")
+    track_attr = f' data-track="{_esc(item["track"])}"' if item.get("track") else ""
+    target_attr = ' target="_blank" rel="noopener"' if is_external else ""
+    price_html = ""
+    if item.get("price"):
+        discount_html = f'<span class="discount">{_esc(item["discount"])}</span>' if item.get("discount") else ""
+        price_html = f'<p class="price">{_esc(item["price"])}{discount_html}</p>'
+    tagline_html = f'<p class="tagline">{_esc(item["tagline"])}</p>' if item.get("tagline") else ""
+    return (
+        '<article class="pick-card">'
+        f'<span class="badge">{_esc(item["badge"])}</span>'
+        f'<h3>{_esc(item["name"])}</h3>'
+        f'{price_html}{tagline_html}'
+        f'<a class="pick-btn" href="{_esc(item["url"])}"{track_attr}{target_attr}>'
+        f'{_esc(item["cta"])} <span class="arrow" aria-hidden="true">→</span></a>'
+        '</article>'
+    )
 
 
 def _build_magazine_json_ld(post, canonical):
@@ -1239,6 +1440,11 @@ def render_magazine_page(post):
     if not faq_items:
         faq_items.append('<div class="faq-item"><p>추가 문의는 카카오톡 ID item119로 남겨 주세요.</p></div>')
 
+    picks = select_picks_for_post(post)
+    picks_cards = "".join(
+        _render_pick_card(PICKS_CATALOG[key]) for key in picks["cards"][:2] if key in PICKS_CATALOG
+    )
+
     return MAGAZINE_TEMPLATE.substitute(
         title=_esc(post["title"]),
         description=_esc(post["summary"]),
@@ -1254,6 +1460,10 @@ def render_magazine_page(post):
         kakao_url=KAKAO_CHANNEL_URL,
         address=_esc(ADDRESS_TEXT),
         map_url=NAVER_MAP_URL,
+        picks_title=_esc(picks["title"]),
+        picks_desc=_esc(picks["desc"]),
+        picks_cards=picks_cards,
+        picks_notice=_esc(PICKS_DISCLOSURE),
     )
 
 
