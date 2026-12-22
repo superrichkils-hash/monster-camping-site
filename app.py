@@ -1471,6 +1471,60 @@ def render_magazine_page(post):
     )
 
 
+@app.get("/magazine")
+def serve_magazine_index():
+    if not is_bot_request():
+        increment_daily_stat("page_views")
+    posts = fetch_posts()
+    cards = []
+    for p in posts:
+        slug = p["slug"] or p["id"]
+        href = "/magazine/" + urllib.parse.quote(str(slug), safe="")
+        cards.append(
+            '<article class="summary-box">'
+            f'<div class="meta"><span class="badge">{_esc(p["category"])}</span>'
+            f'<span>{_esc(p["published_at"])}</span><span>읽는 시간 {_esc(p["read_time"])}</span></div>'
+            f'<h2 style="margin-top:6px;font-size:21px;"><a href="{href}">{_esc(p["title"])}</a></h2>'
+            f'<p style="font-weight:500;">{_esc(p["summary"])}</p>'
+            f'<p style="margin-bottom:10px;"><a href="{href}">자세히 보기 →</a></p>'
+            '</article>'
+        )
+    content = (
+        '<article class="content">'
+        '<div class="meta"><span class="badge">AEO 매거진</span></div>'
+        '<h1>캠핑카·차박 매거진</h1>'
+        f'<p class="page-meta">전체 {len(posts)}편 · 스타리아·스타리아 EV·카니발·기아 PV5 캠핑카 개조와 차박 장비·유지비·인허가 실전 가이드</p>'
+        + "".join(cards)
+        + '</article>'
+    )
+    canonical = f"{SITE_URL}/magazine"
+    json_ld = {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": "캠핑카·차박 매거진 — " + BRAND_NAME,
+        "url": canonical,
+        "inLanguage": "ko-KR",
+        "isPartOf": {"@type": "WebSite", "name": BRAND_NAME, "url": SITE_URL + "/"},
+        "hasPart": [
+            {
+                "@type": "Article",
+                "headline": p["title"],
+                "url": f"{SITE_URL}/magazine/{p['slug'] or p['id']}",
+                "datePublished": p.get("published_at"),
+            }
+            for p in posts
+        ],
+    }
+    html_str = _render_static_page(
+        "캠핑카·차박 매거진",
+        "몬스터 캠핑 & 동행 카라반 매거진 전체 글 목록. 스타리아·스타리아 EV·카니발·기아 PV5 캠핑카 개조, 차박 장비·배터리·무시동 히터, 세금·인허가 실전 가이드.",
+        canonical,
+        content,
+        json_ld,
+    )
+    return Response(html_str, mimetype="text/html; charset=utf-8")
+
+
 @app.get("/magazine/<slug>")
 def serve_magazine_post(slug):
     post = fetch_post_by_slug(slug)
