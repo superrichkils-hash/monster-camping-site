@@ -1137,7 +1137,7 @@ MAGAZINE_TEMPLATE = Template("""<!DOCTYPE html>
   <footer>
     <div class="wrap">
       <div class="footer-links">
-        <a href="/about">사이트 소개</a><span aria-hidden="true">·</span><a href="/privacy">개인정보처리방침</a>
+        <a href="/magazine">매거진</a><span aria-hidden="true">·</span><a href="/about">사이트 소개</a><span aria-hidden="true">·</span><a href="/privacy">개인정보처리방침</a>
       </div>
       몬스터 캠핑 &amp; 동행 카라반 · 김상길 대표 · 경남 김해시 호계로 277 (대로변 현대오일뱅크 옆)
     </div>
@@ -1559,6 +1559,7 @@ def serve_sitemap():
         f"  <url><loc>{SITE_URL}/about</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>",
         f"  <url><loc>{SITE_URL}/picks</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>",
         f"  <url><loc>{SITE_URL}/privacy</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>",
+        f"  <url><loc>{SITE_URL}/magazine</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>",
     ]
     for p in fetch_posts():
         slug = p["slug"] or p["id"]
@@ -1819,7 +1820,7 @@ STATIC_PAGE_TEMPLATE = Template("""<!DOCTYPE html>
   <footer>
     <div class="wrap">
       <div class="footer-links">
-        <a href="/about">사이트 소개</a><span aria-hidden="true">·</span><a href="/privacy">개인정보처리방침</a>
+        <a href="/magazine">매거진</a><span aria-hidden="true">·</span><a href="/about">사이트 소개</a><span aria-hidden="true">·</span><a href="/privacy">개인정보처리방침</a>
       </div>
       몬스터 캠핑 &amp; 동행 카라반 · 김상길 대표 · 경남 김해시 호계로 277 (대로변 현대오일뱅크 옆)
     </div>
