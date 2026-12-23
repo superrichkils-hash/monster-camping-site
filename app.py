@@ -1120,6 +1120,62 @@ MAGAZINE_TEMPLATE = Template("""<!DOCTYPE html>
       color: #6B5726;
       text-align: center;
     }
+    .inline-pick {
+      margin: 22px 0 26px;
+      padding: 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-top: 4px solid #B08A2E;
+      border-radius: 14px;
+      box-shadow: 0 4px 14px rgba(20, 25, 22, 0.05);
+    }
+    .inline-pick .affiliate-notice { margin: 0 0 10px; }
+    .inline-pick .pick-card { background: var(--panel-2); }
+    .related-video {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 18px;
+      margin-top: 30px;
+    }
+    .related-video h2 {
+      margin: 10px 0 6px;
+      padding-left: 0;
+      border-left: 0;
+      font-size: 21px;
+      line-height: 1.4;
+    }
+    .related-video-title {
+      margin: 0 0 12px;
+      font-size: 16px;
+      line-height: 1.55;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .video-embed {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .video-embed iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .related-video-link {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
     .btn-primary, .btn-secondary {
       display: flex;
       align-items: center;
@@ -1208,6 +1264,7 @@ MAGAZINE_TEMPLATE = Template("""<!DOCTYPE html>
         <h2>자주 묻는 질문</h2>
         $faq_items
       </section>
+      $related_video_section
       <section class="cta-box">
         <h2>견적 · 상담 문의</h2>
         <p>카카오톡 ID <span class="kakao-id">item119</span>로 차종과 원하시는 용도, 연락처를 남겨 주시면 확인 후 직접 연락드립니다.</p>
@@ -1224,10 +1281,7 @@ MAGAZINE_TEMPLATE = Template("""<!DOCTYPE html>
         <span class="picks-eyebrow">오늘의 추천템 · /picks</span>
         <h2 id="picks-title">$picks_title</h2>
         <p class="picks-desc">$picks_desc</p>
-        <p class="affiliate-notice" role="note">※ $picks_notice</p>
-        <div class="picks-grid">
-          $picks_cards
-        </div>
+        $picks_bottom_grid
         <a class="picks-all-btn" href="/picks">전체 추천템 보기 <span class="arrow" aria-hidden="true">→</span></a>
       </section>
       <nav class="bottom-nav">
@@ -1541,6 +1595,105 @@ def _render_pick_card(item):
     )
 
 
+# 본문 중간 추천 카드 배치: 상품별 키워드가 본문 앞쪽 섹션에서 언급되면 그 섹션 직후에 카드를 둔다.
+PICK_CARD_KEYWORDS = {
+    "co_alarm": ("일산화탄소", "경보기"),
+    "curtain": ("암막커튼", "암막 커튼", "커튼"),
+    "smat": ("자충매트", "자충 매트", "자충"),
+    "mat": ("자충매트", "자충 매트", "자충"),
+    "emat": ("전기매트", "전기 매트", "전기장판"),
+    "socket": ("시거잭", "멀티소켓", "소켓"),
+    "fridge": ("냉장고", "냉장", "온장"),
+    "powerbank": ("파워뱅크",),
+    "dcdc": ("dc-dc", "주행충전기", "알터네이터"),
+}
+
+# 매거진 주제와 확실히 맞는 자사 유튜브 영상만 index.html·posts_data.json에 이미 검증된 ID로 연결한다.
+MAGAZINE_VIDEO_MAP = {
+    "winter-condensation-co-safety": {
+        "id": "XG8sEdaXuyA",
+        "title": "[스타리아 차박] 30만 원 아끼는 환기 세팅 특급 비밀",
+    },
+    "staria-ev-110": {
+        "id": "QQV6bJQUARA",
+        "title": "스타리아 EV 110만 원 차박 끝! 아무것도 안 넣고 1시간 만에 9인승 구조변경까지 완료한 실속 튜닝",
+    },
+    "staria-ev-9seater": {
+        "id": "OV1yFWIysrA",
+        "title": "속도제한 풀고 침대까지! 192cm 평탄화 스타리아 라운지 전기차 6인승 구조변경 (645만 원 견적 공개)",
+    },
+    "staria-hybrid-power": {
+        "id": "r-pK1ez7JGo",
+        "title": "6인승 구조변경! 파워뱅크 연동 + 안마·통풍·열선 전동시트까지 675만원 끝! 이정도는 1박2일 작업 스타리아",
+    },
+    "camper-tuning-tax-legal-guide": {
+        "id": "cN6-6ReYcn8",
+        "title": "[스타리아 EV 차박] 부가세 안 뱉고 개소세 0원! 세금 혜택 다 챙기는 완벽한 9인승 승용 세팅 (속도제한 해제는 덤!)",
+    },
+    "shelter-vs-farmhut": {
+        "id": "_f52uWxCePQ",
+        "title": "하다하다 이제는 10평 초대형 정박형카라반, 실내가 진짜 '미쳤습니다' #체류형쉼터#농막#정박형카라반#동행카라반#세컨하우스",
+    },
+}
+
+
+def _choose_mid_card_section_index(sections, card_key):
+    """첫 추천 카드를 넣을 본문 섹션 인덱스(그 섹션 직후에 카드 배치)."""
+    n = len(sections or [])
+    if n <= 0:
+        return None
+    keywords = [k.lower() for k in PICK_CARD_KEYWORDS.get(card_key, ())]
+    # 글 끝(함께 보면 좋은 가이드·상담 안내)으로 밀리지 않게 본문 앞쪽 절반만 검색한다.
+    eligible = max(1, (n + 1) // 2)
+    if keywords:
+        best_idx, best_hits = None, 0
+        for i in range(min(n, eligible)):
+            heading = str(sections[i].get("heading") or "").lower()
+            hits = sum(1 for k in keywords if k in heading)
+            if hits > best_hits:
+                best_idx, best_hits = i, hits
+        if best_idx is not None:
+            return best_idx
+        for i in range(min(n, eligible)):
+            text = " ".join(str(p) for p in (sections[i].get("paragraphs") or [])).lower()
+            if any(k in text for k in keywords):
+                return i
+    # 매칭이 없으면 2번째 섹션 직후(없으면 마지막 섹션 직후)
+    return min(1, n - 1)
+
+
+def _render_inline_pick(item):
+    """본문 중간 인라인 추천 카드. 쿠팡 파트너스 고지 문구를 카드 바로 위에 둔다."""
+    return (
+        '<aside class="inline-pick" aria-label="본문 추천 상품">'
+        f'<p class="affiliate-notice" role="note">※ {_esc(PICKS_DISCLOSURE)}</p>'
+        f'{_render_pick_card(item)}'
+        '</aside>'
+    )
+
+
+def _render_related_video(post):
+    slug = post.get("slug") or post.get("id")
+    item = MAGAZINE_VIDEO_MAP.get(slug)
+    if not item:
+        return ""
+    vid = _esc(item["id"])
+    title = _esc(item["title"])
+    return (
+        '<section class="related-video" aria-labelledby="related-video-title">'
+        '<span class="picks-eyebrow">관련 유튜브 영상</span>'
+        '<h2 id="related-video-title">이 글 주제와 이어지는 영상</h2>'
+        f'<p class="related-video-title">{title}</p>'
+        '<div class="video-embed">'
+        f'<iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/{vid}?rel=0" '
+        f'title="{title}" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" '
+        'allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>'
+        '</div>'
+        f'<a class="related-video-link" href="https://www.youtube.com/watch?v={vid}" target="_blank" rel="noopener">유튜브에서 크게 보기 ↗</a>'
+        '</section>'
+    )
+
+
 def _build_magazine_json_ld(post, canonical):
     article_ld = {
         "@type": "Article",
@@ -1611,17 +1764,19 @@ def render_magazine_page(post):
     slug = post["slug"] or post["id"]
     canonical = f"{SITE_URL}/magazine/{slug}"
 
+    raw_sections = [s for s in (post.get("body") or []) if isinstance(s, dict)]
     body_sections = []
-    for section in post.get("body") or []:
-        if not isinstance(section, dict):
-            continue
+    for section in raw_sections:
         heading = section.get("heading")
         paragraphs = "".join(f"<p>{_render_text_with_links(p)}</p>" for p in (section.get("paragraphs") or []))
         if heading or paragraphs:
             heading_html = f"<h2>{_esc(heading)}</h2>" if heading else ""
             body_sections.append(f'<section class="article-section">{heading_html}{paragraphs}</section>')
-    if not body_sections:
-        body_sections.append(f'<section class="article-section"><p>{_esc(post["summary"])}</p></section>')
+        else:
+            body_sections.append("")
+    if not any(body_sections):
+        raw_sections = []
+        body_sections = [f'<section class="article-section"><p>{_esc(post["summary"])}</p></section>']
 
     faq_items = []
     for qa in post.get("qa_blocks") or []:
@@ -1634,9 +1789,19 @@ def render_magazine_page(post):
         faq_items.append('<div class="faq-item"><p>추가 문의는 카카오톡 ID item119로 남겨 주세요.</p></div>')
 
     picks = select_picks_for_post(post)
-    picks_cards = "".join(
-        _render_pick_card(PICKS_CATALOG[key]) for key in picks["cards"][:2] if key in PICKS_CATALOG
-    )
+    pick_keys = [key for key in picks["cards"][:2] if key in PICKS_CATALOG]
+    remaining_keys = pick_keys
+    if pick_keys:
+        first_key = pick_keys[0]
+        mid_idx = _choose_mid_card_section_index(raw_sections, first_key) if raw_sections else None
+        if mid_idx is None:
+            mid_idx = len(body_sections) - 1
+        # 첫 번째 핵심 상품 카드(고지 문구 포함)는 본문 중간에, 나머지 카드는 하단 섹션에 중복 없이
+        body_sections.insert(mid_idx + 1, _render_inline_pick(PICKS_CATALOG[first_key]))
+        remaining_keys = pick_keys[1:]
+    bottom_cards = "".join(_render_pick_card(PICKS_CATALOG[key]) for key in remaining_keys)
+    picks_bottom_grid = f'<div class="picks-grid">{bottom_cards}</div>' if bottom_cards else ""
+    related_video_section = _render_related_video(post)
 
     return MAGAZINE_TEMPLATE.substitute(
         title=_esc(post["title"]),
@@ -1650,13 +1815,13 @@ def render_magazine_page(post):
         summary=_esc(post["summary"]),
         body_sections="".join(body_sections),
         faq_items="".join(faq_items),
+        related_video_section=related_video_section,
         kakao_url=KAKAO_CHANNEL_URL,
         address=_esc(ADDRESS_TEXT),
         map_url=NAVER_MAP_URL,
-        picks_title=_esc(picks["title"]),
+        picks_title=_esc(picks["title"].replace(" 2종", "")),
         picks_desc=_esc(picks["desc"]),
-        picks_cards=picks_cards,
-        picks_notice=_esc(PICKS_DISCLOSURE),
+        picks_bottom_grid=picks_bottom_grid,
     )
 
 
