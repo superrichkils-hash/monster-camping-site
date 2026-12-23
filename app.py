@@ -1,6 +1,9 @@
+import hashlib
+import hmac
 import html
 import json
 import os
+import re
 import sqlite3
 import threading
 import time
@@ -10,7 +13,7 @@ from datetime import datetime
 from string import Template
 from xml.sax.saxutils import escape as xml_escape
 from zoneinfo import ZoneInfo
-from flask import Flask, Response, jsonify, request, send_from_directory
+from flask import Flask, Response, jsonify, redirect, request, send_from_directory
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 app = Flask(__name__)
@@ -42,6 +45,40 @@ ADDRESS_TEXT = "경남 김해시 호계로 277 (대로변 현대오일뱅크 옆
 KAKAO_ID = "item119"
 KAKAO_CHANNEL_URL = "https://pf.kakao.com/_xlxenIb"
 NAVER_MAP_URL = "https://map.naver.com/v5/search/%EA%B2%BD%EB%82%A8%20%EA%B9%80%ED%95%B4%EC%8B%9C%20%ED%98%B8%EA%B3%84%EB%A1%9C%20277"
+
+# ---------------------------------------------------------------------------
+# 관리자 접근 가드
+# - 대표님 전용 화면/API는 ADMIN_PASSWORD 환경변수로만 열린다 (값이 없으면 전부 잠김).
+# - 로그인 성공 시 HMAC 서명 쿠키(HttpOnly/Secure/SameSite=Lax, 12시간)를 발급한다.
+# - 외부에서 만질 수 있는 헤더(X-User-Role 등)는 더 이상 신뢰하지 않는다.
+# ---------------------------------------------------------------------------
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "").strip()
+ADMIN_COOKIE_NAME = "mc_admin_session"
+ADMIN_SESSION_MAX_AGE = 12 * 3600
+
+
+def _admin_session_token():
+    if not ADMIN_PASSWORD:
+        return ""
+    return hmac.new(ADMIN_PASSWORD.encode("utf-8"), b"mc-admin-session-v1", hashlib.sha256).hexdigest()
+
+
+def _admin_authorized():
+    if not ADMIN_PASSWORD:
+        return False
+    cookie_val = request.cookies.get(ADMIN_COOKIE_NAME, "")
+    if cookie_val and hmac.compare_digest(cookie_val, _admin_session_token()):
+        return True
+    header_val = request.headers.get("X-Admin-Token", "")
+    if header_val and hmac.compare_digest(header_val, ADMIN_PASSWORD):
+        return True
+    return False
+
+
+def _admin_api_denied():
+    if _admin_authorized():
+        return None
+    return jsonify(ok=False, error="관리자 로그인이 필요합니다."), 403
 
 SEED_POSTS = [
     {
@@ -530,9 +567,9 @@ def create_community_post():
 
 @app.post("/api/admin/community/<int:post_id>/delete")
 def delete_community_post(post_id):
-    role = request.headers.get("X-User-Role", "owner")
-    if role != "owner":
-        return jsonify(ok=False, error="대표님 전용 메뉴입니다."), 403
+    denied = _admin_api_denied()
+    if denied:
+        return denied
     with get_db() as conn:
         conn.execute("DELETE FROM community_posts WHERE id = ?", (post_id,))
     return jsonify(ok=True, community=fetch_community())
@@ -573,9 +610,9 @@ def create_inquiry():
 
 @app.get("/api/admin/inquiries")
 def list_inquiries():
-    role = request.headers.get("X-User-Role", "owner")
-    if role != "owner":
-        return jsonify(ok=False, error="대표님 전용 메뉴입니다."), 403
+    denied = _admin_api_denied()
+    if denied:
+        return denied
     with get_db() as conn:
         rows = conn.execute(
             "SELECT id, name, phone, model, budget, people, message, privacy_consent, marketing_consent, lead_group, status, created_at FROM inquiries ORDER BY id DESC"
@@ -585,9 +622,9 @@ def list_inquiries():
 
 @app.post("/api/admin/inquiries/<int:inq_id>/status")
 def toggle_inquiry_status(inq_id):
-    role = request.headers.get("X-User-Role", "owner")
-    if role != "owner":
-        return jsonify(ok=False, error="대표님 전용 메뉴입니다."), 403
+    denied = _admin_api_denied()
+    if denied:
+        return denied
     data = request.get_json(silent=True) or {}
     status = data.get("status", "상담완료")
     with get_db() as conn:
@@ -597,9 +634,9 @@ def toggle_inquiry_status(inq_id):
 
 @app.post("/api/posts")
 def create_post():
-    role = request.headers.get("X-User-Role", "owner")
-    if role != "owner":
-        return jsonify(ok=False, error="대표님 전용 메뉴입니다."), 403
+    denied = _admin_api_denied()
+    if denied:
+        return denied
     data = request.get_json(silent=True) or {}
     title = (data.get("title") or "").strip()
     summary = (data.get("summary") or "").strip()
@@ -747,6 +784,44 @@ def _esc(value):
     return html.escape(str(value or ""), quote=True)
 
 
+_MD_LINK_RE = re.compile(r"\[([^\]]+)\]\((https?://[^\s)]+)\)")
+_BARE_URL_RE = re.compile(r"https?://[^\s<>\"]+")
+
+
+def _linkify_bare_urls(text):
+    parts = []
+    pos = 0
+    for m in _BARE_URL_RE.finditer(text):
+        url = m.group(0)
+        trail = ""
+        while url and url[-1] in ".,;:!?)":
+            trail = url[-1] + trail
+            url = url[:-1]
+        parts.append(_esc(text[pos:m.start()]))
+        if url:
+            esc_url = _esc(url)
+            parts.append(f'<a href="{esc_url}" target="_blank" rel="noopener">{esc_url}</a>')
+        parts.append(_esc(trail))
+        pos = m.end()
+    parts.append(_esc(text[pos:]))
+    return "".join(parts)
+
+
+def _render_text_with_links(text):
+    """본문 평문을 안전하게 이스케이프하고, 마크다운 링크와 일반 URL을 클릭 가능한 <a>로 바꾼다."""
+    raw = str(text or "")
+    parts = []
+    pos = 0
+    for m in _MD_LINK_RE.finditer(raw):
+        parts.append(_linkify_bare_urls(raw[pos:m.start()]))
+        url = _esc(m.group(2))
+        label = _esc(m.group(1))
+        parts.append(f'<a href="{url}" target="_blank" rel="noopener">{label}</a>')
+        pos = m.end()
+    parts.append(_linkify_bare_urls(raw[pos:]))
+    return "".join(parts)
+
+
 def _json_ld(data):
     return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
 
@@ -889,6 +964,25 @@ MAGAZINE_TEMPLATE = Template("""<!DOCTYPE html>
       letter-spacing: 0.02em;
     }
     .summary-box p { font-weight: 600; }
+    .byline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      margin: -6px 0 20px;
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .byline .author-name { color: var(--accent); font-weight: 800; }
+    .article-section a, .faq-item a {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      overflow-wrap: anywhere;
+    }
     .article-section { margin-bottom: 8px; }
     .faq-item {
       background: var(--panel);
@@ -1015,7 +1109,7 @@ MAGAZINE_TEMPLATE = Template("""<!DOCTYPE html>
     }
     .picks-all-btn .arrow { font-size: 17px; opacity: 0.9; }
     .affiliate-notice {
-      margin: 12px 0 0;
+      margin: 4px 0 14px;
       padding: 10px 12px;
       border-radius: 10px;
       background: #FBF6E8;
@@ -1098,6 +1192,13 @@ MAGAZINE_TEMPLATE = Template("""<!DOCTYPE html>
         <span>· 읽는 시간 $read_time</span>
       </div>
       <h1>$title</h1>
+      <div class="byline">
+        <span class="author-name">김상길</span>
+        <span aria-hidden="true">·</span>
+        <span>몬스터캠핑 대표</span>
+        <span aria-hidden="true">·</span>
+        <span>유튜브 구독자 5.8만</span>
+      </div>
       <div class="summary-box">
         <strong>핵심 요약</strong>
         <p>$summary</p>
@@ -1123,11 +1224,11 @@ MAGAZINE_TEMPLATE = Template("""<!DOCTYPE html>
         <span class="picks-eyebrow">오늘의 추천템 · /picks</span>
         <h2 id="picks-title">$picks_title</h2>
         <p class="picks-desc">$picks_desc</p>
+        <p class="affiliate-notice" role="note">※ $picks_notice</p>
         <div class="picks-grid">
           $picks_cards
         </div>
         <a class="picks-all-btn" href="/picks">전체 추천템 보기 <span class="arrow" aria-hidden="true">→</span></a>
-        <p class="affiliate-notice" role="note">※ $picks_notice</p>
       </section>
       <nav class="bottom-nav">
         <a class="btn-secondary" href="/">← 홈으로 돌아가기</a>
@@ -1283,7 +1384,7 @@ PICKS_CATALOG = {
         "name": "캠핑용 인산철 파워뱅크",
         "price": "",
         "discount": "",
-        "tagline": "겨울 고단가 핵심 · 인산철 배터리 캠핑용 파워뱅크",
+        "tagline": "동계 무시동히터·냉장고 동시 구동용 보조배터리",
         "url": "https://link.coupang.com/a/jHHLPNz2OW",
         "track": "coupang_click",
         "cta": "쿠팡 특가 보러가기",
@@ -1293,7 +1394,7 @@ PICKS_CATALOG = {
         "name": "DC-DC 주행충전기",
         "price": "",
         "discount": "",
-        "tagline": "겨울 고단가 핵심 · 주행 중 보조배터리 충전기",
+        "tagline": "이동 중 보조배터리 자동 충전용 DC-DC 충전기",
         "url": "https://link.coupang.com/a/jHHOeggqw8",
         "track": "coupang_click",
         "cta": "쿠팡 특가 보러가기",
@@ -1453,7 +1554,13 @@ def _build_magazine_json_ld(post, canonical):
         "url": canonical,
         "image": [f"{SITE_URL}/hero-staria.png"],
         "articleSection": post["category"],
-        "author": {"@type": "Organization", "name": BRAND_NAME, "url": SITE_URL + "/"},
+        "author": {
+            "@type": "Person",
+            "name": "김상길",
+            "jobTitle": "몬스터 캠핑 & 동행 카라반 대표",
+            "url": SITE_URL + "/about",
+            "worksFor": {"@type": "Organization", "name": BRAND_NAME, "url": SITE_URL + "/"},
+        },
         "publisher": {
             "@type": "Organization",
             "name": BRAND_NAME,
@@ -1509,7 +1616,7 @@ def render_magazine_page(post):
         if not isinstance(section, dict):
             continue
         heading = section.get("heading")
-        paragraphs = "".join(f"<p>{_esc(p)}</p>" for p in (section.get("paragraphs") or []))
+        paragraphs = "".join(f"<p>{_render_text_with_links(p)}</p>" for p in (section.get("paragraphs") or []))
         if heading or paragraphs:
             heading_html = f"<h2>{_esc(heading)}</h2>" if heading else ""
             body_sections.append(f'<section class="article-section">{heading_html}{paragraphs}</section>')
@@ -1521,7 +1628,7 @@ def render_magazine_page(post):
         if not isinstance(qa, dict) or not qa.get("q"):
             continue
         faq_items.append(
-            f'<div class="faq-item"><h3>Q. {_esc(qa.get("q"))}</h3><p>A. {_esc(qa.get("a"))}</p></div>'
+            f'<div class="faq-item"><h3>Q. {_esc(qa.get("q"))}</h3><p>A. {_render_text_with_links(qa.get("a"))}</p></div>'
         )
     if not faq_items:
         faq_items.append('<div class="faq-item"><p>추가 문의는 카카오톡 ID item119로 남겨 주세요.</p></div>')
@@ -1573,7 +1680,7 @@ def serve_magazine_index():
         )
     content = (
         '<article class="content">'
-        '<div class="meta"><span class="badge">AEO 매거진</span></div>'
+        '<div class="meta"><span class="badge">캠핑카 가이드</span></div>'
         '<h1>캠핑카·차박 매거진</h1>'
         f'<p class="page-meta">전체 {len(posts)}편 · 스타리아·스타리아 EV·카니발·기아 PV5 캠핑카 개조와 차박 장비·유지비·인허가 실전 가이드</p>'
         + "".join(cards)
@@ -1624,7 +1731,10 @@ def serve_hero():
 
 @app.get("/robots.txt")
 def serve_robots():
-    return Response("User-agent: *\nAllow: /\nSitemap: https://monstercamping.kr/sitemap.xml\n", mimetype="text/plain")
+    return Response(
+        "User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: https://monstercamping.kr/sitemap.xml\n",
+        mimetype="text/plain",
+    )
 
 
 @app.get("/ads.txt")
@@ -2204,3 +2314,178 @@ def serve_privacy():
         _build_privacy_json_ld(canonical),
     )
     return Response(html_str, mimetype="text/html; charset=utf-8")
+
+
+# ---------------------------------------------------------------------------
+# 관리자 페이지 (/admin) — 비로그인 차단. ADMIN_PASSWORD 미설정 시 404 (전면 잠금).
+# ---------------------------------------------------------------------------
+ADMIN_PAGE_TEMPLATE = Template("""<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>관리자 | 몬스터 캠핑 &amp; 동행 카라반</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #F6F4EF; color: #1F2422; font-family: Pretendard, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; font-size: 16px; line-height: 1.6; }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+    h1 { font-size: 22px; margin: 0; }
+    .card { background: #FFFFFF; border: 1px solid #DCD7CC; border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+    .meta { font-size: 13px; color: #4B544F; }
+    .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: rgba(27,77,62,0.1); color: #1B4D3E; border: 1px solid rgba(27,77,62,0.3); margin-right: 4px; }
+    .badge.consent { background: rgba(56,150,90,0.12); color: #1E6B3F; border-color: rgba(56,150,90,0.35); }
+    .row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid #1B4D3E; background: #1B4D3E; color: #FFFFFF; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; }
+    .btn.ghost { background: #FFFFFF; color: #1B4D3E; border-color: #DCD7CC; }
+    .btn.done { background: #EFECE5; color: #1F2422; border-color: #DCD7CC; }
+    input[type=password] { width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid #DCD7CC; border-radius: 10px; font-size: 16px; margin-bottom: 10px; }
+    .err { color: #B3261E; font-size: 14px; margin-bottom: 10px; }
+    .note { font-size: 13px; color: #4B544F; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <h1>$heading</h1>
+      $top_right
+    </div>
+    $content
+  </div>
+</body>
+</html>
+""")
+
+
+ADMIN_LOGIN_CONTENT = """
+    <div class="card">
+      <p class="note" style="margin-top:0;">관리자 비밀번호를 입력해 주세요.</p>
+      $error
+      <form method="post" action="/admin/login">
+        <input type="password" name="password" autocomplete="current-password" placeholder="관리자 비밀번호" required />
+        <button class="btn" type="submit" style="width:100%;">로그인</button>
+      </form>
+    </div>
+"""
+
+
+def _admin_login_page(status=401, error=""):
+    err_html = f'<div class="err">{_esc(error)}</div>' if error else ""
+    body = ADMIN_PAGE_TEMPLATE.substitute(
+        heading="관리자 로그인",
+        top_right='<a class="btn ghost" href="/">홈으로</a>',
+        content=Template(ADMIN_LOGIN_CONTENT).substitute(error=err_html),
+    )
+    return Response(body, status=status, mimetype="text/html; charset=utf-8")
+
+
+def _render_admin_dashboard():
+    with get_db() as conn:
+        rows = conn.execute(
+            "SELECT id, name, phone, model, budget, people, message, privacy_consent, marketing_consent, lead_group, status, created_at FROM inquiries ORDER BY id DESC LIMIT 300"
+        ).fetchall()
+    inquiries = [dict(r) for r in rows]
+    new_count = sum(1 for i in inquiries if i.get("status") != "상담완료")
+    consent_count = sum(1 for i in inquiries if i.get("marketing_consent"))
+    cards = []
+    if not inquiries:
+        cards.append('<div class="card"><p class="note" style="margin:0;">아직 접수된 상담 문의가 없습니다.</p></div>')
+    for inq in inquiries:
+        is_done = inq.get("status") == "상담완료"
+        next_status = "신규" if is_done else "상담완료"
+        consent_badge = (
+            '<span class="badge consent">특가·추천 수신 동의</span>'
+            if inq.get("marketing_consent")
+            else '<span class="badge">마케팅 미동의</span>'
+        )
+        msg_html = f'<div style="margin:6px 0;white-space:pre-wrap;">{_esc(inq.get("message"))}</div>' if inq.get("message") else ""
+        cards.append(
+            '<div class="card">'
+            '<div class="row">'
+            f'<div><strong>{_esc(inq.get("name"))}</strong> · {_esc(inq.get("phone"))}</div>'
+            f'<form method="post" action="/admin/inquiries/{int(inq["id"])}/status" style="margin:0;">'
+            f'<input type="hidden" name="next" value="{next_status}" />'
+            f'<button class="btn {"done" if is_done else ""}" type="submit" style="font-weight:700;">{_esc(inq.get("status"))}로 변경</button>'
+            '</form></div>'
+            f'<div class="meta">{_esc(inq.get("lead_group"))} · {_esc(inq.get("model"))} · {_esc(inq.get("people"))} · {_esc(inq.get("budget"))}</div>'
+            f'{msg_html}'
+            f'<div style="margin:6px 0;"><span class="badge">{_esc(inq.get("lead_group"))}</span>{consent_badge}</div>'
+            f'<div class="meta">{_esc(inq.get("created_at"))}</div>'
+            '</div>'
+        )
+    content = (
+        '<div class="card" style="display:flex;gap:14px;flex-wrap:wrap;">'
+        f'<strong>전체 {len(inquiries)}건</strong><span>신규 {new_count}건</span><span>특가 수신동의 {consent_count}명</span>'
+        '</div>'
+        + "".join(cards)
+    )
+    top_right = (
+        '<form method="post" action="/admin/logout" style="margin:0;">'
+        '<button class="btn ghost" type="submit">로그아웃</button></form>'
+    )
+    return ADMIN_PAGE_TEMPLATE.substitute(heading="대표님 관리실", top_right=top_right, content=content)
+
+
+@app.after_request
+def _no_store_admin_responses(resp):
+    if request.path.startswith("/admin") or request.path.startswith("/api/admin"):
+        resp.headers["Cache-Control"] = "no-store"
+        resp.headers["X-Robots-Tag"] = "noindex, nofollow"
+    return resp
+
+
+@app.get("/admin")
+def admin_page():
+    if not ADMIN_PASSWORD:
+        return Response(NOT_FOUND_TEMPLATE.substitute(), status=404, mimetype="text/html; charset=utf-8")
+    if not _admin_authorized():
+        return _admin_login_page(401)
+    return Response(_render_admin_dashboard(), mimetype="text/html; charset=utf-8")
+
+
+@app.post("/admin/login")
+def admin_login():
+    if not ADMIN_PASSWORD:
+        return Response(NOT_FOUND_TEMPLATE.substitute(), status=404, mimetype="text/html; charset=utf-8")
+    supplied = request.form.get("password", "")
+    if supplied and hmac.compare_digest(supplied, ADMIN_PASSWORD):
+        resp = redirect("/admin", code=302)
+        resp.set_cookie(
+            ADMIN_COOKIE_NAME,
+            _admin_session_token(),
+            max_age=ADMIN_SESSION_MAX_AGE,
+            httponly=True,
+            secure=True,
+            samesite="Lax",
+            path="/",
+        )
+        return resp
+    time.sleep(0.3)
+    return _admin_login_page(401, "비밀번호가 맞지 않습니다.")
+
+
+@app.post("/admin/logout")
+def admin_logout():
+    resp = redirect("/", code=302)
+    resp.delete_cookie(ADMIN_COOKIE_NAME, path="/")
+    return resp
+
+
+@app.post("/admin/inquiries/<int:inq_id>/status")
+def admin_toggle_inquiry(inq_id):
+    if not ADMIN_PASSWORD:
+        return Response(NOT_FOUND_TEMPLATE.substitute(), status=404, mimetype="text/html; charset=utf-8")
+    if not _admin_authorized():
+        return _admin_login_page(401)
+    next_status = request.form.get("next", "상담완료")
+    if next_status not in ("신규", "상담완료"):
+        next_status = "상담완료"
+    with get_db() as conn:
+        conn.execute("UPDATE inquiries SET status = ? WHERE id = ?", (next_status, inq_id))
+    return redirect("/admin", code=302)
+
+
+@app.route("/admin/<path:subpath>", methods=["GET", "POST"])
+def admin_unknown_subpath(subpath):
+    return Response(NOT_FOUND_TEMPLATE.substitute(), status=404, mimetype="text/html; charset=utf-8")
