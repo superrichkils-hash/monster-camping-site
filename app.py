@@ -32,7 +32,7 @@ STATS_API_URL = os.environ.get(
     "STATS_API_URL",
     "https://script.google.com/macros/s/AKfycbwadVS1cq8lMp--im7XW5QSvakxD7IchcTeSNAmoDgO_CbSifX-9V5c_2hT-URTC3g2/exec",
 )
-STATS_API_TOKEN = os.environ.get("STATS_API_TOKEN", "mcstats-7Hq2Lz9Kx4Wt")
+STATS_API_TOKEN = os.environ.get("STATS_API_TOKEN", "").strip()
 STATS_API_TIMEOUT = float(os.environ.get("STATS_API_TIMEOUT", "12"))
 STATS_CACHE_TTL = float(os.environ.get("STATS_CACHE_TTL", "15"))
 _stats_cache = {"ts": 0.0, "days": None}
@@ -218,7 +218,7 @@ def is_bot_request():
 
 def _stats_api_get(days=14):
     """Read the latest daily stats from the persistent Apps Script store."""
-    if not STATS_API_URL:
+    if not STATS_API_URL or not STATS_API_TOKEN:
         return None
     query = urllib.parse.urlencode({"token": STATS_API_TOKEN, "action": "stats", "days": days})
     req = urllib.request.Request(f"{STATS_API_URL}?{query}", headers={"Accept": "application/json"})
@@ -245,7 +245,7 @@ def _stats_api_get(days=14):
 
 def _stats_api_post(day, deltas):
     """Add deltas for one day to the persistent Apps Script store."""
-    if not STATS_API_URL:
+    if not STATS_API_URL or not STATS_API_TOKEN:
         return None
     payload = {"token": STATS_API_TOKEN, "day": day}
     for col, value in deltas.items():
