@@ -1294,7 +1294,7 @@ MAGAZINE_TEMPLATE = Template("""<!DOCTYPE html>
       <div class="footer-links">
         <a href="/magazine">매거진</a><span aria-hidden="true">·</span><a href="/about">사이트 소개</a><span aria-hidden="true">·</span><a href="/privacy">개인정보처리방침</a>
       </div>
-      몬스터 캠핑 &amp; 동행 카라반 · 김상길 대표 · 경남 김해시 호계로 277 (대로변 현대오일뱅크 옆)
+      몬스터 캠핑 &amp; 동행 카라반 · 김상길 대표 · 사업자등록번호 802-06-00368 · 경남 김해시 호계로 277 (대로변 현대오일뱅크 옆)
     </div>
   </footer>
   <script>
@@ -2179,7 +2179,7 @@ STATIC_PAGE_TEMPLATE = Template("""<!DOCTYPE html>
       <div class="footer-links">
         <a href="/magazine">매거진</a><span aria-hidden="true">·</span><a href="/about">사이트 소개</a><span aria-hidden="true">·</span><a href="/privacy">개인정보처리방침</a>
       </div>
-      몬스터 캠핑 &amp; 동행 카라반 · 김상길 대표 · 경남 김해시 호계로 277 (대로변 현대오일뱅크 옆)
+      몬스터 캠핑 &amp; 동행 카라반 · 김상길 대표 · 사업자등록번호 802-06-00368 · 경남 김해시 호계로 277 (대로변 현대오일뱅크 옆)
     </div>
   </footer>
 </body>
@@ -2201,7 +2201,7 @@ PRIVACY_PAGE_CONTENT = """<article class="content">
   <table class="page-table">
     <tbody>
       <tr><th>상호</th><td>몬스터 캠핑 &amp; 동행 카라반</td></tr>
-      <tr><th>대표자</th><td>김상길</td></tr>
+      <tr><th>대표자</th><td>김상길</td></tr><tr><th>사업자등록번호</th><td>802-06-00368</td></tr>
       <tr><th>소재지</th><td>경남 김해시 호계로 277 (대로변 현대오일뱅크 옆)</td></tr>
       <tr><th>웹사이트</th><td><a href="https://monstercamping.kr">https://monstercamping.kr</a></td></tr>
       <tr><th>개인정보 상담 창구</th><td>카카오톡 ID item119 (전화 상담은 받지 않습니다)</td></tr>
