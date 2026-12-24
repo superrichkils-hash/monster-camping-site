@@ -23,6 +23,11 @@ KST = ZoneInfo("Asia/Seoul")
 BOT_UA_KEYWORDS = ("bot", "crawler", "spider", "render", "curl", "python-requests")
 STAT_COLUMNS = ("page_views", "magazine_views", "coupang_clicks", "toss_clicks")
 TRACK_EVENTS = {"coupang_click": "coupang_clicks", "toss_click": "toss_clicks"}
+# 카드별 클릭 측정: 카드 식별자/페이지 경로는 저장 전에 엄격히 검증·정규화한다.
+# IP·UA·쿠키 등 개인정보는 어떤 형태로도 저장하지 않는다.
+CARD_ID_RE = re.compile(r"^[a-z0-9][a-z0-9\-_]{0,79}$")
+PAGE_PATH_RE = re.compile(r"^/[A-Za-z0-9\-_/]*$")
+DAY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 # Daily stats live permanently in the Google Sheet "monstercamping-stats" (tab: stats),
 # reached through the Apps Script web app "monstercamping-stats-api". Render free-plan
 # instances have an ephemeral disk, so SQLite alone loses stats on every restart/redeploy.
@@ -38,6 +43,12 @@ STATS_CACHE_TTL = float(os.environ.get("STATS_CACHE_TTL", "15"))
 _stats_cache = {"ts": 0.0, "days": None}
 _stats_cache_lock = threading.Lock()
 _stats_flush_lock = threading.Lock()
+_cards_cache = {"ts": 0.0, "days": None, "cards": None}
+_cards_cache_lock = threading.Lock()
+_cards_flush_lock = threading.Lock()
+_cards_flush_state_lock = threading.Lock()
+_cards_flush_state = {"last_attempt": 0.0}
+CARDS_FLUSH_MIN_INTERVAL = 30.0
 
 SITE_URL = "https://monstercamping.kr"
 BRAND_NAME = "몬스터 캠핑 & 동행 카라반"
@@ -265,6 +276,152 @@ def _stats_api_post(day, deltas):
     return data if isinstance(data, dict) and data.get("ok") else None
 
 
+def _sanitize_card_id(value):
+    r"""카드 식별자: ^[a-z0-9][a-z0-9\-_]{0,79}$ 만 통과, 불일치는 빈 문자열."""
+
+    if not isinstance(value, str):
+        return ""
+    value = value.strip()
+    return value if CARD_ID_RE.match(value) else ""
+
+
+def _sanitize_page_path(value):
+    r"""페이지 경로: URL을 파싱해 pathname만 남기고 쿼리·프래그먼트 제거, 최대 120자."""
+    if not isinstance(value, str):
+        return ""
+    value = value.strip()
+    if not value:
+        return ""
+    try:
+        path = urllib.parse.urlsplit(value).path or "/"
+    except ValueError:
+        return ""
+    path = path[:120]
+    return path if PAGE_PATH_RE.match(path) else ""
+
+
+def _stats_api_get_cards(days=14):
+    """Apps Script에서 카드별 클릭 합계를 읽는다. 반환: (상태, 카드 목록).
+    상태: 'ok' | 'unsupported'(구버전 스크립트) | 'unavailable'(연결 실패/설정 없음)
+    """
+    if not STATS_API_URL or not STATS_API_TOKEN:
+        return "unavailable", []
+    query = urllib.parse.urlencode({"token": STATS_API_TOKEN, "action": "cards", "days": days})
+    req = urllib.request.Request(f"{STATS_API_URL}?{query}", headers={"Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=STATS_API_TIMEOUT) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except Exception:
+        return "unavailable", []
+    if not isinstance(data, dict):
+        return "unavailable", []
+    if data.get("ok") and isinstance(data.get("cards"), list):
+        cleaned = []
+        for row in data["cards"]:
+            if not isinstance(row, dict):
+                continue
+            card = _sanitize_card_id(row.get("card"))
+            day = str(row.get("day") or "").strip()[:10]
+            event = str(row.get("event") or "").strip()
+            if not card or not DAY_RE.match(day) or event not in TRACK_EVENTS:
+                continue
+            cleaned.append({
+                "day": day,
+                "card": card,
+                "page": _sanitize_page_path(row.get("page")),
+                "event": event,
+                "count": max(int(row.get("count") or 0), 0),
+            })
+        return "ok", cleaned
+    if str(data.get("error") or "").strip() == "unknown action":
+        return "unsupported", []  # 구버전 Apps Script(카드 통계 미지원)
+    return "unavailable", []
+
+
+def _stats_api_post_cards(day, entries):
+    """카드별 클릭 대기 건을 Apps Script로 전송. 새 스크립트가 적용을 확인(card_clicks_applied)한
+    경우에만 True. 구버전 스크립트는 이 필드를 무시/미반환이므로 대기 건을 지우지 않는다."""
+    if not STATS_API_URL or not STATS_API_TOKEN or not entries:
+        return False
+    payload = {"token": STATS_API_TOKEN, "day": day, "card_clicks": entries}
+    req = urllib.request.Request(
+        STATS_API_URL,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=STATS_API_TIMEOUT) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except Exception:
+        return False
+    return bool(isinstance(data, dict) and data.get("ok") and data.get("card_clicks_applied"))
+
+
+def _read_pending_card_clicks():
+    try:
+        with get_db() as conn:
+            rows = conn.execute(
+                "SELECT day, card, page, event, count FROM card_clicks_pending WHERE count > 0 "
+                "ORDER BY day, rowid"
+            ).fetchall()
+    except sqlite3.Error:
+        return []
+    return [
+        {"day": r["day"], "card": r["card"], "page": r["page"], "event": r["event"], "count": int(r["count"] or 0)}
+        for r in rows
+    ]
+
+
+def _flush_card_clicks_pending():
+    """카드별 클릭 대기 큐를 Apps Script로 전송(백그라운드 스레드)."""
+    if not _cards_flush_lock.acquire(timeout=10):
+        return
+    try:
+        now = time.time()
+        with _cards_flush_state_lock:
+            if now - _cards_flush_state["last_attempt"] < CARDS_FLUSH_MIN_INTERVAL:
+                return
+            _cards_flush_state["last_attempt"] = now
+        rows = _read_pending_card_clicks()
+        if not rows:
+            return
+        by_day = {}
+        for r in rows:
+            by_day.setdefault(r["day"], []).append({
+                "card": r["card"], "page": r["page"], "event": r["event"], "count": r["count"]
+            })
+        for day, entries in by_day.items():
+            if not _stats_api_post_cards(day, entries):
+                return  # 저장소 미지원/실패: 대기 건 유지, 다음 기회에 재시도
+            with get_db() as conn:
+                for e in entries:
+                    conn.execute(
+                        "UPDATE card_clicks_pending SET count = MAX(count - ?, 0) "
+                        "WHERE day = ? AND card = ? AND page = ? AND event = ?",
+                        (e["count"], day, e["card"], e["page"], e["event"]),
+                    )
+                conn.execute("DELETE FROM card_clicks_pending WHERE count <= 0")
+    finally:
+        _cards_flush_lock.release()
+
+
+def increment_card_click(card, page, event):
+    if not card or event not in TRACK_EVENTS:
+        return
+    day = kst_today()
+    try:
+        with get_db() as conn:
+            conn.execute(
+                "INSERT INTO card_clicks_pending (day, card, page, event, count) VALUES (?, ?, ?, ?, 1) "
+                "ON CONFLICT(day, card, page, event) DO UPDATE SET count = count + 1",
+                (day, card, page, event),
+            )
+    except sqlite3.Error:
+        return
+    threading.Thread(target=_flush_card_clicks_pending, daemon=True).start()
+
+
 def _read_pending_stats():
     try:
         with get_db() as conn:
@@ -428,6 +585,18 @@ def init_db():
                 magazine_views INTEGER NOT NULL DEFAULT 0,
                 coupang_clicks INTEGER NOT NULL DEFAULT 0,
                 toss_clicks INTEGER NOT NULL DEFAULT 0
+            )
+            """
+        )
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS card_clicks_pending (
+                day TEXT NOT NULL,
+                card TEXT NOT NULL,
+                page TEXT NOT NULL DEFAULT '',
+                event TEXT NOT NULL,
+                count INTEGER NOT NULL DEFAULT 0,
+                PRIMARY KEY (day, card, page, event)
             )
             """
         )
@@ -683,13 +852,26 @@ def create_post():
 @app.post("/api/track")
 def track_affiliate_click():
     data = request.get_json(silent=True, force=True) or {}
-    event = data.get("event") if isinstance(data, dict) else None
+    if not isinstance(data, dict):
+        data = {}
+    event = data.get("event")
     event = event.strip() if isinstance(event, str) else ""
     column = TRACK_EVENTS.get(event)
     if not column:
         return jsonify(ok=False, error="event must be coupang_click or toss_click"), 400
+    card = _sanitize_card_id(data.get("card"))
+    page = _sanitize_page_path(data.get("page"))
+    dry_run = data.get("dry_run") is True or str(request.headers.get("X-Test-Track", "")).strip() == "1"
+    if dry_run:
+        # 테스트 요청: 검증 결과만 반환하고 어떤 카운터도 건드리지 않는다.
+        return jsonify(ok=True, dry_run=True, event=event, card=card, page=page)
+    if is_bot_request():
+        # 봇/크롤러 UA는 메모리에서만 걸러 카운트·전송하지 않는다(UA 저장 안 함).
+        return jsonify(ok=True, event=event, day=kst_today(), bot=True, counted=False)
     increment_daily_stat(column)
-    return jsonify(ok=True, event=event, day=kst_today())
+    if card:
+        increment_card_click(card, page, event)
+    return jsonify(ok=True, event=event, day=kst_today(), card=card, page=page, counted=True)
 
 
 @app.get("/api/stats")
@@ -738,6 +920,78 @@ def get_daily_stats():
     })
     today_totals["day"] = today
     return jsonify(ok=True, today=today_totals, days=days)
+
+
+@app.get("/api/stats/cards")
+def get_card_stats():
+    try:
+        days = int(request.args.get("days", "14"))
+    except (TypeError, ValueError):
+        days = 14
+    days = max(1, min(days, 90))
+    with _cards_cache_lock:
+        cached = _cards_cache["cards"]
+        fresh = (
+            cached is not None
+            and _cards_cache["days"] == days
+            and (time.time() - _cards_cache["ts"]) < STATS_CACHE_TTL
+        )
+        snapshot = [dict(r) for r in cached] if fresh else None
+    if fresh:
+        status, stored = "ok", snapshot
+    else:
+        status, fetched = _stats_api_get_cards(days)
+        if status == "ok":
+            stored = fetched
+            with _cards_cache_lock:
+                _cards_cache["cards"] = [dict(r) for r in fetched]
+                _cards_cache["days"] = days
+                _cards_cache["ts"] = time.time()
+        else:
+            stored = []
+
+    pending = _read_pending_card_clicks()
+    if pending:
+        threading.Thread(target=_flush_card_clicks_pending, daemon=True).start()
+    pending_count = sum(int(r["count"] or 0) for r in pending)
+
+    if status != "ok":
+        message = (
+            "Apps Script card_clicks 확장 배포 전입니다 (로컬 대기 건수 포함)"
+            if status == "unsupported"
+            else "통계 저장소에 연결할 수 없습니다 (로컬 대기 건수 포함)"
+        )
+        return jsonify(
+            ok=True,
+            cards=[],
+            summary=[],
+            pending_sync=True,
+            pending_count=pending_count,
+            pending=pending,
+            days=days,
+            message=message,
+        )
+
+    merged = {}
+    for row in stored + pending:
+        key = (row["day"], row["card"], row["page"], row["event"])
+        merged[key] = merged.get(key, 0) + int(row["count"] or 0)
+    cards = [
+        {"day": d, "card": c, "page": p, "event": e, "count": n}
+        for (d, c, p, e), n in merged.items()
+        if n > 0
+    ]
+    cards.sort(key=lambda r: (r["day"], r["count"]), reverse=True)
+    summary_map = {}
+    for r in cards:
+        key = (r["card"], r["page"], r["event"])
+        summary_map[key] = summary_map.get(key, 0) + r["count"]
+    summary = [
+        {"card": c, "page": p, "event": e, "count": n}
+        for (c, p, e), n in summary_map.items()
+    ]
+    summary.sort(key=lambda r: r["count"], reverse=True)
+    return jsonify(ok=True, cards=cards, summary=summary, pending_count=pending_count, days=days)
 
 
 @app.get("/picks")
@@ -1313,7 +1567,11 @@ MAGAZINE_TEMPLATE = Template("""<!DOCTYPE html>
         }
         if (!eventName) return;
         try {
-          const body = JSON.stringify({ event: eventName });
+          const body = JSON.stringify({
+            event: eventName,
+            card: link.getAttribute("data-card") || "",
+            page: window.location.pathname || "",
+          });
           if (navigator.sendBeacon) {
             navigator.sendBeacon("/api/track", new Blob([body], { type: "application/json" }));
           } else if (window.fetch) {
@@ -1575,9 +1833,10 @@ def select_picks_for_post(post):
     return dict(PICKS_DEFAULT_TOPIC)
 
 
-def _render_pick_card(item):
+def _render_pick_card(item, card_id=""):
     is_external = item["url"].startswith("http")
     track_attr = f' data-track="{_esc(item["track"])}"' if item.get("track") else ""
+    card_attr = f' data-card="{_esc(card_id)}"' if card_id and item.get("track") else ""
     target_attr = ' target="_blank" rel="noopener"' if is_external else ""
     price_html = ""
     if item.get("price"):
@@ -1589,7 +1848,7 @@ def _render_pick_card(item):
         f'<span class="badge">{_esc(item["badge"])}</span>'
         f'<h3>{_esc(item["name"])}</h3>'
         f'{price_html}{tagline_html}'
-        f'<a class="pick-btn" href="{_esc(item["url"])}"{track_attr}{target_attr}>'
+        f'<a class="pick-btn" href="{_esc(item["url"])}"{track_attr}{card_attr}{target_attr}>'
         f'{_esc(item["cta"])} <span class="arrow" aria-hidden="true">→</span></a>'
         '</article>'
     )
@@ -1662,14 +1921,22 @@ def _choose_mid_card_section_index(sections, card_key):
     return min(1, n - 1)
 
 
-def _render_inline_pick(item):
+def _render_inline_pick(item, card_id=""):
     """본문 중간 인라인 추천 카드. 쿠팡 파트너스 고지 문구를 카드 바로 위에 둔다."""
     return (
         '<aside class="inline-pick" aria-label="본문 추천 상품">'
         f'<p class="affiliate-notice" role="note">※ {_esc(PICKS_DISCLOSURE)}</p>'
-        f'{_render_pick_card(item)}'
+        f'{_render_pick_card(item, card_id)}'
         '</aside>'
     )
+
+
+def _magazine_card_id(slug, position, pick_key):
+    """매거진 추천 카드용 안정 식별자: magazine-{slug}-{inline|bottom}-{pick_key}"""
+    raw = f"magazine-{slug}-{position}-{str(pick_key).replace('_', '-')}".lower()
+    cleaned = re.sub(r"[^a-z0-9\-_]+", "-", raw).strip("-")
+    cleaned = re.sub(r"-{2,}", "-", cleaned)
+    return cleaned if CARD_ID_RE.match(cleaned) else ""
 
 
 def _render_related_video(post):
@@ -1797,9 +2064,12 @@ def render_magazine_page(post):
         if mid_idx is None:
             mid_idx = len(body_sections) - 1
         # 첫 번째 핵심 상품 카드(고지 문구 포함)는 본문 중간에, 나머지 카드는 하단 섹션에 중복 없이
-        body_sections.insert(mid_idx + 1, _render_inline_pick(PICKS_CATALOG[first_key]))
+        inline_card_id = _magazine_card_id(slug, "inline", first_key)
+        body_sections.insert(mid_idx + 1, _render_inline_pick(PICKS_CATALOG[first_key], inline_card_id))
         remaining_keys = pick_keys[1:]
-    bottom_cards = "".join(_render_pick_card(PICKS_CATALOG[key]) for key in remaining_keys)
+    bottom_cards = "".join(
+        _render_pick_card(PICKS_CATALOG[key], _magazine_card_id(slug, "bottom", key)) for key in remaining_keys
+    )
     picks_bottom_grid = f'<div class="picks-grid">{bottom_cards}</div>' if bottom_cards else ""
     related_video_section = _render_related_video(post)
 
