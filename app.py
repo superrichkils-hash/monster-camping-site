@@ -784,7 +784,7 @@ def _esc(value):
     return html.escape(str(value or ""), quote=True)
 
 
-_MD_LINK_RE = re.compile(r"\[([^\]]+)\]\((https?://[^\s)]+)\)")
+_MD_LINK_RE = re.compile(r"\[([^\]]+)\]\(((?:https?://|/)[^\s)]+)\)")
 _BARE_URL_RE = re.compile(r"https?://[^\s<>\"]+")
 
 
