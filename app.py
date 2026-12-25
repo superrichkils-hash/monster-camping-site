@@ -23,6 +23,12 @@ KST = ZoneInfo("Asia/Seoul")
 BOT_UA_KEYWORDS = ("bot", "crawler", "spider", "render", "curl", "python-requests")
 STAT_COLUMNS = ("page_views", "magazine_views", "coupang_clicks", "toss_clicks")
 TRACK_EVENTS = {"coupang_click": "coupang_clicks", "toss_click": "toss_clicks"}
+# 견적 계산기 '카톡으로 이 견적 보내기' 등 비제휴 UI 클릭은 일별 제휴 클릭 컬럼(coupang/toss)을
+# 건드리지 않고 카드별 클릭(card_clicks_pending)에만 별도 event 로 기록한다.
+# Google Sheet(card_clicks)로의 전송은 Apps Script CARD_EVENTS 가 허용하는 제휴 이벤트만 보낸다
+# (현재 스크립트는 coupang_click/toss_click 만 허용 → estimate_kakao_copy 는 로컬 집계만 됨).
+CARD_TRACK_EVENTS = set(TRACK_EVENTS) | {"estimate_kakao_copy"}
+SHEET_CARD_EVENTS = set(TRACK_EVENTS)
 # 카드별 클릭 측정: 카드 식별자/페이지 경로는 저장 전에 엄격히 검증·정규화한다.
 # IP·UA·쿠키 등 개인정보는 어떤 형태로도 저장하지 않는다.
 CARD_ID_RE = re.compile(r"^[a-z0-9][a-z0-9\-_]{0,79}$")
@@ -394,6 +400,9 @@ def _flush_card_clicks_pending():
                 return
             _cards_flush_state["last_attempt"] = now
         rows = _read_pending_card_clicks()
+        # Apps Script(card_clicks)가 허용하는 이벤트만 전송한다. estimate_kakao_copy 같은
+        # 비제휴 이벤트는 시트에 버려질 수 있으므로 로컬 대기 큐에 그대로 남겨 둔다.
+        rows = [r for r in rows if r["event"] in SHEET_CARD_EVENTS]
         if not rows:
             return
         by_day = {}
@@ -417,7 +426,7 @@ def _flush_card_clicks_pending():
 
 
 def increment_card_click(card, page, event):
-    if not card or event not in TRACK_EVENTS:
+    if not card or event not in CARD_TRACK_EVENTS:
         return
     day = kst_today()
     try:
@@ -1002,8 +1011,8 @@ def track_affiliate_click():
     event = data.get("event")
     event = event.strip() if isinstance(event, str) else ""
     column = TRACK_EVENTS.get(event)
-    if not column:
-        return jsonify(ok=False, error="event must be coupang_click or toss_click"), 400
+    if not column and event not in CARD_TRACK_EVENTS:
+        return jsonify(ok=False, error="event must be coupang_click, toss_click or estimate_kakao_copy"), 400
     card = _sanitize_card_id(data.get("card"))
     page = _sanitize_page_path(data.get("page"))
     dry_run = data.get("dry_run") is True or str(request.headers.get("X-Test-Track", "")).strip() == "1"
@@ -1013,7 +1022,8 @@ def track_affiliate_click():
     if is_bot_request():
         # 봇/크롤러 UA는 메모리에서만 걸러 카운트·전송하지 않는다(UA 저장 안 함).
         return jsonify(ok=True, event=event, day=kst_today(), bot=True, counted=False)
-    increment_daily_stat(column)
+    if column:
+        increment_daily_stat(column)
     if card:
         increment_card_click(card, page, event)
     return jsonify(ok=True, event=event, day=kst_today(), card=card, page=page, counted=True)
@@ -1234,6 +1244,15 @@ def get_page_stats():
         summary=summary,
         daily=daily,
     )
+
+
+@app.route("/estimate")
+def serve_estimate():
+    if not is_bot_request():
+        increment_daily_stat("page_views")
+    with open(os.path.join(BASE_DIR, "estimate.html"), "r", encoding="utf-8") as f:
+        html_str = f.read()
+    return Response(html_str, mimetype="text/html; charset=utf-8")
 
 
 @app.get("/picks")

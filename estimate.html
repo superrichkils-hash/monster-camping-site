@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>스타리아 자동 견적 계산기 | 몬스터 캠핑 &amp; 동행 카라반</title>
+  <meta name="description" content="현대 스타리아 캠핑카·차박 개조 옵션을 고르면 실시간으로 예상 견적이 계산됩니다. 시트·바닥·전기·냉난방·타프 옵션과 자동 할인 규칙 반영, 부가세 별도/포함 토글, 카톡 견적 요약 복사." />
+  <link rel="canonical" href="https://monstercamping.kr/estimate" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="몬스터 캠핑 &amp; 동행 카라반" />
+  <meta property="og:title" content="스타리아 자동 견적 계산기" />
+  <meta property="og:description" content="옵션을 체크하면 실시간 합계가 계산됩니다. 카톡으로 이 견적 보내기 버튼으로 요약 복사 → ID item119 상담." />
+  <meta property="og:url" content="https://monstercamping.kr/estimate" />
+  <meta property="og:image" content="https://monstercamping.kr/hero-staria.png" />
+  <meta name="theme-color" content="#1B4D3E" />
+  <meta name="google-adsense-account" content="ca-pub-7481071897730725">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7481071897730725" crossorigin="anonymous"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"스타리아 자동 견적 계산기","url":"https://monstercamping.kr/estimate","applicationCategory":"BusinessApplication","operatingSystem":"All","inLanguage":"ko-KR","description":"현대 스타리아 캠핑카·차박 개조 옵션 예상 견적 계산기 (부가세 별도)","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"provider":{"@type":"Organization","name":"몬스터 캠핑 & 동행 카라반","url":"https://monstercamping.kr/"}}</script>
+  <style>
+    :root {
+      --bg: #F6F4EF;
+      --panel: #FFFFFF;
+      --panel-2: #EFECE5;
+      --border: #DCD7CC;
+      --text: #1B201E;
+      --muted: #525B56;
+      --accent: #1B4D3E;
+      --accent-ink: #FFFFFF;
+      --gold: #B08A2E;
+      --gold-ink: #8A6A1F;
+      --ok: #15803D;
+      --danger: #B3261E;
+      --radius: 14px;
+      --font-body: Pretendard, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    body { padding-bottom: calc(156px + env(safe-area-inset-bottom)); }
+    @media (min-width: 820px) { body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); } }
+    a { color: inherit; }
+    button { font-family: inherit; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+
+    /* ── top bar (monstercamping.kr 헤더 톤) ─────────────────────────── */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(246, 244, 239, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; }
+    .brand { display: flex; flex-direction: column; gap: 1px; text-decoration: none; color: var(--text); min-width: 0; }
+    .brand-title { font-size: 16px; font-weight: 900; line-height: 1.25; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 11px; font-weight: 600; color: var(--muted); line-height: 1.3; }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .top-link { display: none; font-size: 13px; font-weight: 700; color: var(--accent); text-decoration: none; padding: 8px 6px; }
+    @media (min-width: 600px) { .top-link { display: inline-block; } }
+    .home-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 42px; padding: 0 14px; border-radius: 999px;
+      background: var(--accent); color: var(--accent-ink);
+      font-size: 13.5px; font-weight: 800; text-decoration: none; white-space: nowrap;
+    }
+
+    /* ── hero ────────────────────────────────────────────────────────── */
+    .page { padding-top: 16px; }
+    .hero-card {
+      margin: 0 0 14px;
+      padding: 24px 20px 20px;
+      border-radius: 20px;
+      color: #F4F1E8;
+      background:
+        radial-gradient(900px 320px at 100% -40%, rgba(243, 188, 79, 0.24), transparent 62%),
+        linear-gradient(135deg, #10241E 0%, #1B4D3E 62%, #245F4D 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 14px 34px rgba(15, 35, 28, 0.22);
+    }
+    .hero-eyebrow {
+      display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.12em;
+      color: #F3BC4F; border: 1px solid rgba(243, 188, 79, 0.45); background: rgba(243, 188, 79, 0.12);
+      padding: 4px 10px; border-radius: 999px;
+    }
+    .hero-card h1 { font-size: clamp(25px, 4.4vw, 38px); line-height: 1.22; margin: 12px 0 8px; letter-spacing: -0.02em; font-weight: 900; }
+    .hero-card h1 .hl { color: #F3BC4F; }
+    .hero-desc { margin: 0 0 14px; color: rgba(244, 241, 232, 0.86); font-size: 14.5px; line-height: 1.6; }
+    .hero-notice {
+      margin: 0; padding: 10px 12px; border-radius: 12px;
+      background: rgba(0, 0, 0, 0.24); border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #FFF6DC; font-size: 13.5px; font-weight: 700; line-height: 1.5;
+    }
+    .hero-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .hero-chips span {
+      font-size: 11.5px; font-weight: 600; padding: 4px 9px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.14); color: rgba(244, 241, 232, 0.92);
+    }
+
+    /* ── quick nav ───────────────────────────────────────────────────── */
+    .quick-nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+    .quick-nav a {
+      display: inline-flex; align-items: center; min-height: 34px; padding: 0 11px;
+      border-radius: 999px; border: 1px solid var(--border); background: var(--panel);
+      font-size: 12.5px; font-weight: 700; color: var(--accent); text-decoration: none; white-space: nowrap;
+    }
+
+    /* ── layout ──────────────────────────────────────────────────────── */
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr); }
+    @media (min-width: 1024px) {
+      .layout { grid-template-columns: minmax(0, 1fr) 352px; gap: 18px; }
+      .summary-col { align-self: stretch; }
+      .summary-card {
+        position: sticky; top: 74px;
+        max-height: calc(100vh - 190px); overflow-y: auto; overscroll-behavior: contain;
+      }
+    }
+    .options-col { min-width: 0; }
+    .summary-col { min-width: 0; }
+
+    /* ── cards ───────────────────────────────────────────────────────── */
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
+      padding: 16px 14px 12px; margin-bottom: 14px;
+      box-shadow: 0 3px 12px rgba(20, 25, 22, 0.04);
+      scroll-margin-top: 78px;
+    }
+    .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+    .card-no {
+      display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.08em;
+      color: var(--gold-ink); background: rgba(176, 138, 46, 0.12);
+      border: 1px solid rgba(176, 138, 46, 0.35); padding: 2px 8px; border-radius: 999px;
+    }
+    .card-title { margin: 6px 0 0; font-size: 19px; line-height: 1.3; font-weight: 900; letter-spacing: -0.01em; color: var(--text); }
+    .card-sub { display: none; font-size: 12px; color: var(--muted); line-height: 1.45; text-align: right; max-width: 46%; padding-top: 6px; }
+    @media (min-width: 760px) { .card-sub { display: block; } }
+    .config-card { scroll-margin-top: 78px; }
+    .reset-btn {
+      flex: 0 0 auto; min-height: 36px; padding: 0 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+      font-size: 12.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .reset-btn:active { transform: scale(0.97); }
+
+    /* ── config (차종·연료) ─────────────────────────────────────────── */
+    .config-row { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 8px; align-items: start; margin-top: 12px; }
+    @media (min-width: 720px) { .config-row { grid-template-columns: 56px minmax(0, 1fr); gap: 10px; } }
+    .config-label { font-size: 12.5px; font-weight: 800; color: var(--accent); padding-top: 13px; }
+    .seg-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .seg-group-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (min-width: 760px) { .seg-group-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .seg { position: relative; cursor: pointer; display: block; }
+    .seg-input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+    .seg-box {
+      display: flex; flex-direction: column; gap: 2px; min-height: 62px;
+      padding: 9px 9px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--panel);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .seg-box strong { font-size: 14.5px; font-weight: 800; line-height: 1.25; color: var(--text); }
+    .seg-box small { font-size: 11px; line-height: 1.35; color: var(--muted); font-weight: 600; }
+    .seg-input:checked + .seg-box { border-color: var(--accent); background: rgba(27, 77, 62, 0.08); box-shadow: inset 0 0 0 1px var(--accent); }
+    .seg-input:checked + .seg-box strong { color: var(--accent); }
+    .seg-input:focus-visible + .seg-box { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .config-note {
+      margin: 12px 0 2px; padding: 9px 11px; border-radius: 10px;
+      background: var(--panel-2); border: 1px solid var(--border);
+      font-size: 12.5px; line-height: 1.55; color: var(--muted); font-weight: 600;
+    }
+
+    /* ── option rows ─────────────────────────────────────────────────── */
+    .opt-list { border-top: 1px solid var(--border); }
+    .opt-item { border-bottom: 1px solid var(--border); }
+    .opt-item:last-child { border-bottom: 0; }
+    .opt-item:has(.opt-input:checked) { background: rgba(27, 77, 62, 0.06); }
+    .opt-item:has(.opt-input[value="none"]:checked) { background: transparent; }
+    .opt-item:has(.opt-input:disabled:checked) { background: rgba(27, 77, 62, 0.1); }
+    .opt { display: flex; align-items: flex-start; gap: 10px; padding: 11px 10px; cursor: pointer; border-radius: 10px; }
+    .opt:hover { background: rgba(239, 236, 229, 0.55); }
+    .opt-input { flex: 0 0 auto; width: 19px; height: 19px; margin: 1px 0 0; accent-color: var(--accent); cursor: pointer; }
+    .opt-input:disabled { cursor: not-allowed; opacity: 0.55; }
+    .opt-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .opt-name { display: block; font-size: 14.5px; font-weight: 700; line-height: 1.4; color: var(--text); }
+    .opt-name.opt-none { font-weight: 600; color: var(--muted); }
+    .opt-desc { display: block; font-size: 12px; line-height: 1.45; color: var(--muted); }
+    .opt-price { flex: 0 0 auto; font-size: 14.5px; font-weight: 800; color: var(--accent); white-space: nowrap; line-height: 1.5; font-variant-numeric: tabular-nums; }
+    .opt-price small { display: block; font-size: 10.5px; font-weight: 600; color: var(--muted); text-align: right; }
+    .opt-price.is-off { color: #9AA19C; }
+
+    .group-label {
+      display: flex; align-items: center; gap: 8px;
+      margin: 14px 2px 0; font-size: 12px; font-weight: 800; color: var(--muted); letter-spacing: 0.02em;
+    }
+    .group-label::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+    /* chips */
+    .chip {
+      display: inline-block; font-size: 10.5px; font-weight: 800; line-height: 1.35;
+      padding: 1px 7px; border-radius: 999px; white-space: nowrap; vertical-align: 1px;
+      background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
+    }
+    .chip-auto { background: rgba(27, 77, 62, 0.1); border-color: rgba(27, 77, 62, 0.3); color: var(--accent); }
+    .chip-warn { background: rgba(179, 38, 30, 0.08); border-color: rgba(179, 38, 30, 0.3); color: var(--danger); }
+    .chip-svc { background: rgba(176, 138, 46, 0.14); border-color: rgba(176, 138, 46, 0.4); color: var(--gold-ink); }
+    .chip-sale { background: rgba(21, 128, 61, 0.12); border-color: rgba(21, 128, 61, 0.35); color: var(--ok); }
+    .chip-ev { background: rgba(29, 78, 216, 0.1); border-color: rgba(29, 78, 216, 0.32); color: #1D4ED8; }
+
+    /* locked (MKG → 올철제) */
+    .opt-item.locked { background: repeating-linear-gradient(-45deg, rgba(179, 38, 30, 0.045) 0 8px, rgba(179, 38, 30, 0.01) 8px 16px); }
+    .opt-item.locked .opt { cursor: not-allowed; }
+    .opt-item.locked .opt:hover { background: transparent; }
+    .opt-item.locked .opt-name { color: #8B938E; text-decoration: line-through; }
+    .opt-item.locked .opt-price { color: #9AA19C; }
+
+    /* notices / auto panels */
+    .notice { margin: 10px 0 4px; padding: 10px 12px; border-radius: 10px; font-size: 12.5px; line-height: 1.55; font-weight: 600; }
+    .notice-warn { background: rgba(176, 138, 46, 0.12); border: 1px solid rgba(176, 138, 46, 0.42); color: #6B5726; }
+    .notice-info { background: rgba(27, 77, 62, 0.07); border: 1px solid rgba(27, 77, 62, 0.26); color: #17453A; }
+    .auto-panel { margin: 10px 0 4px; padding: 12px; border-radius: 12px; background: rgba(27, 77, 62, 0.07); border: 1px solid rgba(27, 77, 62, 0.24); }
+    .auto-panel-head { font-size: 12.5px; font-weight: 800; color: var(--accent); margin-bottom: 6px; }
+    .auto-list { list-style: none; margin: 0; padding: 0; }
+    .auto-list li { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 4px 0; font-size: 13px; border-bottom: 1px dashed rgba(27, 77, 62, 0.18); }
+    .auto-list li:last-child { border-bottom: 0; }
+    .auto-name { font-weight: 700; color: var(--text); min-width: 0; }
+    .auto-name small { font-weight: 600; font-size: 11.5px; color: var(--muted); }
+    .auto-list strong { white-space: nowrap; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .auto-list strong.svc { color: var(--gold-ink); }
+    .section-hint { margin: 8px 2px 2px; font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+    .section-hint strong { color: var(--accent); }
+
+    /* 엠보 레자 자동 행 */
+    .opt-item.auto-on { background: rgba(27, 77, 62, 0.09); }
+    .opt-item.is-off { opacity: 0.82; }
+    .opt-item.is-off .opt { cursor: default; }
+    .opt-item.is-off .opt:hover { background: transparent; }
+
+    /* seat size toggle */
+    .size-toggle { display: flex; align-items: center; gap: 6px; margin: 8px 0 2px; padding: 0 4px; }
+    .size-label { font-size: 12px; font-weight: 800; color: var(--muted); margin-right: 2px; }
+    .size-toggle button {
+      min-height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--panel); color: var(--text); font-size: 12.5px; font-weight: 800; cursor: pointer;
+    }
+    .size-toggle button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* qty stepper */
+    .qty-row { display: flex; align-items: center; gap: 6px; padding: 0 12px 10px 40px; }
+    .qty-label { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-right: 2px; }
+    .qty-btn {
+      width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--panel); color: var(--text); font-size: 16px; font-weight: 800; line-height: 1; cursor: pointer;
+    }
+    .qty-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .qty-val { min-width: 22px; text-align: center; font-size: 13.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .qty-total { margin-left: auto; font-size: 12.5px; font-weight: 800; color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+    /* battery slider */
+    .battery-custom { margin: 4px 4px 12px; padding: 12px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--border); }
+    .battery-custom input[type="range"] { width: 100%; accent-color: var(--accent); height: 28px; }
+    .battery-readout { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 2px 0 8px; font-size: 13px; font-weight: 700; color: var(--text); }
+    .battery-readout strong { font-size: 15px; font-weight: 900; color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .battery-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .battery-chips button {
+      min-height: 30px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--panel); color: var(--text); font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .battery-chips button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .battery-note { margin: 8px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--muted); }
+
+    /* tarp fullset */
+    .fullset-box { margin: 12px 0 4px; padding: 12px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--border); font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+    .fullset-box strong { color: var(--text); }
+    .fullset-box.done { background: rgba(21, 128, 61, 0.09); border-color: rgba(21, 128, 61, 0.4); color: #14532D; }
+    .fullset-box.done strong { color: #14532D; }
+    .fullset-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 42px; margin-top: 8px; padding: 0 14px; border-radius: 10px; border: 1.5px solid var(--accent);
+      background: var(--panel); color: var(--accent); font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .fullset-btn:active { transform: scale(0.98); }
+
+    /* ── summary ─────────────────────────────────────────────────────── */
+    .summary-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
+      padding: 16px 14px 14px; margin-bottom: 14px; box-shadow: 0 3px 12px rgba(20, 25, 22, 0.04);
+    }
+    @media (min-width: 1024px) {
+      .summary-card { margin-bottom: 0; }
+    }
+    .summary-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .summary-head h2 { margin: 0; font-size: 17px; font-weight: 900; letter-spacing: -0.01em; }
+    .summary-count { font-size: 11.5px; font-weight: 800; color: var(--gold-ink); white-space: nowrap; }
+    .summary-lines { max-height: none; }
+    .sum-empty { margin: 0; padding: 18px 4px; text-align: center; font-size: 12.5px; line-height: 1.6; color: var(--muted); }
+    .sum-group-title { margin: 10px 2px 2px; font-size: 11px; font-weight: 800; color: var(--gold-ink); letter-spacing: 0.02em; }
+    .sum-line { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 5px 2px; border-bottom: 1px dashed rgba(220, 215, 204, 0.75); font-size: 12.5px; line-height: 1.4; }
+    .sum-line:last-child { border-bottom: 0; }
+    .sum-line .nm { flex: 1 1 auto; min-width: 0; font-weight: 600; color: var(--text); }
+    .sum-line .nm .chip { margin-left: 4px; }
+    .sum-line .amt { flex: 0 0 auto; white-space: nowrap; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .sum-line.discount .amt { color: var(--ok); }
+    .sum-line.discount .nm { color: #14532D; }
+    .sum-line.is-svc .amt { color: var(--gold-ink); }
+    .summary-totals { margin-top: 12px; padding-top: 10px; border-top: 2px solid var(--text); }
+    .srow { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 4px 2px; font-size: 12.5px; color: var(--muted); font-weight: 700; }
+    .srow strong { font-size: 15px; font-weight: 900; color: var(--text); font-variant-numeric: tabular-nums; text-align: right; }
+    .srow.active { color: var(--accent); }
+    .srow.active strong { color: var(--accent); font-size: 18px; }
+    .summary-note { margin: 10px 0 0; font-size: 11px; line-height: 1.6; color: #7A827D; }
+
+    /* ── footer ──────────────────────────────────────────────────────── */
+    .site-footer { border-top: 1px solid var(--border); margin-top: 6px; padding: 18px 0 22px; text-align: center; font-size: 12px; color: var(--muted); line-height: 1.7; }
+    .site-footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; margin-bottom: 6px; }
+    .site-footer-links a { color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+    .site-footer-brand { font-size: 12px; }
+    .site-footer-note { font-size: 11px; color: #7A827D; margin: 6px 0 0; }
+
+    /* ── fixed bottom bar ────────────────────────────────────────────── */
+    .estimate-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
+      background: linear-gradient(180deg, #132A23 0%, #0E211B 100%);
+      color: #F4F1E8; border-top: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 -10px 30px rgba(10, 20, 16, 0.35);
+      padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+    }
+    .estimate-bar-inner { max-width: 1080px; margin: 0 auto; padding: 0 14px; display: flex; flex-direction: column; gap: 8px; }
+    .bar-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .bar-total { min-width: 0; display: flex; flex-direction: column; }
+    .bar-label { font-size: 11px; font-weight: 700; color: rgba(244, 241, 232, 0.72); letter-spacing: 0.01em; }
+    .bar-amount { font-size: 24px; font-weight: 900; line-height: 1.15; color: #FFFFFF; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+    .bar-sub { font-size: 11px; color: rgba(244, 241, 232, 0.68); font-variant-numeric: tabular-nums; }
+    .vat-switch { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; flex: 0 0 auto; }
+    .vat-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .vat-track { position: relative; width: 44px; height: 26px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255, 255, 255, 0.28); transition: background 0.15s; flex: 0 0 auto; }
+    .vat-knob { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF; transition: transform 0.15s; }
+    .vat-switch input:checked + .vat-track { background: #F3BC4F; border-color: #F3BC4F; }
+    .vat-switch input:checked + .vat-track .vat-knob { transform: translateX(18px); background: #132A23; }
+    .vat-switch input:focus-visible + .vat-track { outline: 2px solid #F3BC4F; outline-offset: 2px; }
+    .vat-text { font-size: 12px; font-weight: 800; line-height: 1.2; color: #F4F1E8; }
+    .vat-text small { font-size: 10px; font-weight: 700; opacity: 0.75; }
+    .kakao-btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; min-height: 50px; padding: 10px 16px; border-radius: 13px; border: 0;
+      background: #FEE500; color: #191600; font-size: 16px; font-weight: 900; letter-spacing: -0.01em;
+      cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+    }
+    .kakao-btn:active { transform: scale(0.985); }
+    .kakao-btn .ico { font-size: 17px; line-height: 1; }
+    @media (min-width: 820px) {
+      .estimate-bar-inner { flex-direction: row; align-items: center; gap: 18px; padding: 0 20px; }
+      .bar-top { flex: 1 1 auto; gap: 20px; justify-content: flex-start; }
+      .bar-total { flex-direction: row; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+      .bar-label { font-size: 12.5px; }
+      .bar-amount { font-size: 28px; }
+      .bar-sub { font-size: 12px; }
+      .kakao-btn { width: auto; flex: 0 0 auto; min-width: 280px; }
+    }
+
+    /* ── modal ───────────────────────────────────────────────────────── */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 120; background: rgba(15, 23, 20, 0.65);
+      backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center;
+      padding: 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 640px; max-height: 88vh; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 18px; display: flex; flex-direction: column;
+      overflow: hidden; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+    .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 15px 16px; border-bottom: 1px solid var(--border); background: var(--panel-2); }
+    .eyebrow-chip { display: inline-block; font-size: 11px; font-weight: 800; padding: 2px 9px; border-radius: 999px; margin-bottom: 6px; background: rgba(27, 77, 62, 0.1); border: 1px solid rgba(27, 77, 62, 0.3); color: var(--accent); }
+    .eyebrow-chip.ok { background: rgba(21, 128, 61, 0.12); border-color: rgba(21, 128, 61, 0.4); color: var(--ok); }
+    .eyebrow-chip.warn { background: rgba(179, 38, 30, 0.1); border-color: rgba(179, 38, 30, 0.4); color: var(--danger); }
+    .modal-head h2 { margin: 0; font-size: 18px; line-height: 1.3; font-weight: 900; }
+    .modal-close-x { flex: 0 0 auto; min-width: 38px; min-height: 38px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-size: 16px; cursor: pointer; }
+    .modal-body { padding: 14px 16px 16px; overflow-y: auto; }
+    .modal-lead { margin: 0 0 10px; font-size: 13.5px; line-height: 1.6; color: var(--text); }
+    .share-text {
+      margin: 0 0 12px; padding: 12px; max-height: 32vh; overflow: auto;
+      background: #10241E; color: #F4F1E8; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: var(--font-mono), var(--font-body);
+      font-size: 12px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere;
+      user-select: text; -webkit-user-select: text;
+    }
+    .modal-actions { display: flex; flex-direction: column; gap: 8px; }
+    .btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; padding: 10px 16px; border-radius: 12px; font-size: 15px; font-weight: 800; text-align: center; text-decoration: none; cursor: pointer; }
+    .btn-primary { background: #FEE500; color: #191600; border: 1px solid #E6CF00; }
+    .btn-secondary { background: var(--accent); color: #fff; border: 1px solid var(--accent); }
+    .btn-ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    .modal-note { margin: 10px 0 0; font-size: 11.5px; line-height: 1.6; color: var(--muted); }
+    body.modal-open { overflow: hidden; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/">
+        <span class="brand-title">몬스터 캠핑 &amp; 동행 카라반</span>
+        <span class="brand-sub">5.8만 유튜버 직영 · 스타리아 개조 · 트레일러 · 카라반</span>
+      </a>
+      <nav class="top-actions" aria-label="상단 메뉴">
+        <a class="top-link" href="/magazine">매거진</a>
+        <a class="home-pill" href="/">← 홈으로</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap page">
+    <section class="hero-card" aria-labelledby="estimate-title">
+      <span class="hero-eyebrow">STARIA ESTIMATE · 스타리아 견적 계산기</span>
+      <h1 id="estimate-title">스타리아 자동 견적 계산기 <span class="hl">30초</span></h1>
+      <p class="hero-desc">차종과 연료를 고르고 원하는 옵션을 체크하면 합계가 실시간으로 계산됩니다. 선택한 옵션은 카톡 견적 요약으로 바로 복사할 수 있습니다.</p>
+      <p class="hero-notice" id="topNotice">현대 스타리아 기준 예상 견적 (부가세 별도) · 스타렉스는 소폭 차이가 있을 수 있습니다</p>
+      <div class="hero-chips" aria-hidden="true">
+        <span>부가세 별도 기준 · 포함(×1.1) 토글</span>
+        <span>자동 규칙 내장 (시트·엠보·타프 할인)</span>
+        <span>카톡 ID item119 · 견적 요약 복사</span>
+      </div>
+    </section>
+
+    <nav class="quick-nav" aria-label="옵션 섹션 바로가기">
+      <a href="#sec-config">차종·연료</a>
+      <a href="#sec-seat">시트</a>
+      <a href="#sec-interior">마감·가구</a>
+      <a href="#sec-exterior">수납·외장</a>
+      <a href="#sec-electric">전기</a>
+      <a href="#sec-hvac">냉난방</a>
+      <a href="#sec-tarp">타프</a>
+    </nav>
+
+    <div class="layout">
+      <div class="options-col">
+
+        <!-- STEP 0: 차종 · 연료 -->
+        <section class="card config-card" id="sec-config" aria-labelledby="sec-config-title">
+          <div class="card-head">
+            <div>
+              <span class="card-no">STEP 0</span>
+              <h2 class="card-title" id="sec-config-title">차종 · 연료 선택</h2>
+            </div>
+            <button type="button" class="reset-btn" id="resetBtn">선택 초기화</button>
+          </div>
+
+          <div class="config-row">
+            <div class="config-label">차종</div>
+            <div class="seg-group" role="radiogroup" aria-label="차종 선택">
+              <label class="seg"><input type="radio" class="seg-input opt-input" name="body" value="seung" checked /><span class="seg-box"><strong>승합</strong><small>기본 실내 마감 적용</small></span></label>
+              <label class="seg"><input type="radio" class="seg-input opt-input" name="body" value="van3" /><span class="seg-box"><strong>3밴</strong><small>엠보 마감 200만 자동</small></span></label>
+              <label class="seg"><input type="radio" class="seg-input opt-input" name="body" value="van5" /><span class="seg-box"><strong>5밴</strong><small>엠보 마감 190만 자동</small></span></label>
+            </div>
+          </div>
+
+          <div class="config-row">
+            <div class="config-label">연료</div>
+            <div class="seg-group seg-group-4" role="radiogroup" aria-label="연료 선택">
+              <label class="seg"><input type="radio" class="seg-input opt-input" name="fuel" value="diesel" checked /><span class="seg-box"><strong>디젤</strong><small>히터 90 / 150</small></span></label>
+              <label class="seg"><input type="radio" class="seg-input opt-input" name="fuel" value="gasoline" /><span class="seg-box"><strong>가솔린</strong><small>히터 180</small></span></label>
+              <label class="seg"><input type="radio" class="seg-input opt-input" name="fuel" value="lpg" /><span class="seg-box"><strong>LPG</strong><small>히터 220 (본체·기름통·센서 포함)</small></span></label>
+              <label class="seg"><input type="radio" class="seg-input opt-input" name="fuel" value="ev" /><span class="seg-box"><strong>EV</strong><small>EV 전기 작업 100 노출</small></span></label>
+            </div>
+          </div>
+
+          <div class="config-note" id="fuelNote">디젤 선택 시 무시동 히터는 중국산 MD(90만 원) 또는 독일 베바스토(150만 원) 중 선택할 수 있습니다.</div>
+        </section>
+
+        <!-- STEP 1: 시트 -->
+        <section class="card sec-card" id="sec-seat" aria-labelledby="sec-seat-title">
+          <div class="card-head">
+            <div>
+              <span class="card-no">STEP 1</span>
+              <h2 class="card-title" id="sec-seat-title">시트 · 레일 · 구조변경</h2>
+            </div>
+            <span class="card-sub">시트 선택 시 레일·구조변경·안전벨트 자동 포함</span>
+          </div>
+
+          <div class="opt-list">
+            <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="seat" value="none" checked data-price="0" data-name="시트 변경 없음 (순정 유지)" /><span class="opt-main"><span class="opt-name opt-none">시트 변경 없음</span><span class="opt-desc">순정 시트 유지</span></span><span class="opt-price is-off">0원</span></label></div>
+            <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="seat" value="shinsang" data-price="3300000" data-name="신상 멀티시트 (수동 · 2인승 전용)" /><span class="opt-main"><span class="opt-name">신상 멀티시트 (수동)</span><span class="opt-desc">2인승 전용 · 수동 조작</span></span><span class="opt-price">330만 원</span></label></div>
+            <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="seat" value="mkg" data-price="3500000" data-name="MKG 멀티시트 (수동)" /><span class="opt-main"><span class="opt-name">MKG 멀티시트 (수동) <span class="chip chip-warn">올 철제 파츠 불가</span></span><span class="opt-desc">2인승 / 3인승 선택 · 수동 조작</span></span><span class="opt-price">350만 원</span></label></div>
+            <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="seat" value="cheonseong2" data-price="4500000" data-name="천성 전동 시트 (2인승 · 안마·통풍·열선)" /><span class="opt-main"><span class="opt-name">천성 전동 시트 (2인승)</span><span class="opt-desc">안마 · 통풍 · 열선</span></span><span class="opt-price">450만 원</span></label></div>
+            <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="seat" value="cheonseong3" data-price="4800000" data-name="천성 전동 시트 (3인승 · 안마·통풍·열선)" /><span class="opt-main"><span class="opt-name">천성 전동 시트 (3인승)</span><span class="opt-desc">안마 · 통풍 · 열선 · 2인승 대비 +30만 원</span></span><span class="opt-price">480만 원</span></label></div>
+            <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="seat" value="stech" data-price="6500000" data-name="S테크 전동 시트 (최고급)" /><span class="opt-main"><span class="opt-name">S테크 전동 시트</span><span class="opt-desc">2인승 / 3인승 선택 · 최고급 전동 시트</span></span><span class="opt-price">650만 원</span></label></div>
+          </div>
+
+          <div class="size-toggle" id="seatSizeToggle" hidden>
+            <span class="size-label">좌석 수</span>
+            <button type="button" data-seat-size="2">2인승</button>
+            <button type="button" data-seat-size="3">3인승</button>
+          </div>
+
+          <div class="notice notice-warn" id="mkgNotice" hidden><strong>MKG 멀티시트 선택:</strong> 올 철제 사이드 확장 파츠(120만 원)는 시공할 수 없습니다. <strong>나무 사이드 확장 파츠(70만 원)</strong>만 가능합니다.</div>
+
+          <div class="auto-panel" id="seatAutoPanel" hidden>
+            <div class="auto-panel-head"><span class="chip chip-auto">자동 포함</span> 시트를 선택하면 아래 항목이 자동으로 함께 포함됩니다</div>
+            <ul class="auto-list">
+              <li><span class="auto-name">시트 레일 교체 <small>전 포지션 고정용</small></span><strong>50만 원</strong></li>
+              <li><span class="auto-name">구조변경 비용 <small>캠핑카 / 승용 공통</small></span><strong>50만 원</strong></li>
+              <li><span class="auto-name">안전벨트 경고등 처리 <small>검사용 · 수동/전동 공통</small></span><strong>10만 원</strong></li>
+              <li><span class="auto-name">실내 문 열림 스위치 <small>트렁크·슬라이딩 도어</small></span><strong class="svc">서비스 · 0원</strong></li>
+              <li><span class="auto-name">트렁크 손잡이 <small>트렁크 도어 손잡이</small></span><strong class="svc">서비스 · 0원</strong></li>
+            </ul>
+          </div>
+          <p class="section-hint" id="seatHint">시트를 선택하면 <strong>레일 교체 50만 + 구조변경 50만 + 안전벨트 경고등 처리 10만 원</strong>이 자동 포함되고, <strong>실내 문 열림 스위치·트렁크 손잡이</strong>는 서비스(0원)로 제공됩니다.</p>
+
+          <div class="group-label">추가 시트 옵션</div>
+          <div class="opt-list">
+            <div class="opt-item">
+              <label class="opt">
+                <input type="checkbox" class="opt-input" id="seat_remove2" data-kind="auto" data-price="150000" data-name="2열 시트 제거 · 에어백 경고등 센서 해제 (2열 시트 제거 시)" />
+                <span class="opt-main"><span class="opt-name">2열 시트 제거 <span class="chip chip-auto">에어백 경고등 센서 해제 자동 포함</span></span><span class="opt-desc">2열 시트 제거 시 2열 에어백 경고등 센서 해제 15만 원이 자동 추가됩니다 · 2열 유지 시 미발생</span></span>
+                <span class="opt-price">15만 원</span>
+              </label>
+            </div>
+            <div class="opt-item"><label class="opt"><input type="checkbox" class="opt-input" id="seat_assist_indep" data-price="1200000" data-name="1열 조수석 독립 시트 교체 (시트값 포함 · 조수석 2인 시트 → 독립 시트)" /><span class="opt-main"><span class="opt-name">1열 조수석 독립 시트 교체</span><span class="opt-desc">시트값 포함 · 조수석 2인 시트 → 독립 시트</span></span><span class="opt-price">120만 원</span></label></div>
+            <div class="opt-item"><label class="opt"><input type="checkbox" class="opt-input" id="seat_rotate2" data-price="900000" data-name="시트 회전 (2인 시트 · 1열 2인 또는 2열 2인)" /><span class="opt-main"><span class="opt-name">시트 회전 (2인 시트)</span><span class="opt-desc">1열 2인 또는 2열 2인</span></span><span class="opt-price">90만 원</span></label></div>
+            <div class="opt-item"><label class="opt"><input type="checkbox" class="opt-input" id="seat_rotate1" data-price="600000" data-name="시트 회전 (독립 시트 · 1인 독립 시트)" /><span class="opt-main"><span class="opt-name">시트 회전 (독립 시트)</span><span class="opt-desc">1인 독립 시트</span></span><span class="opt-price">60만 원</span></label></div>
+            <div class="opt-item">
+              <label class="opt">
+                <input type="checkbox" class="opt-input" id="seat_leather" data-price="500000" data-qty="1" data-qty-max="4" data-name="리무진 가죽 시트 (독립 시트 기준 한쪽당)" />
+                <span class="opt-main"><span class="opt-name">리무진 가죽 시트</span><span class="opt-desc">독립 시트 기준 한쪽당 · 최대 4쪽</span></span>
+                <span class="opt-price">50만 원<small>/한쪽</small></span>
+              </label>
+              <div class="qty-row" data-qty-row="seat_leather" hidden>
+                <span class="qty-label">수량</span>
+                <button type="button" class="qty-btn" data-step="-1" aria-label="수량 줄이기">−</button>
+                <span class="qty-val" data-qty-val>1</span>
+                <button type="button" class="qty-btn" data-step="1" aria-label="수량 늘리기">+</button>
+                <span class="qty-total" data-qty-total></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 2: 바닥 · 실내 마감 · 전면장 · 가구 -->
+        <section class="card sec-card" id="sec-interior" aria-labelledby="sec-interior-title">
+          <div class="card-head">
+            <div>
+              <span class="card-no">STEP 2</span>
+              <h2 class="card-title" id="sec-interior-title">바닥 · 실내 마감 · 전면장 · 가구</h2>
+            </div>
+            <span class="card-sub">3밴·5밴은 엠보 레자 마감 자동 포함</span>
+          </div>
+
+          <div class="group-label">바닥 · 실내 마감</div>
+          <div class="opt-list">
+            <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="floor" value="none" checked data-price="0" data-name="바닥 마감 선택 안 함" /><span class="opt-main"><span class="opt-name opt-none">바닥 마감 선택 안 함</span></span></label></div>
+            <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="floor" value="yacht_basic" data-price="700000" data-name="요트 바닥 마감 (기본 · 순정 매트 유지 + 장판)" /><span class="opt-main"><span class="opt-name">요트 바닥 마감 (기본)</span><span class="opt-desc">순정 매트 유지 + 장판</span></span><span class="opt-price">70만 원</span></label></div>
+            <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="floor" value="yacht_full" data-price="1500000" data-name="요트 바닥 풀시공 (순정 제거 + 방음·방진·합판 + 장판)" /><span class="opt-main"><span class="opt-name">요트 바닥 풀시공</span><span class="opt-desc">순정 제거 + 방음·방진·합판 + 장판</span></span><span class="opt-price">150만 원</span></label></div>
+            <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="floor" value="alu_panel" data-price="1700000" data-name="알루미늄 복합패널 (대리석 바닥 · 순정 매트 유지 + 2열 스커프 교체 포함)" /><span class="opt-main"><span class="opt-name">알루미늄 복합패널 (대리석 바닥)</span><span class="opt-desc">순정 매트 유지 + 2열 스커프 교체 포함</span></span><span class="opt-price">170만 원</span></label></div>
+
+            <div class="opt-item auto-on" id="emboItem">
+              <label class="opt">
+                <input type="checkbox" class="opt-input" id="emboChk" disabled />
+                <span class="opt-main"><span class="opt-name"><span id="emboName">실내 엠보 레자 시공</span> <span class="chip" id="emboChip">승합 불필요</span></span><span class="opt-desc" id="emboDesc">승합은 실내 마감이 기본 적용되어 불필요합니다.</span></span>
+                <span class="opt-price" id="emboPrice"></span>
+              </label>
+            </div>
+            <div class="opt-item"><label class="opt"><input type="checkbox" class="opt-input" id="embo_partial" data-price="900000" data-name="천정~트렁크 엠보 시공 (부분 시공)" /><span class="opt-main"><span class="opt-name">천정~트렁크 엠보 시공</span><span class="opt-desc">부분 시공</span></span><span class="opt-price">90만 원</span></label></div>
+          </div>
+
+          <div class="group-label">전면장 · 사이드 · 가구</div>
+          <div class="opt-list">
+            <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="front_panel" value="none" checked data-price="0" data-name="전면장 선택 안 함" /><span class="opt-main"><span class="opt-name opt-none">전면장 선택 안 함</span></span></label></div>
+            <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="front_panel" value="full" data-price="2500000" data-name="전면장 (풀 사이즈 · 냉장고·전자레인지·수전 포함)" /><span class="opt-main"><span class="opt-name">전면장 (풀 사이즈)</span><span class="opt-desc">냉장고·전자레인지·수전 포함 · 고객 구성에 따라 금액 조정 가능</span></span><span class="opt-price">250만 원</span></label></div>
+            <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="front_panel" value="simple" data-price="700000" data-name="전면장 (단순 수납형 · 전자제품 없음 · 매트 포함)" /><span class="opt-main"><span class="opt-name">전면장 (단순 수납형)</span><span class="opt-desc">전자제품 없음 · 매트 포함</span></span><span class="opt-price">70만 원</span></label></div>
+            <div class="opt-item"><label class="opt"><input type="checkbox" class="opt-input" id="driver_side_panel" data-price="150000" data-name="운전석 측장" /><span class="opt-main"><span class="opt-name">운전석 측장</span><span class="opt-desc">운전석 옆면 마감</span></span><span class="opt-price">15만 원</span></label></div>
+
+            <div class="opt-item" id="woodPartItem">
+              <label class="opt">
+                <input type="radio" class="opt-input" name="side_parts" value="wood" data-price="700000" data-name="사이드 확장 파츠 (나무 · 매트 포함)" />
+                <span class="opt-main"><span class="opt-name">사이드 확장 파츠 (나무) <span class="chip chip-auto" id="woodChip" hidden>MKG 가능</span></span><span class="opt-desc">매트 포함</span></span>
+                <span class="opt-price">70만 원</span>
+              </label>
+            </div>
+            <div class="opt-item" id="steelPartItem">
+              <label class="opt">
+                <input type="radio" class="opt-input" name="side_parts" value="steel" id="steelPart" data-price="1200000" data-name="사이드 확장 파츠 (올 철제 · 매트 포함)" />
+                <span class="opt-main"><span class="opt-name">사이드 확장 파츠 (올 철제) <span class="chip chip-warn" id="steelLockChip" hidden>MKG 선택 시 불가</span></span><span class="opt-desc" id="steelDesc">매트 포함 · MKG 시트 선택 시 시공 불가</span></span>
+                <span class="opt-price">120만 원</span>
+              </label>
+            </div>
+            <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="side_parts" value="none" data-price="0" data-name="사이드 확장 파츠 선택 안 함" /><span class="opt-main"><span class="opt-name opt-none">사이드 확장 파츠 선택 안 함</span></span></label></div>
+
+            <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="side_sink" value="none" checked data-price="0" data-name="사이드 싱크 수전 선택 안 함" /><span class="opt-main"><span class="opt-name opt-none">사이드 싱크 수전 선택 안 함</span></span></label></div>
+            <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="side_sink" value="sink" data-price="1800000" data-name="사이드 싱크 수전 (물통 포함)" /><span class="opt-main"><span class="opt-name">사이드 싱크 수전</span><span class="opt-desc">물통 포함</span></span><span class="opt-price">180만 원</span></label></div>
+            <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="side_sink" value="sink_table" data-price="2200000" data-name="사이드 싱크 수전 + 매립 테이블 (테이블 포함)" /><span class="opt-main"><span class="opt-name">사이드 싱크 수전 + 매립 테이블</span><span class="opt-desc">테이블 포함</span></span><span class="opt-price">220만 원</span></label></div>
+
+            <div class="opt-item"><label class="opt"><input type="checkbox" class="opt-input" id="furni2f" data-price="800000" data-name="3열 측면 가구 2층 (추가 상부 가구)" /><span class="opt-main"><span class="opt-name">3열 측면 가구 2층</span><span class="opt-desc">추가 상부 가구</span></span><span class="opt-price">80만 원</span></label></div>
+            <div class="opt-item"><label class="opt"><input type="checkbox" class="opt-input" id="console_base" data-price="770000" data-name="1열 콘솔 슬라이딩 냉장고 받침대 (받침대만 · 냉장고 별도)" /><span class="opt-main"><span class="opt-name">1열 콘솔 슬라이딩 냉장고 받침대</span><span class="opt-desc">받침대만 (냉장고 별도) · 1열 콘솔 제거 후 장착</span></span><span class="opt-price">77만 원</span></label></div>
+            <div class="opt-item"><label class="opt"><input type="checkbox" class="opt-input" id="micro_bracket" data-price="400000" data-name="1열 전자레인지 추가·브라켓 (브라켓 포함)" /><span class="opt-main"><span class="opt-name">1열 전자레인지 추가·브라켓</span><span class="opt-desc">브라켓 포함</span></span><span class="opt-price">40만 원</span></label></div>
+          </div>
+        </section>
+
+        <!-- STEP 3: 커튼 · 모기장 · 환기 · 수납 · 팝업 · 외장 -->
+        <section class="card sec-card" id="sec-exterior" aria-labelledby="sec-exterior-title">
+          <div class="card-head">
+            <div>
+              <span class="card-no">STEP 3</span>
+              <h2 class="card-title" id="sec-exterior-title">커튼 · 모기장 · 환기 · 수납 · 팝업 · 외장</h2>
+            </div>
+            <span class="card-sub">한쪽·개당 옵션은 수량 선택 가능</span>
+          </div>
+
+          <div class="group-label">커튼 · 방충 · 환기 · 수납</div>
+          <div class="opt-list">
+            <div class="opt-item"><label class="opt"><input type="checkbox" class="opt-input" id="curtain1" data-price="250000" data-name="프라이버시 커튼 (1열 · 정빈산업 고급 원단 베이지/블랙)" /><span class="opt-main"><span class="opt-name">프라이버시 커튼 (1열)</span><span class="opt-desc">정빈산업 고급 원단 (베이지/블랙)</span></span><span class="opt-price">25만 원</span></label></div>
+            <div class="opt-item"><label class="opt"><input type="checkbox" class="opt-input" id="curtain23" data-price="750000" data-name="프라이버시 커튼 (2열·3열·트렁크 · 정빈산업 고급 원단 베이지/블랙)" /><span class="opt-main"><span class="opt-name">프라이버시 커튼 (2열·3열·트렁크)</span><span class="opt-desc">정빈산업 고급 원단 (베이지/블랙)</span></span><span class="opt-price">75만 원</span></label></div>
+            <div class="opt-item"><label class="opt"><input type="checkbox" class="opt-input" id="trunk_net" data-price="230000" data-name="트렁크 모기장 + 우레탄 창 (세트)" /><span class="opt-main"><span class="opt-name">트렁크 모기장 + 우레탄 창</span><span class="opt-desc">세트</span></span><span class="opt-price">23만 원</span></label></div>
+            <div class="opt-item">
+              <label class="opt">
+                <input type="checkbox" class="opt-input" id="door_mesh" data-price="600000" data-qty="1" data-qty-max="2" data-name="슬라이딩 도어 고급 방충망 (한쪽당)" />
+                <span class="opt-main"><span class="opt-name">슬라이딩 도어 고급 방충망</span><span class="opt-desc">한쪽당 · 최대 2쪽</span></span>
+                <span class="opt-price">60만 원<small>/한쪽</small></span>
+              </label>
+              <div class="qty-row" data-qty-row="door_mesh" hidden>
+                <span class="qty-label">수량</span>
+                <button type="button" class="qty-btn" data-step="-1" aria-label="수량 줄이기">−</button>
+                <span class="qty-val" data-qty-val>1</span>
+                <button type="button" class="qty-btn" data-step="1" aria-label="수량 늘리기">+</button>
+                <span class="qty-total" data-qty-total></span>
+              </div>
+            </div>
+            <div class="opt-item">
+              <label class="opt">
+                <input type="checkbox" class="opt-input" id="door_zip" data-price="180000" data-qty="1" data-qty-max="2" data-name="슬라이딩 도어 지퍼형 모기장 (한쪽당)" />
+                <span class="opt-main"><span class="opt-name">슬라이딩 도어 지퍼형 모기장</span><span class="opt-desc">한쪽당 · 최대 2쪽</span></span>
+                <span class="opt-price">18만 원<small>/한쪽</small></span>
+              </label>
+              <div class="qty-row" data-qty-row="door_zip" hidden>
+                <span class="qty-label">수량</span>
+                <button type="button" class="qty-btn" data-step="-1" aria-label="수량 줄이기">−</button>
+                <span class="qty-val" data-qty-val>1</span>
+                <button type="button" class="qty-btn" data-step="1" aria-label="수량 늘리기">+</button>
+                <span class="qty-total" data-qty-total></span>
+              </div>
+            </div>
+            <div class="opt-item"><label class="opt"><input type="checkbox" class="opt-input" id="camper_vent" data-price="300000" data-name="캠퍼 벤트 (2열 쪽창 · 양쪽 + 팬 1개 + 가방 1개)" /><span class="opt-main"><span class="opt-name">캠퍼 벤트 (2열 쪽창)</span><span class="opt-desc">양쪽 + 팬 1개 + 가방 1개 · 우천 시 환기 가능</span></span><span class="opt-price">30만 원</span></label></div>
+            <div class="opt-item">
+              <label class="opt">
+                <input type="checkbox" class="opt-input" id="window_bag" data-price="340000" data-qty="1" data-qty-max="2" data-name="윈도우 백 (3열 창 수납 가방 · 운전석/조수석 각)" />
+                <span class="opt-main"><span class="opt-name">윈도우 백 (3열 창 수납 가방)</span><span class="opt-desc">운전석 / 조수석 각 · 1개 또는 2개 선택</span></span>
+                <span class="opt-price">34만 원<small>/각</small></span>
+              </label>
+              <div class="qty-row" data-qty-row="window_bag" hidden>
+                <span class="qty-label">수량</span>
+                <button type="button" class="qty-btn" data-step="-1" aria-label="수량 줄이기">−</button>
+                <span class="qty-val" data-qty-val>1</span>
+                <button type="button" class="qty-btn" data-step="1" aria-label="수량 늘리기">+</button>
+                <span class="qty-total" data-qty-total></span>
+              </div>
+            </div>
+            <div class="opt-item"><label class="opt"><input type="checkbox" class="opt-input" id="trunk_bag" data-price="550000" data-name="트렁크 백 (하부 수납 가방 · 2개 1세트)" /><span class="opt-main"><span class="opt-name">트렁크 백 (하부 수납 가방)</span><span class="opt-desc">2개 1세트 · 평탄화 하부 수납</span></span><span class="opt-price">55만 원</span></label></div>
+          </div>
+
+          <div class="group-label">팝업 · 스텝 발판</div>
+          <div class="opt-list">
+            <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="popup" value="none" checked data-price="0" data-name="4주 팝업 선택 안 함" /><span class="opt-main"><span class="opt-name opt-none">4주 팝업 선택 안 함</span></span></label></div>
+            <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="popup" value="manual" data-price="7700000" data-name="4주 팝업 (수동)" /><span class="opt-main"><span class="opt-name">4주 팝업 (수동)</span></span><span class="opt-price">770만 원</span></label></div>
+            <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="popup" value="auto" data-price="9900000" data-name="4주 팝업 (전동)" /><span class="opt-main"><span class="opt-name">4주 팝업 (전동)</span></span><span class="opt-price">990만 원</span></label></div>
+            <div class="opt-item">
+              <label class="opt">
+                <input type="checkbox" class="opt-input" id="step" data-price="400000" data-name="고정식 스텝 발판 (디젤·가솔린·LPG)" />
+                <span class="opt-main"><span class="opt-name" id="stepName">고정식 스텝 발판 (내연기관)</span><span class="opt-desc" id="stepDesc">내연기관 40만 원 (디젤 기준)</span></span>
+                <span class="opt-price" id="stepPrice">40만 원</span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 4: 전기 장치 · 배터리 · 태양광 · 조명 -->
+        <section class="card sec-card" id="sec-electric" aria-labelledby="sec-electric-title">
+          <div class="card-head">
+            <div>
+              <span class="card-no">STEP 4</span>
+              <h2 class="card-title" id="sec-electric-title">전기 장치 · 배터리 · 태양광 · 조명</h2>
+            </div>
+            <span class="card-sub">EV 선택 시 인산철 배터리·인버터·알터 부스터 자동 제외</span>
+          </div>
+
+          <div class="notice notice-info ev-only" id="evBatteryNote" hidden><strong>EV(전기차) 선택:</strong> 차량 자체 전원·V2L을 사용하므로 <strong>내연기관용 인산철 배터리·인버터</strong>는 옵션에서 제외됩니다. 천정등·전후방 콘센트 풀 시공이 필요하면 아래 <strong>EV 풀 전기 작업(SMPS 포함 · 220V→12V 변환 50A 포함) 100만 원</strong>을 선택하세요.</div>
+
+          <div class="opt-list ev-only" hidden>
+            <div class="opt-item">
+              <label class="opt">
+                <input type="checkbox" class="opt-input" id="ev_full" data-price="1000000" data-name="EV 풀 전기 작업 (SMPS 포함 · 220V→12V 변환 50A 포함 · 천정등·전후방 콘센트 풀 시공)" />
+                <span class="opt-main"><span class="opt-name">EV 풀 전기 작업 (SMPS 포함 · 220V→12V 변환 50A 포함) <span class="chip chip-ev">EV 전용</span></span><span class="opt-desc">천정등·전후방 콘센트 풀 시공 · 220V→12V 변환 50A 포함 · 단순 멀티탭 사용 시 불필요</span></span>
+                <span class="opt-price">100만 원</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="ice-only">
+            <div class="group-label">인산철 배터리 · 인버터 (내연기관)</div>
+            <div class="opt-list">
+              <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="battery" value="none" checked data-price="0" data-name="인산철 배터리 선택 안 함" /><span class="opt-main"><span class="opt-name opt-none">인산철 배터리 선택 안 함</span></span></label></div>
+              <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="battery" value="b600" data-price="4200000" data-name="인산철 배터리 600Ah (에어컨용 기준)" /><span class="opt-main"><span class="opt-name">인산철 배터리 600Ah</span><span class="opt-desc">에어컨용 기준 · 1Ah당 7,000원</span></span><span class="opt-price">420만 원</span></label></div>
+              <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="battery" value="b300" data-price="2100000" data-name="인산철 배터리 300Ah" /><span class="opt-main"><span class="opt-name">인산철 배터리 300Ah</span><span class="opt-desc">1Ah당 7,000원 기준</span></span><span class="opt-price">210만 원</span></label></div>
+              <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="battery" value="b200" data-price="1900000" data-name="인산철 배터리 200Ah (소용량 · 포장·부피 기본비 반영)" /><span class="opt-main"><span class="opt-name">인산철 배터리 200Ah (소용량)</span><span class="opt-desc">포장·부피 기본비 반영 (188~190만 원대)</span></span><span class="opt-price">190만 원</span></label></div>
+              <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="battery" value="custom" data-price="0" data-name="인산철 배터리 (기타 용량 · 셀 선택)" /><span class="opt-main"><span class="opt-name">기타 용량 (셀 선택 · 1Ah = 7,000원)</span><span class="opt-desc">120 / 200 / 240 / 300 / 360 / 400 / 460 / 600Ah</span></span><span class="opt-price">셀 단가</span></label></div>
+            </div>
+            <div class="battery-custom" id="batteryCustomPanel" hidden>
+              <input type="range" id="batteryAhSlider" min="0" max="7" step="1" value="3" aria-label="배터리 용량 선택 (Ah)" />
+              <div class="battery-readout"><span><strong id="batteryCustomAh">300Ah</strong> × 1Ah 7,000원</span><strong id="batteryCustomPrice">210만 원</strong></div>
+              <div class="battery-chips" id="batteryChips">
+                <button type="button" data-idx="0">120Ah</button>
+                <button type="button" data-idx="1">200Ah</button>
+                <button type="button" data-idx="2">240Ah</button>
+                <button type="button" data-idx="3">300Ah</button>
+                <button type="button" data-idx="4">360Ah</button>
+                <button type="button" data-idx="5">400Ah</button>
+                <button type="button" data-idx="6">460Ah</button>
+                <button type="button" data-idx="7">600Ah</button>
+              </div>
+              <p class="battery-note">※ 기타 용량은 1Ah = 7,000원 셀 단가 기준으로 계산됩니다. 위 200Ah 소용량(190만 원)은 포장·부피 기본비가 포함된 별도 가격입니다.</p>
+            </div>
+
+            <div class="opt-list">
+              <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="inverter" value="none" checked data-price="0" data-name="인버터 선택 안 함" /><span class="opt-main"><span class="opt-name opt-none">인버터 (220V · 내연기관) 선택 안 함</span></span></label></div>
+              <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="inverter" value="inv3" data-price="600000" data-name="인버터 (220V · 내연기관 · 3kW)" /><span class="opt-main"><span class="opt-name">인버터 (220V · 내연기관) 3kW</span></span><span class="opt-price">60만 원</span></label></div>
+              <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="inverter" value="inv2" data-price="500000" data-name="인버터 (220V · 내연기관 · 2kW)" /><span class="opt-main"><span class="opt-name">인버터 (220V · 내연기관) 2kW</span></span><span class="opt-price">50만 원</span></label></div>
+            </div>
+          </div>
+
+          <div class="group-label">전원 · 충전 · 태양광</div>
+          <div class="notice notice-info ev-only" id="evChargerNote" hidden><strong>EV 차량은 순정 충전·V2L이 기본</strong>이며, 별도 보조 배터리를 운용할 때만 선택하세요.</div>
+          <div class="opt-list">
+            <div class="opt-item"><label class="opt"><input type="checkbox" class="opt-input" id="main_panel" data-price="300000" data-name="메인 컨트롤 패널 (적산계·등 제어)" /><span class="opt-main"><span class="opt-name">메인 컨트롤 패널</span><span class="opt-desc">적산계·등 제어</span></span><span class="opt-price">30만 원</span></label></div>
+            <div class="opt-item"><label class="opt"><input type="checkbox" class="opt-input" id="shore_charger" data-price="350000" data-name="한전 충전기 (30A)" /><span class="opt-main"><span class="opt-name">한전 충전기</span><span class="opt-desc">30A</span></span><span class="opt-price">35만 원</span></label></div>
+            <div class="opt-item"><label class="opt"><input type="checkbox" class="opt-input" id="drive_charger" data-price="600000" data-name="주행 충전기 (60A)" /><span class="opt-main"><span class="opt-name">주행 충전기</span><span class="opt-desc">60A</span></span><span class="opt-price">60만 원</span></label></div>
+            <div class="opt-item ev-hide"><label class="opt"><input type="checkbox" class="opt-input" id="alt_booster" data-price="1500000" data-name="알터 부스터 (고속 주행충전 · 시간당 약 100A)" /><span class="opt-main"><span class="opt-name">알터 부스터 (고속 주행충전)</span><span class="opt-desc">시간당 약 100A · 대용량 배터리용</span></span><span class="opt-price">150만 원</span></label></div>
+            <div class="opt-item"><label class="opt"><input type="checkbox" class="opt-input" id="battery_floor_box" data-price="700000" data-name="바닥 배터리함 시공 (시트 타입 타공 수납)" /><span class="opt-main"><span class="opt-name">바닥 배터리함 시공</span><span class="opt-desc">시트 타입 타공 수납</span></span><span class="opt-price">70만 원</span></label></div>
+
+            <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="solar" value="none" checked data-price="0" data-name="태양광 선택 안 함" /><span class="opt-main"><span class="opt-name opt-none">태양광 선택 안 함</span></span></label></div>
+            <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="solar" value="hard" data-price="1300000" data-name="태양광 하드 타입 (500W)" /><span class="opt-main"><span class="opt-name">태양광 하드 타입</span><span class="opt-desc">500W</span></span><span class="opt-price">130만 원</span></label></div>
+            <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="solar" value="flex" data-price="1500000" data-name="태양광 플렉시블 타입 (최대 440W · 기계 세차 가능)" /><span class="opt-main"><span class="opt-name">태양광 플렉시블 타입</span><span class="opt-desc">최대 440W · 기계 세차 가능</span></span><span class="opt-price">150만 원</span></label></div>
+          </div>
+
+          <div class="group-label">실내 조명</div>
+          <div class="opt-list">
+            <div class="opt-item">
+              <label class="opt">
+                <input type="checkbox" class="opt-input" id="lamp_round" data-price="50000" data-qty="1" data-qty-max="10" data-name="실내 원형등 (1개당)" />
+                <span class="opt-main"><span class="opt-name">실내 원형등</span><span class="opt-desc">1개당 · 최대 10개</span></span>
+                <span class="opt-price">5만 원<small>/개</small></span>
+              </label>
+              <div class="qty-row" data-qty-row="lamp_round" hidden>
+                <span class="qty-label">수량</span>
+                <button type="button" class="qty-btn" data-step="-1" aria-label="수량 줄이기">−</button>
+                <span class="qty-val" data-qty-val>1</span>
+                <button type="button" class="qty-btn" data-step="1" aria-label="수량 늘리기">+</button>
+                <span class="qty-total" data-qty-total></span>
+              </div>
+            </div>
+            <div class="opt-item">
+              <label class="opt">
+                <input type="checkbox" class="opt-input" id="lamp_square" data-price="150000" data-qty="1" data-qty-max="10" data-name="실내 사각등 (1개당)" />
+                <span class="opt-main"><span class="opt-name">실내 사각등</span><span class="opt-desc">1개당 · 최대 10개</span></span>
+                <span class="opt-price">15만 원<small>/개</small></span>
+              </label>
+              <div class="qty-row" data-qty-row="lamp_square" hidden>
+                <span class="qty-label">수량</span>
+                <button type="button" class="qty-btn" data-step="-1" aria-label="수량 줄이기">−</button>
+                <span class="qty-val" data-qty-val>1</span>
+                <button type="button" class="qty-btn" data-step="1" aria-label="수량 늘리기">+</button>
+                <span class="qty-total" data-qty-total></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 5: 냉난방 · TV · 냉장고 -->
+        <section class="card sec-card" id="sec-hvac" aria-labelledby="sec-hvac-title">
+          <div class="card-head">
+            <div>
+              <span class="card-no">STEP 5</span>
+              <h2 class="card-title" id="sec-hvac-title">냉난방 · TV · 냉장고</h2>
+            </div>
+            <span class="card-sub">연료 선택에 따라 무시동 히터 가격이 달라집니다</span>
+          </div>
+
+          <div class="group-label">무시동 에어컨</div>
+          <div class="opt-list">
+            <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="ac" value="none" checked data-price="0" data-name="무시동 에어컨 선택 안 함" /><span class="opt-main"><span class="opt-name opt-none">무시동 에어컨 선택 안 함</span></span></label></div>
+            <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="ac" value="wall" data-price="1900000" data-name="벽걸이 무시동 에어컨 (마감재 포함)" /><span class="opt-main"><span class="opt-name">벽걸이 무시동 에어컨</span><span class="opt-desc">마감재 포함</span></span><span class="opt-price">190만 원</span></label></div>
+            <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="ac" value="oem" data-price="2400000" data-name="순정형 무시동 에어컨 (차량 순정 토출구 연결)" /><span class="opt-main"><span class="opt-name">순정형 무시동 에어컨</span><span class="opt-desc">차량 순정 토출구 연결</span></span><span class="opt-price">240만 원</span></label></div>
+          </div>
+
+          <div class="group-label">무시동 히터 <span class="chip" id="heaterFuelChip">디젤</span></div>
+          <div class="fuel-group" data-fuel-group="diesel">
+            <div class="opt-list">
+              <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="heater" value="none" checked data-price="0" data-name="무시동 히터 선택 안 함" /><span class="opt-main"><span class="opt-name opt-none">무시동 히터 선택 안 함</span></span></label></div>
+              <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="heater" value="md" data-price="900000" data-name="무시동 히터 (디젤 · 중국산 MD용)" /><span class="opt-main"><span class="opt-name">무시동 히터 (디젤 · 중국산 MD용)</span><span class="opt-desc">디젤차 기준</span></span><span class="opt-price">90만 원</span></label></div>
+              <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="heater" value="webasto" data-price="1500000" data-name="무시동 히터 (디젤 · 독일 베바스토)" /><span class="opt-main"><span class="opt-name">무시동 히터 (디젤 · 독일 베바스토)</span><span class="opt-desc">디젤차 기준</span></span><span class="opt-price">150만 원</span></label></div>
+            </div>
+          </div>
+          <div class="fuel-group" data-fuel-group="gasoline" hidden>
+            <div class="opt-list">
+              <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="heater" value="none" data-price="0" data-name="무시동 히터 선택 안 함" /><span class="opt-main"><span class="opt-name opt-none">무시동 히터 선택 안 함</span></span></label></div>
+              <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="heater" value="webasto_g" data-price="1800000" data-name="무시동 히터 (가솔린 · 독일 베바스토)" /><span class="opt-main"><span class="opt-name">무시동 히터 (가솔린 · 독일 베바스토)</span><span class="opt-desc">가솔린차 기준</span></span><span class="opt-price">180만 원</span></label></div>
+            </div>
+          </div>
+          <div class="fuel-group" data-fuel-group="lpg" hidden>
+            <div class="opt-list">
+              <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="heater" value="none" data-price="0" data-name="무시동 히터 선택 안 함" /><span class="opt-main"><span class="opt-name opt-none">무시동 히터 선택 안 함</span></span></label></div>
+              <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="heater" value="lpg220" data-price="2200000" data-name="무시동 히터 (LPG · 히터 본체 · 기름통 · 센서 포함)" /><span class="opt-main"><span class="opt-name">무시동 히터 (LPG · 히터 본체 · 기름통 · 센서 포함) <span class="chip chip-auto">히터 본체 · 기름통 · 센서 포함</span></span><span class="opt-desc">LPG차 기준 · 히터 본체·기름통·센서 포함 가격</span></span><span class="opt-price">220만 원</span></label></div>
+            </div>
+          </div>
+          <div class="notice notice-info fuel-group" data-fuel-group="ev" hidden><strong>EV(전기차)는 무시동 히터가 해당되지 않습니다.</strong> 차량 배터리·히트펌프를 활용하세요.</div>
+
+          <div class="group-label">TV · 냉장고</div>
+          <div class="opt-list">
+            <div class="opt-item"><label class="opt"><input type="checkbox" class="opt-input" id="tv" data-price="900000" data-name="스마트 TV (27인치 · 삼성/LG · 브라켓 포함)" /><span class="opt-main"><span class="opt-name">스마트 TV (27인치)</span><span class="opt-desc">삼성/LG · 브라켓 포함</span></span><span class="opt-price">90만 원</span></label></div>
+            <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="fridge" value="none" checked data-price="0" data-name="냉장고 선택 안 함" /><span class="opt-main"><span class="opt-name opt-none">냉장고 선택 안 함</span></span></label></div>
+            <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="fridge" value="coolrun45" data-price="429000" data-name="쿨원 냉장고 45L (쇼바 포함)" /><span class="opt-main"><span class="opt-name">쿨원 냉장고 45L</span><span class="opt-desc">쇼바 포함</span></span><span class="opt-price">42.9만 원</span></label></div>
+            <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="fridge" value="coolrun55" data-price="479000" data-name="쿨원 냉장고 55L (쇼바 포함)" /><span class="opt-main"><span class="opt-name">쿨원 냉장고 55L</span><span class="opt-desc">쇼바 포함</span></span><span class="opt-price">47.9만 원</span></label></div>
+            <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="fridge" value="door3" data-price="780000" data-name="3도어 고급형 냉장고 45L (쇼바 포함)" /><span class="opt-main"><span class="opt-name">3도어 고급형 냉장고 45L</span><span class="opt-desc">쇼바 포함</span></span><span class="opt-price">78만 원</span></label></div>
+          </div>
+        </section>
+
+        <!-- STEP 6: 타프 · 룸텐트 -->
+        <section class="card sec-card" id="sec-tarp" aria-labelledby="sec-tarp-title">
+          <div class="card-head">
+            <div>
+              <span class="card-no">STEP 6</span>
+              <h2 class="card-title" id="sec-tarp-title">타프 · 룸텐트</h2>
+            </div>
+            <span class="card-sub">레일 양쪽·풀세트 할인 자동 계산</span>
+          </div>
+
+          <div class="group-label">타프 레일</div>
+          <div class="opt-list">
+            <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="rail_normal" value="none" checked data-price="0" data-name="일반 타프 레일 선택 안 함" /><span class="opt-main"><span class="opt-name opt-none">일반 타프 레일 선택 안 함</span></span></label></div>
+            <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="rail_normal" value="one" data-price="300000" data-name="일반 타프 레일 (한쪽)" /><span class="opt-main"><span class="opt-name">일반 타프 레일 (한쪽)</span><span class="opt-desc">운전석 또는 조수석 한쪽</span></span><span class="opt-price">30만 원</span></label></div>
+            <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="rail_normal" value="both" data-price="600000" data-name="일반 타프 레일 (양쪽)" /><span class="opt-main"><span class="opt-name">일반 타프 레일 (양쪽) <span class="chip chip-sale">-10만 원 할인</span></span><span class="opt-desc">양쪽 선택 시 60만 → 50만 원 (10만 원 할인 자동 적용 · 풀세트 구성 시 풀세트 할인 적용)</span></span><span class="opt-price">50만 원<small>정가 60만</small></span></label></div>
+
+            <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="rail_led" value="none" checked data-price="0" data-name="LED 타프 레일 선택 안 함" /><span class="opt-main"><span class="opt-name opt-none">LED 타프 레일 선택 안 함</span></span></label></div>
+            <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="rail_led" value="one" data-price="400000" data-name="LED 타프 레일 (한쪽)" /><span class="opt-main"><span class="opt-name">LED 타프 레일 (한쪽)</span><span class="opt-desc">운전석 또는 조수석 한쪽</span></span><span class="opt-price">40만 원</span></label></div>
+            <div class="opt-item"><label class="opt"><input type="radio" class="opt-input" name="rail_led" value="both" data-price="800000" data-name="LED 타프 레일 (양쪽)" /><span class="opt-main"><span class="opt-name">LED 타프 레일 (양쪽) <span class="chip chip-sale">-10만 원 할인</span></span><span class="opt-desc">양쪽 선택 시 80만 → 70만 원 (10만 원 할인 자동 적용 · 풀세트 구성 시 풀세트 할인 적용)</span></span><span class="opt-price">70만 원<small>정가 80만</small></span></label></div>
+          </div>
+
+          <div class="group-label">타프 구성품</div>
+          <div class="opt-list">
+            <div class="opt-item"><label class="opt"><input type="checkbox" class="opt-input" id="tarp" data-price="440000" data-name="타프" /><span class="opt-main"><span class="opt-name">타프</span></span><span class="opt-price">44만 원</span></label></div>
+            <div class="opt-item"><label class="opt"><input type="checkbox" class="opt-input" id="roomtent" data-price="440000" data-name="룸텐트 (4면)" /><span class="opt-main"><span class="opt-name">룸텐트 (4면)</span></span><span class="opt-price">44만 원</span></label></div>
+            <div class="opt-item"><label class="opt"><input type="checkbox" class="opt-input" id="poles" data-price="64000" data-name="폴대" /><span class="opt-main"><span class="opt-name">폴대</span></span><span class="opt-price">6.4만 원</span></label></div>
+            <div class="opt-item"><label class="opt"><input type="checkbox" class="opt-input" id="mesh_roomtent" data-price="380000" data-name="모기장식 4면 룸텐트" /><span class="opt-main"><span class="opt-name">모기장식 4면 룸텐트</span></span><span class="opt-price">38만 원</span></label></div>
+          </div>
+
+          <div class="fullset-box" id="fullsetStatus">
+            <strong>타프 풀세트 안내</strong> — 레일 한쪽(30만) + 타프(44만) + 룸텐트 4면(44만) + 폴대(6.4만) = <strong>124.4만 원</strong> → 풀세트 <strong>114.4만 원</strong> (10만 원 자동 할인). 레일+타프+룸텐트+폴대를 모두 선택하면 자동 적용되며, 풀세트 적용 시 레일 양쪽 할인(-10만 원)과 중복 적용되지 않습니다.
+            <br /><button type="button" class="fullset-btn" id="fullsetBtn">풀세트 한 번에 담기 (114.4만 원)</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- 선택 옵션 요약 -->
+      <aside class="summary-col" aria-label="선택 옵션 요약">
+        <section class="summary-card" id="summaryCard">
+          <div class="summary-head">
+            <h2>선택 옵션 요약</h2>
+            <span class="summary-count" id="summaryCount">선택 0개</span>
+          </div>
+          <div class="summary-lines" id="summaryLines"></div>
+          <div class="summary-totals">
+            <div class="srow active" id="sumVatExRow"><span>합계 (부가세 별도)</span><strong id="sumVatEx">0만 원</strong></div>
+            <div class="srow" id="sumVatIncRow"><span>부가세 포함 (×1.1)</span><strong id="sumVatInc">0만 원</strong></div>
+          </div>
+          <p class="summary-note">※ 현대 스타리아 기준 예상 견적 (부가세 별도) · 스타렉스는 소폭 차이가 있을 수 있습니다.<br />정확한 견적은 카카오톡 ID item119로 문의해 주세요.</p>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <nav class="site-footer-links" aria-label="사이트 안내">
+        <a href="/">홈</a>
+        <a href="/magazine">매거진</a>
+        <a href="/picks">차박 추천템</a>
+        <a href="/about">사이트 소개</a>
+        <a href="/privacy">개인정보처리방침</a>
+      </nav>
+      <div class="site-footer-brand">몬스터 캠핑 &amp; 동행 카라반 · 김상길 대표 · 경남 김해시 호계로 277 (대로변 현대오일뱅크 옆) · 카카오톡 ID item119 · 사업자등록번호 802-06-00368</div>
+      <p class="site-footer-note">※ 본 견적은 현대 스타리아 기준 예상 금액이며, 실제 차량 상태·옵션 구성에 따라 달라질 수 있습니다. 부가세는 별도입니다.</p>
+    </div>
+  </footer>
+
+  <!-- 하단 고정 바: 실시간 합계 + 부가세 토글 + 카톡으로 이 견적 보내기 -->
+  <div class="estimate-bar" id="estimateBar" role="region" aria-label="실시간 견적 합계">
+    <div class="estimate-bar-inner">
+      <div class="bar-top">
+        <div class="bar-total">
+          <span class="bar-label" id="barLabel">합계 · 부가세 별도</span>
+          <strong class="bar-amount" id="barAmount">0만 원</strong>
+          <span class="bar-sub" id="barSub">부가세 포함(×1.1) 0만 원</span>
+        </div>
+        <label class="vat-switch" for="vatToggle">
+          <input type="checkbox" id="vatToggle" />
+          <span class="vat-track" aria-hidden="true"><span class="vat-knob"></span></span>
+          <span class="vat-text">부가세 포함<br /><small>×1.1</small></span>
+        </label>
+      </div>
+      <button type="button" class="kakao-btn" id="kakaoCopyBtn" data-card="estimate-kakao-copy" data-track="estimate_kakao_copy">
+        <span class="ico" aria-hidden="true">💬</span> 카톡으로 이 견적 보내기
+      </button>
+    </div>
+  </div>
+
+  <!-- 카톡 복사 안내 모달 (item119) -->
+  <div class="modal-backdrop" id="kakao-modal" role="dialog" aria-modal="true" aria-labelledby="kakao-modal-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow-chip ok" id="kakaoCopyStatus">복사 완료</span>
+          <h2 id="kakao-modal-title">카카오톡으로 이 견적 보내기</h2>
+        </div>
+        <button type="button" class="modal-close-x" id="kakaoModalCloseX" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-lead">선택하신 옵션 요약이 클립보드에 복사되었습니다. 카카오톡에서 <strong>ID item119</strong>를 검색한 뒤 대화방에 붙여넣기(Ctrl+V / 길게 눌러 붙여넣기)로 보내 주세요.</p>
+        <pre class="share-text" id="kakaoShareText"></pre>
+        <div class="modal-actions">
+          <a class="btn btn-primary" href="https://pf.kakao.com/_xlxenIb" target="_blank" rel="noopener">카카오톡 채널 열기 · item119</a>
+          <button type="button" class="btn btn-secondary" id="kakaoRecopyBtn">요약 다시 복사</button>
+          <button type="button" class="btn btn-ghost" id="kakaoModalCloseBtn">닫기</button>
+        </div>
+        <p class="modal-note">※ 카카오톡 친구추가에서 <strong>item119</strong>를 검색하면 채널로 바로 상담할 수 있습니다. 전화 상담은 받지 않습니다.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var MAN = 10000;
+      function m(v) { return Math.round(v * MAN); }
+      var BATTERY_AH = [120, 200, 240, 300, 360, 400, 460, 600];
+      var SEC_ORDER = ["seat", "interior", "exterior", "electric", "hvac", "tarp"];
+      var SEC_TITLE = {
+        seat: "1. 시트 · 레일 · 구조변경",
+        interior: "2. 바닥 · 실내 마감 · 전면장 · 가구",
+        exterior: "3. 커튼 · 모기장 · 환기 · 수납 · 팝업 · 외장",
+        electric: "4. 전기 장치 · 배터리 · 태양광 · 조명",
+        hvac: "5. 냉난방 · TV · 냉장고",
+        tarp: "6. 타프 · 룸텐트"
+      };
+      var BODY_LABEL = { seung: "승합", van3: "3밴", van5: "5밴" };
+      var FUEL_LABEL = { diesel: "디젤", gasoline: "가솔린", lpg: "LPG", ev: "EV" };
+      var HEATER_CHIP = { diesel: "디젤", gasoline: "가솔린", lpg: "LPG", ev: "EV" };
+      var FUEL_NOTES = {
+        diesel: "디젤 선택 시 무시동 히터는 중국산 MD(90만 원) 또는 독일 베바스토(150만 원) 중 선택할 수 있습니다.",
+        gasoline: "가솔린 선택 시 무시동 히터는 독일 베바스토 180만 원입니다.",
+        lpg: "LPG 선택 시 무시동 히터는 히터 본체·기름통·센서 포함 220만 원입니다.",
+        ev: "EV(전기차) 선택 시 내연기관용 인산철 배터리·인버터·알터 부스터·무시동 히터가 제외되고, EV 풀 전기 작업(SMPS 포함 · 220V→12V 변환 50A 포함) 100만 원 옵션이 나타납니다. 고정식 스텝 발판은 45만 원입니다."
+      };
+
+      function $(sel, root) { return (root || document).querySelector(sel); }
+      function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function radioVal(name) {
+        var el = $('input[name="' + name + '"]:checked');
+        return el ? el.value : "none";
+      }
+      function isChecked(id) {
+        var el = document.getElementById(id);
+        return !!(el && el.checked);
+      }
+      function qtyOf(el) {
+        var q = parseInt(el.dataset.qty || "1", 10);
+        return isNaN(q) || q < 1 ? 1 : q;
+      }
+      function fmtMan(won) {
+        var v = won / MAN;
+        var rounded = Math.round(v * 100) / 100;
+        var s = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
+        var parts = s.split(".");
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        return parts.join(".") + "만 원";
+      }
+
+      var state = { seatSize: "2" };
+      var lastLines = [];
+
+      /* ── 규칙 반영 (숨김·잠금·라벨) ─────────────────────────────── */
+      function syncRuleUI() {
+        var body = radioVal("body");
+        var fuel = radioVal("fuel");
+        var seat = radioVal("seat");
+
+        /* 3밴 / 5밴 엠보 레자 시공 자동 체크 (필수 · 해제 불가) */
+        var emboChk = $("#emboChk");
+        var emboItem = $("#emboItem");
+        if (body === "van3" || body === "van5") {
+          var is3 = body === "van3";
+          emboChk.checked = true;
+          $("#emboName").textContent = (is3 ? "3밴" : "5밴") + " 실내 엠보 레자 시공";
+          $("#emboDesc").textContent = "철판 노출부 전체 마감 · " + (is3 ? "3밴" : "5밴") + " 차종 자동 포함 (해제 불가 · 필수)";
+          $("#emboPrice").textContent = fmtMan(is3 ? m(200) : m(190));
+          $("#emboChip").textContent = "차종 자동 포함 · 필수";
+          $("#emboChip").className = "chip chip-auto";
+          emboItem.classList.add("auto-on");
+          emboItem.classList.remove("is-off");
+        } else {
+          emboChk.checked = false;
+          $("#emboName").textContent = "실내 엠보 레자 시공";
+          $("#emboDesc").textContent = "승합은 실내 마감이 기본 적용되어 불필요합니다.";
+          $("#emboPrice").textContent = "";
+          $("#emboChip").textContent = "승합 불필요";
+          $("#emboChip").className = "chip";
+          emboItem.classList.remove("auto-on");
+          emboItem.classList.add("is-off");
+        }
+
+        /* 시트 자동 포함 패널 · MKG 잠금 */
+        var seatOn = seat !== "none";
+        $("#seatAutoPanel").hidden = !seatOn;
+        $("#seatHint").hidden = seatOn;
+        var needSize = seat === "mkg" || seat === "stech";
+        $("#seatSizeToggle").hidden = !needSize;
+        $$("#seatSizeToggle button").forEach(function (b) {
+          b.classList.toggle("active", b.dataset.seatSize === state.seatSize);
+        });
+
+        var mkg = seat === "mkg";
+        var steelInput = $("#steelPart");
+        steelInput.disabled = mkg;
+        $("#steelPartItem").classList.toggle("locked", mkg);
+        $("#steelLockChip").hidden = !mkg;
+        if (mkg && steelInput.checked) {
+          var nonePart = $('input[name="side_parts"][value="none"]');
+          if (nonePart) nonePart.checked = true;
+        }
+        $("#mkgNotice").hidden = !mkg;
+        $("#woodChip").hidden = !mkg;
+
+        /* 연료별 무시동 히터 그룹 */
+        $$(".fuel-group").forEach(function (g) {
+          g.hidden = g.dataset.fuelGroup !== fuel;
+        });
+        var activeGroup = fuel === "ev" ? null : $('.fuel-group[data-fuel-group="' + fuel + '"]');
+        var curHeater = $('input[name="heater"]:checked');
+        if (!activeGroup) {
+          if (curHeater) curHeater.checked = false;
+        } else if (!curHeater || !activeGroup.contains(curHeater)) {
+          $$('input[name="heater"]').forEach(function (i) { i.checked = false; });
+          var noneHeater = activeGroup.querySelector('input[name="heater"][value="none"]');
+          if (noneHeater) noneHeater.checked = true;
+        }
+        $("#heaterFuelChip").textContent = HEATER_CHIP[fuel] || fuel;
+
+        /* 내연기관 전용 / EV 전용 노출 */
+        var ev = fuel === "ev";
+        $$(".ice-only").forEach(function (el) { el.hidden = ev; });
+        $$(".ev-only").forEach(function (el) { el.hidden = !ev; });
+        $$(".ev-hide").forEach(function (el) { el.hidden = ev; });
+        var altInput = $("#alt_booster");
+        if (ev && altInput && altInput.checked) altInput.checked = false;
+        $("#fuelNote").textContent = FUEL_NOTES[fuel] || "";
+
+        /* 고정식 스텝 발판: EV 45만 / 내연기관 40만 */
+        var stepEl = $("#step");
+        stepEl.dataset.price = String(ev ? m(45) : m(40));
+        stepEl.dataset.name = ev ? "고정식 스텝 발판 (전기차)" : "고정식 스텝 발판 (디젤·가솔린·LPG)";
+        $("#stepName").textContent = ev ? "고정식 스텝 발판 (전기차)" : "고정식 스텝 발판 (내연기관)";
+        $("#stepDesc").textContent = ev ? "전기차 45만 원" : "내연기관 40만 원 (디젤 기준)";
+        $("#stepPrice").textContent = fmtMan(ev ? m(45) : m(40));
+
+        /* 인산철 배터리 기타 용량 슬라이더 */
+        $("#batteryCustomPanel").hidden = radioVal("battery") !== "custom";
+        var ahIdx = Number($("#batteryAhSlider").value) || 0;
+        var ah = BATTERY_AH[ahIdx];
+        $("#batteryCustomAh").textContent = ah + "Ah";
+        $("#batteryCustomPrice").textContent = fmtMan(ah * 7000);
+        $$("#batteryChips button").forEach(function (b, i) {
+          b.classList.toggle("active", i === ahIdx);
+        });
+
+        /* 수량 스테퍼 행 */
+        $$("input[data-qty-max]").forEach(function (inp) {
+          var row = $('[data-qty-row="' + inp.id + '"]');
+          if (!row) return;
+          row.hidden = !inp.checked;
+          var v = qtyOf(inp);
+          row.querySelector("[data-qty-val]").textContent = String(v);
+          var tot = row.querySelector("[data-qty-total]");
+          if (tot) tot.textContent = fmtMan((Number(inp.dataset.price) || 0) * v);
+          row.querySelectorAll(".qty-btn").forEach(function (btn) {
+            var next = v + Number(btn.dataset.step);
+            btn.disabled = next < 1 || next > Number(inp.dataset.qtyMax);
+          });
+        });
+
+        /* 타프 풀세트 자동 할인 안내 */
+        var rn = radioVal("rail_normal");
+        var rl = radioVal("rail_led");
+        var fsDone = (rn !== "none" || rl !== "none") && isChecked("tarp") && isChecked("roomtent") && isChecked("poles");
+        var fsBox = $("#fullsetStatus");
+        fsBox.classList.toggle("done", fsDone);
+        if (fsDone) {
+          var railAmt = 0;
+          if (rn === "one") railAmt += m(30); else if (rn === "both") railAmt += m(60);
+          if (rl === "one") railAmt += m(40); else if (rl === "both") railAmt += m(80);
+          var base = railAmt + m(44) + m(44) + m(6.4);
+          fsBox.innerHTML = '<strong>✅ 타프 풀세트 할인 적용 중</strong> — 레일+타프+룸텐트+폴대 합계 ' + fmtMan(base) +
+            ' → 풀세트 <strong>' + fmtMan(base - m(10)) + '</strong> (-10만 원 자동 할인 · 레일 양쪽 할인은 풀세트 할인으로 대체, 중복 없음)';
+        } else {
+          fsBox.innerHTML = '<strong>타프 풀세트 안내</strong> — 레일 한쪽(30만) + 타프(44만) + 룸텐트 4면(44만) + 폴대(6.4만) = <strong>124.4만 원</strong> → 풀세트 <strong>114.4만 원</strong> (10만 원 자동 할인). 레일+타프+룸텐트+폴대를 모두 선택하면 자동 적용되며, 풀세트 적용 시 레일 양쪽 할인(-10만 원)과 중복 적용되지 않습니다.' +
+            '<br /><button type="button" class="fullset-btn" id="fullsetBtn">풀세트 한 번에 담기 (114.4만 원)</button>';
+        }
+      }
+
+      /* ── 견적 라인 수집 ────────────────────────────────────────── */
+      function addCheck(lines, id, sec) {
+        var el = document.getElementById(id);
+        if (!el || !el.checked) return;
+        var hiddenWrap = el.closest("[hidden]");
+        if (hiddenWrap) return;
+        var q = el.dataset.qty ? qtyOf(el) : 1;
+        var name = el.dataset.name || "";
+        if (q > 1) name += " × " + q;
+        lines.push({
+          sec: sec,
+          name: name,
+          amount: (Number(el.dataset.price) || 0) * q,
+          kind: el.dataset.kind || "opt"
+        });
+      }
+      function addRadio(lines, name, sec) {
+        var el = $('input[name="' + name + '"]:checked');
+        if (!el || el.value === "none") return;
+        if (el.closest("[hidden]")) return;
+        lines.push({ sec: sec, name: el.dataset.name, amount: Number(el.dataset.price) || 0, kind: "opt" });
+      }
+
+      function collectLines() {
+        var lines = [];
+        function add(sec, name, amount, kind) { lines.push({ sec: sec, name: name, amount: amount, kind: kind || "opt" }); }
+        var body = radioVal("body");
+        var fuel = radioVal("fuel");
+
+        /* 1. 시트 */
+        var seat = radioVal("seat");
+        if (seat !== "none") {
+          var seatEl = $('input[name="seat"]:checked');
+          var seatName = seatEl.dataset.name || "";
+          if (seat === "mkg" || seat === "stech") seatName += " · " + state.seatSize + "인승";
+          add("seat", seatName, Number(seatEl.dataset.price) || 0, "opt");
+          add("seat", "시트 레일 교체 (전 포지션 고정용)", m(50), "auto");
+          add("seat", "구조변경 비용 (캠핑카 / 승용 공통)", m(50), "auto");
+          add("seat", "안전벨트 경고등 처리 (검사용 · 수동/전동 공통)", m(10), "auto");
+          add("seat", "실내 문 열림 스위치 (트렁크·슬라이딩 도어)", 0, "service");
+          add("seat", "트렁크 손잡이", 0, "service");
+        }
+        addCheck(lines, "seat_remove2", "seat");
+        addCheck(lines, "seat_assist_indep", "seat");
+        addCheck(lines, "seat_rotate2", "seat");
+        addCheck(lines, "seat_rotate1", "seat");
+        addCheck(lines, "seat_leather", "seat");
+
+        /* 2. 바닥 · 실내 마감 · 전면장 · 가구 */
+        addRadio(lines, "floor", "interior");
+        if (body === "van3") add("interior", "3밴 실내 엠보 레자 시공 (철판 노출부 전체 마감)", m(200), "auto");
+        else if (body === "van5") add("interior", "5밴 실내 엠보 레자 시공 (철판 노출부 전체 마감)", m(190), "auto");
+        addCheck(lines, "embo_partial", "interior");
+        addRadio(lines, "front_panel", "interior");
+        addCheck(lines, "driver_side_panel", "interior");
+        addRadio(lines, "side_parts", "interior");
+        addRadio(lines, "side_sink", "interior");
+        addCheck(lines, "furni2f", "interior");
+        addCheck(lines, "console_base", "interior");
+        addCheck(lines, "micro_bracket", "interior");
+
+        /* 3. 커튼 · 모기장 · 환기 · 수납 · 팝업 · 외장 */
+        addCheck(lines, "curtain1", "exterior");
+        addCheck(lines, "curtain23", "exterior");
+        addCheck(lines, "trunk_net", "exterior");
+        addCheck(lines, "door_mesh", "exterior");
+        addCheck(lines, "door_zip", "exterior");
+        addCheck(lines, "camper_vent", "exterior");
+        addCheck(lines, "window_bag", "exterior");
+        addCheck(lines, "trunk_bag", "exterior");
+        addRadio(lines, "popup", "exterior");
+        addCheck(lines, "step", "exterior");
+
+        /* 4. 전기 장치 · 배터리 · 태양광 · 조명 */
+        if (fuel === "ev") {
+          addCheck(lines, "ev_full", "electric");
+        } else {
+          var battery = radioVal("battery");
+          if (battery === "custom") {
+            var ah = BATTERY_AH[Number($("#batteryAhSlider").value) || 0];
+            add("electric", "인산철 배터리 (기타 용량 · " + ah + "Ah · 1Ah=7,000원)", ah * 7000, "opt");
+          } else {
+            addRadio(lines, "battery", "electric");
+          }
+          addRadio(lines, "inverter", "electric");
+        }
+        addCheck(lines, "main_panel", "electric");
+        addCheck(lines, "shore_charger", "electric");
+        addCheck(lines, "drive_charger", "electric");
+        addCheck(lines, "alt_booster", "electric");
+        addCheck(lines, "battery_floor_box", "electric");
+        addRadio(lines, "solar", "electric");
+        addCheck(lines, "lamp_round", "electric");
+        addCheck(lines, "lamp_square", "electric");
+
+        /* 5. 냉난방 · TV · 냉장고 */
+        addRadio(lines, "ac", "hvac");
+        if (fuel !== "ev") addRadio(lines, "heater", "hvac");
+        addCheck(lines, "tv", "hvac");
+        addRadio(lines, "fridge", "hvac");
+
+        /* 6. 타프 · 룸텐트 (풀세트 성립 시 풀세트 할인만 적용 · 레일 양쪽 할인 중복 금지) */
+        var railN = radioVal("rail_normal");
+        var railL = radioVal("rail_led");
+        var fullset = (railN !== "none" || railL !== "none") && isChecked("tarp") && isChecked("roomtent") && isChecked("poles");
+        if (railN === "one") add("tarp", "일반 타프 레일 (한쪽)", m(30), "opt");
+        if (railN === "both") {
+          add("tarp", "일반 타프 레일 (양쪽)", m(60), "opt");
+          if (!fullset) add("tarp", "일반 타프 레일 양쪽 할인 (60만 → 50만)", -m(10), "discount");
+        }
+        if (railL === "one") add("tarp", "LED 타프 레일 (한쪽)", m(40), "opt");
+        if (railL === "both") {
+          add("tarp", "LED 타프 레일 (양쪽)", m(80), "opt");
+          if (!fullset) add("tarp", "LED 타프 레일 양쪽 할인 (80만 → 70만)", -m(10), "discount");
+        }
+        addCheck(lines, "tarp", "tarp");
+        addCheck(lines, "roomtent", "tarp");
+        addCheck(lines, "poles", "tarp");
+        if (fullset) {
+          add("tarp", "타프 풀세트 할인 (레일+타프+룸텐트+폴대 통합 10만 원 할인)", -m(10), "discount");
+        }
+        addCheck(lines, "mesh_roomtent", "tarp");
+
+        return lines;
+      }
+
+      /* ── 합계 계산 & 화면 반영 ─────────────────────────────────── */
+      function update() {
+        syncRuleUI();
+        var lines = collectLines();
+        lastLines = lines;
+        var total = lines.reduce(function (s, l) { return s + l.amount; }, 0);
+        var vatTotal = Math.round(total * 1.1);
+        var included = $("#vatToggle").checked;
+
+        if (included) {
+          $("#barLabel").textContent = "합계 · 부가세 포함 (×1.1)";
+          $("#barAmount").textContent = fmtMan(vatTotal);
+          $("#barSub").textContent = "부가세 별도 " + fmtMan(total);
+        } else {
+          $("#barLabel").textContent = "합계 · 부가세 별도";
+          $("#barAmount").textContent = fmtMan(total);
+          $("#barSub").textContent = "부가세 포함(×1.1) " + fmtMan(vatTotal);
+        }
+
+        renderSummary(lines, total, vatTotal, included);
+      }
+
+      function renderSummary(lines, total, vatTotal, included) {
+        var box = $("#summaryLines");
+        var optCount = lines.filter(function (l) { return l.kind === "opt"; }).length;
+        var autoCount = lines.filter(function (l) { return l.kind === "auto" || l.kind === "service"; }).length;
+        var saleCount = lines.filter(function (l) { return l.kind === "discount"; }).length;
+        var cnt = "선택 " + optCount + "개";
+        if (autoCount) cnt += " · 자동 " + autoCount + "개";
+        if (saleCount) cnt += " · 할인 " + saleCount + "건";
+        $("#summaryCount").textContent = cnt;
+
+        if (!lines.length) {
+          box.innerHTML = '<p class="sum-empty">아직 선택한 옵션이 없습니다.<br>차종·연료를 고르고 원하는 옵션을 체크해 보세요.</p>';
+        } else {
+          var html = "";
+          SEC_ORDER.forEach(function (sec) {
+            var rows = lines.filter(function (l) { return l.sec === sec; });
+            if (!rows.length) return;
+            html += '<div class="sum-group-title">' + esc(SEC_TITLE[sec]) + "</div>";
+            rows.forEach(function (l) {
+              var cls = "sum-line" + (l.kind === "discount" ? " discount" : "") +
+                (l.kind === "service" ? " is-svc" : "");
+              var chip = "";
+              if (l.kind === "auto") chip = '<span class="chip chip-auto">자동</span>';
+              else if (l.kind === "service") chip = '<span class="chip chip-svc">서비스</span>';
+              else if (l.kind === "discount") chip = '<span class="chip chip-sale">할인</span>';
+              var amt;
+              if (l.kind === "service") amt = "0원";
+              else if (l.amount < 0) amt = "-" + fmtMan(Math.abs(l.amount));
+              else amt = fmtMan(l.amount);
+              html += '<div class="' + cls + '"><span class="nm">' + esc(l.name) + chip +
+                '</span><span class="amt">' + amt + "</span></div>";
+            });
+          });
+          box.innerHTML = html;
+        }
+        $("#sumVatEx").textContent = fmtMan(total);
+        $("#sumVatInc").textContent = fmtMan(vatTotal);
+        $("#sumVatExRow").classList.toggle("active", !included);
+        $("#sumVatIncRow").classList.toggle("active", included);
+      }
+
+      /* ── 카톡 견적 요약 텍스트 ─────────────────────────────────── */
+      function buildShareText(lines) {
+        var total = lines.reduce(function (s, l) { return s + l.amount; }, 0);
+        var vatTotal = Math.round(total * 1.1);
+        var out = [];
+        out.push("[몬스터 캠핑 & 동행 카라반 · 스타리아 자동 견적]");
+        out.push("■ 차종: 스타리아 " + (BODY_LABEL[radioVal("body")] || "") + " / 연료: " + (FUEL_LABEL[radioVal("fuel")] || ""));
+        out.push("");
+        SEC_ORDER.forEach(function (sec) {
+          var rows = lines.filter(function (l) { return l.sec === sec; });
+          if (!rows.length) return;
+          out.push("【" + SEC_TITLE[sec] + "】");
+          rows.forEach(function (l) {
+            var tag = "";
+            if (l.kind === "auto") tag = " [자동 포함]";
+            else if (l.kind === "service") tag = " [서비스]";
+            else if (l.kind === "discount") tag = " [할인]";
+            var amt;
+            if (l.kind === "service") amt = "0원";
+            else if (l.amount < 0) amt = "-" + fmtMan(Math.abs(l.amount));
+            else amt = fmtMan(l.amount);
+            out.push("- " + l.name + tag + ": " + amt);
+          });
+          out.push("");
+        });
+        out.push("【합계】");
+        out.push("- 부가세 별도: " + fmtMan(total));
+        out.push("- 부가세 포함(×1.1): " + fmtMan(vatTotal));
+        out.push("");
+        out.push("※ 현대 스타리아 기준 예상 견적 (부가세 별도) · 스타렉스는 소폭 차이가 있을 수 있습니다.");
+        out.push("※ 카카오톡 ID item119로 문의해 주세요.");
+        return out.join("\n");
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return fallbackCopy(text); });
+        }
+        return Promise.resolve(fallbackCopy(text));
+      }
+      function fallbackCopy(text) {
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.top = "-1000px";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, ta.value.length);
+          var ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          return ok;
+        } catch (e) { return false; }
+      }
+
+      /* ── 모달 ──────────────────────────────────────────────────── */
+      function openModal() {
+        $("#kakao-modal").classList.add("open");
+        document.body.classList.add("modal-open");
+      }
+      function closeModal() {
+        $("#kakao-modal").classList.remove("open");
+        document.body.classList.remove("modal-open");
+      }
+
+      $("#kakaoModalCloseX").addEventListener("click", closeModal);
+      $("#kakaoModalCloseBtn").addEventListener("click", closeModal);
+      $("#kakao-modal").addEventListener("click", function (e) {
+        if (e.target === this) closeModal();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && $("#kakao-modal").classList.contains("open")) closeModal();
+      });
+
+      $("#kakaoCopyBtn").addEventListener("click", function () {
+        update();
+        var text = buildShareText(lastLines);
+        var btn = this;
+        copyText(text).then(function (ok) {
+          $("#kakaoShareText").textContent = text;
+          var st = $("#kakaoCopyStatus");
+          if (ok) {
+            st.textContent = "복사 완료";
+            st.className = "eyebrow-chip ok";
+          } else {
+            st.textContent = "복사 차단됨 — 아래 텍스트를 직접 복사해 주세요";
+            st.className = "eyebrow-chip warn";
+          }
+          openModal();
+        });
+        try {
+          var payload = JSON.stringify({
+            event: "estimate_kakao_copy",
+            card: btn.dataset.card || "estimate-kakao-copy",
+            page: window.location.pathname || "/estimate"
+          });
+          if (navigator.sendBeacon) {
+            navigator.sendBeacon("/api/track", new Blob([payload], { type: "application/json" }));
+          } else if (window.fetch) {
+            fetch("/api/track", {
+              method: "POST", keepalive: true,
+              headers: { "Content-Type": "application/json" }, body: payload
+            }).catch(function () {});
+          }
+        } catch (e) {}
+      });
+
+      $("#kakaoRecopyBtn").addEventListener("click", function () {
+        copyText($("#kakaoShareText").textContent).then(function (ok) {
+          var st = $("#kakaoCopyStatus");
+          if (ok) { st.textContent = "복사 완료"; st.className = "eyebrow-chip ok"; }
+          else { st.textContent = "복사 차단됨 — 아래 텍스트를 직접 복사해 주세요"; st.className = "eyebrow-chip warn"; }
+        });
+      });
+
+      /* ── 이벤트 ───────────────────────────────────────────────── */
+      document.addEventListener("change", function (ev) {
+        var t = ev.target;
+        if (!t.matches || !t.matches("input.opt-input, #vatToggle")) return;
+        if (t.matches('input[name="fuel"]') && t.value === "ev") {
+          ["battery", "inverter"].forEach(function (name) {
+            var checked = $('input[name="' + name + '"]:checked');
+            if (checked && checked.value !== "none") {
+              var noneEl = $('input[name="' + name + '"][value="none"]');
+              if (noneEl) noneEl.checked = true;
+            }
+          });
+          var altBooster = $("#alt_booster");
+          if (altBooster) altBooster.checked = false;
+        }
+        update();
+      });
+
+      document.addEventListener("click", function (ev) {
+        var btn = ev.target.closest ? ev.target.closest(".qty-btn") : null;
+        if (!btn) return;
+        var row = btn.closest("[data-qty-row]");
+        if (!row) return;
+        var inp = document.getElementById(row.getAttribute("data-qty-row"));
+        if (!inp) return;
+        var max = Number(inp.dataset.qtyMax) || 1;
+        var q = qtyOf(inp) + Number(btn.dataset.step);
+        q = Math.max(1, Math.min(max, q));
+        inp.dataset.qty = String(q);
+        update();
+      });
+
+      $("#seatSizeToggle").addEventListener("click", function (ev) {
+        var b = ev.target.closest ? ev.target.closest("button[data-seat-size]") : null;
+        if (!b) return;
+        state.seatSize = b.dataset.seatSize;
+        update();
+      });
+
+      $("#batteryAhSlider").addEventListener("input", function () { update(); });
+      $("#batteryChips").addEventListener("click", function (ev) {
+        var b = ev.target.closest ? ev.target.closest("button[data-idx]") : null;
+        if (!b) return;
+        $("#batteryAhSlider").value = b.dataset.idx;
+        update();
+      });
+
+      document.addEventListener("click", function (ev) {
+        if (!ev.target.closest) return;
+        if (ev.target.closest("#fullsetBtn")) {
+          var rnOne = $('input[name="rail_normal"][value="one"]');
+          if (rnOne) rnOne.checked = true;
+          var rlNone = $('input[name="rail_led"][value="none"]');
+          if (rlNone) rlNone.checked = true;
+          ["tarp", "roomtent", "poles"].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) el.checked = true;
+          });
+          update();
+        }
+      });
+
+      $("#resetBtn").addEventListener("click", function () {
+        $$('input[name="body"]').forEach(function (el) { el.checked = el.value === "seung"; });
+        $$('input[name="fuel"]').forEach(function (el) { el.checked = el.value === "diesel"; });
+        $$('input.opt-input[type="radio"]').forEach(function (el) {
+          if (el.name === "body" || el.name === "fuel") return;
+          el.checked = el.value === "none";
+        });
+        $$('input.opt-input[type="checkbox"]').forEach(function (el) {
+          el.checked = false;
+          if (el.dataset.qtyMax) el.dataset.qty = "1";
+        });
+        $("#batteryAhSlider").value = "3";
+        $("#vatToggle").checked = false;
+        state.seatSize = "2";
+        update();
+      });
+
+      /* 외부 검증용 훅 (읽기 전용) */
+      window.__estimate = {
+        lines: function () { return lastLines.slice(); },
+        total: function () { return lastLines.reduce(function (s, l) { return s + l.amount; }, 0); },
+        shareText: function () { return buildShareText(lastLines); }
+      };
+
+      update();
+    })();
+  </script>
+</body>
+</html>
