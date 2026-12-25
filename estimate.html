@@ -399,6 +399,114 @@
     .btn-ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
     .modal-note { margin: 10px 0 0; font-size: 11.5px; line-height: 1.6; color: var(--muted); }
     body.modal-open { overflow: hidden; }
+
+    /* ── 견적서 출력 (미리보기 · 인쇄/PDF · 이미지 · 공유) ───────────── */
+    .bar-actions { display: flex; gap: 8px; }
+    .bar-actions .kakao-btn { flex: 1 1 auto; width: auto; }
+    .quote-open-btn {
+      flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 50px; padding: 10px 14px; border-radius: 13px;
+      border: 1.5px solid rgba(243, 188, 79, 0.65); background: rgba(243, 188, 79, 0.12);
+      color: #F3BC4F; font-size: 15px; font-weight: 900; letter-spacing: -0.01em; cursor: pointer;
+      white-space: nowrap;
+    }
+    .quote-open-btn:active { transform: scale(0.985); }
+    @media (min-width: 820px) {
+      .bar-actions { flex: 0 0 auto; }
+      .bar-actions .kakao-btn { min-width: 260px; }
+    }
+    .summary-quote-btn {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      width: 100%; min-height: 48px; margin-top: 12px; padding: 10px 14px; border-radius: 12px;
+      border: 1.5px solid var(--accent); background: rgba(27, 77, 62, 0.07);
+      color: var(--accent); font-size: 14.5px; font-weight: 900; cursor: pointer;
+    }
+    .summary-quote-btn:active { transform: scale(0.985); }
+
+    .modal-box-wide { max-width: 860px; }
+    .quote-status { min-height: 20px; margin: 0 0 10px; font-size: 13px; font-weight: 800; color: var(--accent); }
+    .quote-status.warn { color: var(--danger); }
+    .quote-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+    @media (min-width: 700px) { .quote-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .quote-actions .btn { min-height: 48px; font-size: 14px; padding: 9px 8px; }
+    .btn-kakao { background: #FEE500; color: #191600; border: 1px solid #E6CF00; }
+    .quote-guide {
+      margin: 0 0 12px; padding: 11px 13px; border-radius: 12px;
+      background: var(--panel-2); border: 1px solid var(--border);
+      font-size: 12.5px; line-height: 1.65; color: var(--muted);
+    }
+    .quote-guide strong { color: var(--text); }
+    .quote-sheet-wrap { background: #E7E3D9; border: 1px solid var(--border); border-radius: 12px; padding: 12px; overflow-x: auto; }
+    @media (max-width: 560px) { .quote-sheet-wrap { padding: 6px; } }
+
+    /* A4 견적서 양식 */
+    .quote-sheet {
+      width: 100%; max-width: 794px; margin: 0 auto; background: #FFFFFF; color: #1B201E;
+      border: 1px solid #CFC9BB; box-shadow: 0 6px 22px rgba(20, 25, 22, 0.14);
+      padding: 40px 44px 34px; font-size: 13.5px; line-height: 1.5;
+    }
+    @media (max-width: 560px) { .quote-sheet { padding: 22px 16px 18px; font-size: 12px; } }
+    .qs-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; border-bottom: 3px solid #1B4D3E; padding-bottom: 14px; }
+    .qs-brand { font-size: 19px; font-weight: 900; letter-spacing: -0.01em; color: #1B4D3E; line-height: 1.3; }
+    @media (max-width: 560px) { .qs-brand { font-size: 16px; } }
+    .qs-brand-sub { margin-top: 3px; font-size: 11.5px; color: #525B56; line-height: 1.55; }
+    .qs-doc { text-align: right; flex: 0 0 auto; }
+    .qs-doc-title { font-size: 26px; font-weight: 900; letter-spacing: 0.28em; color: #1B201E; line-height: 1.2; }
+    @media (max-width: 560px) { .qs-doc-title { font-size: 20px; } }
+    .qs-doc-meta { margin-top: 5px; font-size: 11.5px; color: #525B56; line-height: 1.6; font-variant-numeric: tabular-nums; }
+    .qs-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 22px; margin: 16px 0 14px; }
+    @media (max-width: 560px) { .qs-meta { grid-template-columns: 1fr; gap: 4px; } }
+    .qs-meta-row { display: flex; gap: 8px; font-size: 13px; }
+    .qs-meta-row dt { flex: 0 0 74px; font-weight: 800; color: #1B4D3E; }
+    .qs-meta-row dd { margin: 0; font-weight: 600; }
+    .qs-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    .qs-table th {
+      background: #1B4D3E; color: #FFFFFF; font-size: 12.5px; font-weight: 800;
+      padding: 8px 9px; text-align: left; border: 1px solid #1B4D3E;
+    }
+    .qs-table th.num, .qs-table td.num { text-align: right; white-space: nowrap; }
+    .qs-table th.ctr, .qs-table td.ctr { text-align: center; white-space: nowrap; }
+    .qs-table td { padding: 7px 9px; border: 1px solid #DCD7CC; vertical-align: top; }
+    .qs-table tr.qs-sec td {
+      background: #EFECE5; font-weight: 900; color: #1B4D3E; font-size: 12.5px; padding: 6px 9px;
+    }
+    .qs-table tr.qs-discount td { color: #15803D; }
+    .qs-table tr.qs-service td.num { color: #8A6A1F; font-weight: 800; }
+    .qs-tag { display: inline-block; margin-left: 5px; padding: 0 6px; border-radius: 999px; font-size: 10px; font-weight: 800; line-height: 1.7; vertical-align: 1px; background: rgba(27, 77, 62, 0.1); color: #1B4D3E; border: 1px solid rgba(27, 77, 62, 0.3); }
+    .qs-tag.svc { background: rgba(176, 138, 46, 0.14); color: #8A6A1F; border-color: rgba(176, 138, 46, 0.45); }
+    .qs-tag.sale { background: rgba(21, 128, 61, 0.12); color: #15803D; border-color: rgba(21, 128, 61, 0.4); }
+    .qs-empty { padding: 26px 10px !important; text-align: center; color: #525B56; }
+    .qs-totals { margin: 14px 0 0 auto; width: min(340px, 100%); border-top: 2px solid #1B201E; }
+    .qs-trow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 6px 2px; font-size: 13px; color: #525B56; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .qs-trow strong { color: #1B201E; font-weight: 900; white-space: nowrap; }
+    .qs-trow.grand { border-top: 1px solid #DCD7CC; margin-top: 2px; padding-top: 9px; font-size: 14px; color: #1B4D3E; }
+    .qs-trow.grand strong { font-size: 19px; color: #1B4D3E; }
+    .qs-notes { margin: 18px 0 0; padding: 12px 14px; background: #F6F4EF; border: 1px solid #DCD7CC; border-radius: 10px; font-size: 11.5px; line-height: 1.7; color: #525B56; }
+    .qs-notes strong { color: #1B201E; }
+    .qs-sign { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; margin-top: 20px; font-size: 12.5px; color: #525B56; line-height: 1.7; }
+    .qs-sign .qs-sign-name { text-align: right; font-weight: 700; color: #1B201E; }
+    .qs-sign .qs-sign-name strong { font-size: 15px; }
+
+    /* 인쇄: 견적서 양식만 A4로 */
+    @media print {
+      @page { size: A4; margin: 10mm; }
+      body { padding-bottom: 0 !important; background: #FFFFFF !important; }
+      body > *:not(#quote-modal) { display: none !important; }
+      #quote-modal {
+        display: block !important; position: static !important; inset: auto !important;
+        background: none !important; backdrop-filter: none !important; padding: 0 !important;
+      }
+      #quote-modal .modal-box {
+        max-width: none !important; max-height: none !important; border: 0 !important;
+        border-radius: 0 !important; box-shadow: none !important; overflow: visible !important;
+      }
+      #quote-modal .modal-head, #quote-modal .no-print { display: none !important; }
+      #quote-modal .modal-body { overflow: visible !important; padding: 0 !important; }
+      .quote-sheet-wrap { background: none !important; border: 0 !important; padding: 0 !important; overflow: visible !important; }
+      .quote-sheet { max-width: none !important; width: 100% !important; border: 0 !important; box-shadow: none !important; padding: 6mm 4mm !important; }
+      .qs-table th, .qs-table tr.qs-sec td, .qs-notes { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .qs-table tr { break-inside: avoid; }
+    }
   </style>
 </head>
 <body>
@@ -882,6 +990,7 @@
             <div class="srow active" id="sumVatExRow"><span>합계 (부가세 별도)</span><strong id="sumVatEx">0만 원</strong></div>
             <div class="srow" id="sumVatIncRow"><span>부가세 포함 (×1.1)</span><strong id="sumVatInc">0만 원</strong></div>
           </div>
+          <button type="button" class="summary-quote-btn" id="quoteOpenBtnSummary">🧾 견적서 미리보기 · 저장 · 공유</button>
           <p class="summary-note">※ 현대 스타리아 기준 예상 견적 (부가세 별도) · 스타렉스는 소폭 차이가 있을 수 있습니다.<br />정확한 견적은 카카오톡 ID item119로 문의해 주세요.</p>
         </section>
       </aside>
@@ -917,9 +1026,12 @@
           <span class="vat-text">부가세 포함<br /><small>×1.1</small></span>
         </label>
       </div>
-      <button type="button" class="kakao-btn" id="kakaoCopyBtn" data-card="estimate-kakao-copy" data-track="estimate_kakao_copy">
-        <span class="ico" aria-hidden="true">💬</span> 카톡으로 이 견적 보내기
-      </button>
+      <div class="bar-actions">
+        <button type="button" class="quote-open-btn" id="quoteOpenBtnBar">🧾 견적서</button>
+        <button type="button" class="kakao-btn" id="kakaoCopyBtn" data-card="estimate-kakao-copy" data-track="estimate_kakao_copy">
+          <span class="ico" aria-hidden="true">💬</span> 카톡으로 이 견적 보내기
+        </button>
+      </div>
     </div>
   </div>
 
@@ -942,6 +1054,41 @@
           <button type="button" class="btn btn-ghost" id="kakaoModalCloseBtn">닫기</button>
         </div>
         <p class="modal-note">※ 카카오톡 친구추가에서 <strong>item119</strong>를 검색하면 채널로 바로 상담할 수 있습니다. 전화 상담은 받지 않습니다.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 견적서 미리보기 모달 (A4 양식 · 인쇄/PDF · 이미지 · 공유) -->
+  <div class="modal-backdrop" id="quote-modal" role="dialog" aria-modal="true" aria-labelledby="quote-modal-title">
+    <div class="modal-box modal-box-wide">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow-chip ok">견적서 양식</span>
+          <h2 id="quote-modal-title">견적서 미리보기 · 저장 · 공유</h2>
+        </div>
+        <button type="button" class="modal-close-x" id="quoteModalCloseX" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="quote-status no-print" id="quoteStatus" role="status" aria-live="polite"></p>
+        <div class="quote-actions no-print">
+          <button type="button" class="btn btn-secondary" id="quotePrintBtn">🖨 인쇄 · PDF 저장</button>
+          <button type="button" class="btn btn-secondary" id="quoteImageBtn">🖼 이미지로 저장</button>
+          <button type="button" class="btn btn-secondary" id="quoteShareBtn">📤 공유하기</button>
+          <button type="button" class="btn btn-ghost" id="quoteCopyBtn">📋 견적 텍스트 복사</button>
+          <button type="button" class="btn btn-kakao" id="quoteKakaoMineBtn">💬 내 카톡에 보내기</button>
+          <button type="button" class="btn btn-kakao" id="quoteKakaoItemBtn">💬 item119로 보내기</button>
+        </div>
+        <p class="quote-guide no-print">
+          <strong>내 카톡에 보관:</strong> [내 카톡에 보내기]를 누르면 견적 내용이 복사되고 공유 창이 열립니다. 카카오톡 → <strong>나와의 채팅</strong>을 고르면 내 카톡에 견적서가 남습니다.<br />
+          <strong>대표님께 전달:</strong> [item119로 보내기]를 누르면 견적 내용이 복사된 뒤 카카오톡 채널이 열립니다. 대화방에 <strong>붙여넣기</strong>만 하면 그대로 전달됩니다. (카카오톡 ID <strong>item119</strong> 검색도 가능합니다)<br />
+          <strong>파일로 보관:</strong> [인쇄 · PDF 저장]에서 대상을 ‘PDF로 저장’으로 고르거나, [이미지로 저장]으로 사진 파일로 받아 두세요.
+        </p>
+        <div class="quote-sheet-wrap">
+          <div class="quote-sheet" id="quoteSheet"></div>
+        </div>
+        <div class="modal-actions no-print" style="margin-top:12px;">
+          <button type="button" class="btn btn-ghost" id="quoteModalCloseBtn">닫기</button>
+        </div>
       </div>
     </div>
   </div>
@@ -998,6 +1145,19 @@
         var parts = s.split(".");
         parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
         return parts.join(".") + "만 원";
+      }
+      function fmtWon(won) {
+        var sign = won < 0 ? "-" : "";
+        return sign + String(Math.abs(Math.round(won))).replace(/\B(?=(\d{3})+(?!\d))/g, ",") + "원";
+      }
+      function quoteDateParts(d) {
+        d = d || new Date();
+        function p2(n) { return (n < 10 ? "0" : "") + n; }
+        return {
+          date: d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일",
+          no: "MC-" + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + "-" + p2(d.getHours()) + p2(d.getMinutes()),
+          file: d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate())
+        };
       }
 
       var state = { seatSize: "2" };
@@ -1147,10 +1307,13 @@
         var q = el.dataset.qty ? qtyOf(el) : 1;
         var name = el.dataset.name || "";
         if (q > 1) name += " × " + q;
+        var unit = Number(el.dataset.price) || 0;
         lines.push({
           sec: sec,
           name: name,
-          amount: (Number(el.dataset.price) || 0) * q,
+          qty: q,
+          unit: unit,
+          amount: unit * q,
           kind: el.dataset.kind || "opt"
         });
       }
@@ -1158,12 +1321,13 @@
         var el = $('input[name="' + name + '"]:checked');
         if (!el || el.value === "none") return;
         if (el.closest("[hidden]")) return;
-        lines.push({ sec: sec, name: el.dataset.name, amount: Number(el.dataset.price) || 0, kind: "opt" });
+        var unit = Number(el.dataset.price) || 0;
+        lines.push({ sec: sec, name: el.dataset.name, qty: 1, unit: unit, amount: unit, kind: "opt" });
       }
 
       function collectLines() {
         var lines = [];
-        function add(sec, name, amount, kind) { lines.push({ sec: sec, name: name, amount: amount, kind: kind || "opt" }); }
+        function add(sec, name, amount, kind) { lines.push({ sec: sec, name: name, qty: 1, unit: amount, amount: amount, kind: kind || "opt" }); }
         var body = radioVal("body");
         var fuel = radioVal("fuel");
 
@@ -1335,6 +1499,7 @@
         var vatTotal = Math.round(total * 1.1);
         var out = [];
         out.push("[몬스터 캠핑 & 동행 카라반 · 스타리아 자동 견적]");
+        out.push("■ 견적일: " + quoteDateParts().date);
         out.push("■ 차종: 스타리아 " + (BODY_LABEL[radioVal("body")] || "") + " / 연료: " + (FUEL_LABEL[radioVal("fuel")] || ""));
         out.push("");
         SEC_ORDER.forEach(function (sec) {
@@ -1402,7 +1567,9 @@
         if (e.target === this) closeModal();
       });
       document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape" && $("#kakao-modal").classList.contains("open")) closeModal();
+        if (e.key !== "Escape") return;
+        if ($("#kakao-modal").classList.contains("open")) closeModal();
+        if ($("#quote-modal").classList.contains("open")) closeQuoteModal();
       });
 
       $("#kakaoCopyBtn").addEventListener("click", function () {
@@ -1445,6 +1612,336 @@
           else { st.textContent = "복사 차단됨 — 아래 텍스트를 직접 복사해 주세요"; st.className = "eyebrow-chip warn"; }
         });
       });
+
+      /* ── 견적서 양식 (A4 미리보기 · 인쇄/PDF · 이미지 · 공유) ────── */
+      var QUOTE_COMPANY = {
+        name: "몬스터 캠핑 & 동행 카라반",
+        rep: "김상길 대표",
+        addr: "경남 김해시 호계로 277 (대로변 현대오일뱅크 옆)",
+        kakao: "카카오톡 ID item119",
+        biz: "사업자등록번호 802-06-00368",
+        channel: "https://pf.kakao.com/_xlxenIb"
+      };
+
+      function quoteTotals(lines) {
+        var supply = lines.reduce(function (s, l) { return s + l.amount; }, 0);
+        var vat = Math.round(supply * 0.1);
+        return { supply: supply, vat: vat, grand: supply + vat };
+      }
+      function quoteLineName(l) {
+        /* 수량 열이 따로 있으므로 이름 끝의 " × n"은 양식에서 제거 */
+        return l.qty > 1 ? l.name.replace(/\s×\s\d+$/, "") : l.name;
+      }
+      function quoteTagHtml(l) {
+        if (l.kind === "auto") return '<span class="qs-tag">자동 포함</span>';
+        if (l.kind === "service") return '<span class="qs-tag svc">서비스</span>';
+        if (l.kind === "discount") return '<span class="qs-tag sale">할인</span>';
+        return "";
+      }
+
+      function renderQuoteSheet(lines) {
+        var dp = quoteDateParts();
+        var t = quoteTotals(lines);
+        var bodyLabel = "현대 스타리아 " + (BODY_LABEL[radioVal("body")] || "");
+        var fuelLabel = FUEL_LABEL[radioVal("fuel")] || "";
+        var html = "";
+        html += '<div class="qs-head"><div>' +
+          '<div class="qs-brand">' + esc(QUOTE_COMPANY.name) + "</div>" +
+          '<div class="qs-brand-sub">' + esc(QUOTE_COMPANY.addr) + "<br />" +
+          esc(QUOTE_COMPANY.kakao) + " · " + esc(QUOTE_COMPANY.biz) + "</div></div>" +
+          '<div class="qs-doc"><div class="qs-doc-title">견적서</div>' +
+          '<div class="qs-doc-meta">견적번호 ' + esc(dp.no) + "<br />견적일 " + esc(dp.date) + "</div></div></div>";
+        html += '<dl class="qs-meta">' +
+          '<div class="qs-meta-row"><dt>차종</dt><dd>' + esc(bodyLabel) + "</dd></div>" +
+          '<div class="qs-meta-row"><dt>연료</dt><dd>' + esc(fuelLabel) + "</dd></div>" +
+          '<div class="qs-meta-row"><dt>견적 구분</dt><dd>예상 견적 (부가세 별도 표기)</dd></div>' +
+          '<div class="qs-meta-row"><dt>문의</dt><dd>' + esc(QUOTE_COMPANY.kakao) + "</dd></div></dl>";
+        html += '<table class="qs-table"><thead><tr>' +
+          '<th scope="col">품목</th><th scope="col" class="ctr">수량</th>' +
+          '<th scope="col" class="num">단가</th><th scope="col" class="num">금액</th></tr></thead><tbody>';
+        if (!lines.length) {
+          html += '<tr><td class="qs-empty" colspan="4">아직 선택한 옵션이 없습니다.<br />옵션을 체크한 뒤 견적서를 다시 열어 주세요.</td></tr>';
+        } else {
+          SEC_ORDER.forEach(function (sec) {
+            var rows = lines.filter(function (l) { return l.sec === sec; });
+            if (!rows.length) return;
+            var secSum = rows.reduce(function (s, l) { return s + l.amount; }, 0);
+            html += '<tr class="qs-sec"><td colspan="3">' + esc(SEC_TITLE[sec]) + '</td>' +
+              '<td class="num">' + fmtWon(secSum) + "</td></tr>";
+            rows.forEach(function (l) {
+              var cls = l.kind === "discount" ? ' class="qs-discount"' : (l.kind === "service" ? ' class="qs-service"' : "");
+              var unit = l.kind === "service" ? "0원" : fmtWon(l.unit);
+              var amt = l.kind === "service" ? "0원 (서비스)" : fmtWon(l.amount);
+              html += "<tr" + cls + "><td>" + esc(quoteLineName(l)) + quoteTagHtml(l) + "</td>" +
+                '<td class="ctr">' + l.qty + "</td>" +
+                '<td class="num">' + unit + "</td>" +
+                '<td class="num"><strong>' + amt + "</strong></td></tr>";
+            });
+          });
+        }
+        html += "</tbody></table>";
+        html += '<div class="qs-totals">' +
+          '<div class="qs-trow"><span>공급가액 합계 (부가세 별도)</span><strong>' + fmtWon(t.supply) + "</strong></div>" +
+          '<div class="qs-trow"><span>부가세 (10%)</span><strong>' + fmtWon(t.vat) + "</strong></div>" +
+          '<div class="qs-trow grand"><span>총 합계 (부가세 포함)</span><strong>' + fmtWon(t.grand) + "</strong></div>" +
+          '<div class="qs-trow"><span>부가세 별도 기준</span><strong>' + fmtMan(t.supply) + "</strong></div></div>";
+        html += '<div class="qs-notes"><strong>안내</strong><br />' +
+          "· 본 견적서는 현대 스타리아 기준 <strong>예상 견적</strong>이며, 실제 차량 상태·연식·옵션 구성에 따라 최종 금액이 달라질 수 있습니다. 스타렉스는 소폭 차이가 있을 수 있습니다.<br />" +
+          "· 모든 금액은 <strong>부가세 별도</strong>가 기본이며, 위 총 합계는 부가세 10%를 포함한 금액입니다.<br />" +
+          "· 정확한 견적과 일정은 <strong>" + esc(QUOTE_COMPANY.kakao) + "</strong>으로 이 견적서를 보내 주시면 확인 후 안내드립니다.</div>";
+        html += '<div class="qs-sign"><div>' + esc(QUOTE_COMPANY.name) + "<br />" + esc(QUOTE_COMPANY.addr) + "</div>" +
+          '<div class="qs-sign-name">' + esc(dp.date) + "<br /><strong>" + esc(QUOTE_COMPANY.rep) + "</strong></div></div>";
+        $("#quoteSheet").innerHTML = html;
+        return dp;
+      }
+
+      function setQuoteStatus(msg, warn) {
+        var el = $("#quoteStatus");
+        el.textContent = msg || "";
+        el.className = "quote-status no-print" + (warn ? " warn" : "");
+      }
+      function openQuoteModal() {
+        update();
+        renderQuoteSheet(lastLines);
+        setQuoteStatus(lastLines.length ? "" : "선택한 옵션이 없습니다. 옵션을 먼저 체크해 주세요.", !lastLines.length);
+        $("#quote-modal").classList.add("open");
+        document.body.classList.add("modal-open");
+        $("#quote-modal .modal-body").scrollTop = 0;
+      }
+      function closeQuoteModal() {
+        $("#quote-modal").classList.remove("open");
+        document.body.classList.remove("modal-open");
+      }
+      $("#quoteOpenBtnBar").addEventListener("click", openQuoteModal);
+      $("#quoteOpenBtnSummary").addEventListener("click", openQuoteModal);
+      $("#quoteModalCloseX").addEventListener("click", closeQuoteModal);
+      $("#quoteModalCloseBtn").addEventListener("click", closeQuoteModal);
+      $("#quote-modal").addEventListener("click", function (e) {
+        if (e.target === this) closeQuoteModal();
+      });
+
+      $("#quotePrintBtn").addEventListener("click", function () {
+        update();
+        renderQuoteSheet(lastLines);
+        setQuoteStatus("인쇄 창에서 대상을 ‘PDF로 저장’으로 고르면 PDF 파일로 저장됩니다.");
+        window.print();
+      });
+      /* 모달을 열지 않고 Ctrl+P를 눌러도 견적서 양식이 인쇄되게 */
+      window.addEventListener("beforeprint", function () {
+        update();
+        renderQuoteSheet(lastLines);
+      });
+
+      $("#quoteCopyBtn").addEventListener("click", function () {
+        update();
+        copyText(buildShareText(lastLines)).then(function (ok) {
+          setQuoteStatus(ok ? "견적 텍스트가 복사되었습니다. 카톡·메모 등에 붙여넣어 보관하세요."
+                             : "복사가 차단되었습니다. 아래 견적서를 길게 눌러 직접 복사해 주세요.", !ok);
+        });
+      });
+
+      function shareQuoteText(afterMsg) {
+        update();
+        var text = buildShareText(lastLines);
+        var copied = copyText(text);
+        if (navigator.share) {
+          navigator.share({ title: "몬스터 캠핑 스타리아 견적서", text: text }).then(function () {
+            setQuoteStatus(afterMsg || "공유가 완료되었습니다.");
+          }, function () {
+            copied.then(function (ok) {
+              setQuoteStatus(ok ? "공유를 취소해 견적 텍스트를 복사해 두었습니다. 붙여넣어 보내 주세요."
+                                 : "공유가 취소되었습니다.", !ok);
+            });
+          });
+        } else {
+          copied.then(function (ok) {
+            setQuoteStatus(ok ? "이 기기는 공유 창을 지원하지 않아 견적 텍스트를 복사했습니다. 카톡에 붙여넣어 보내 주세요."
+                               : "복사가 차단되었습니다. 견적 텍스트 복사 버튼을 이용해 주세요.", !ok);
+          });
+        }
+      }
+      $("#quoteShareBtn").addEventListener("click", function () { shareQuoteText(); });
+      $("#quoteKakaoMineBtn").addEventListener("click", function () {
+        shareQuoteText("카카오톡 ‘나와의 채팅’에 보내면 내 카톡에 견적서가 보관됩니다.");
+      });
+      $("#quoteKakaoItemBtn").addEventListener("click", function () {
+        update();
+        var text = buildShareText(lastLines);
+        copyText(text).then(function (ok) {
+          setQuoteStatus(ok ? "견적이 복사되었습니다. 열린 카카오톡 채널 대화방에 붙여넣어 보내 주세요. (ID item119)"
+                             : "복사가 차단되었습니다. 견적 텍스트를 직접 복사한 뒤 채널 대화방에 붙여넣어 주세요.", !ok);
+          window.open(QUOTE_COMPANY.channel, "_blank", "noopener");
+        });
+      });
+
+      /* 견적서 이미지(PNG) — 외부 라이브러리 없이 캔버스로 직접 그림 */
+      function wrapCanvasText(ctx, text, maxWidth) {
+        var words = String(text).split(" ");
+        var lines = [];
+        var cur = "";
+        words.forEach(function (w) {
+          var test = cur ? cur + " " + w : w;
+          if (ctx.measureText(test).width > maxWidth && cur) { lines.push(cur); cur = w; }
+          else cur = test;
+        });
+        if (cur) lines.push(cur);
+        return lines.length ? lines : [""];
+      }
+      function drawQuoteImage(lines) {
+        var dp = quoteDateParts();
+        var t = quoteTotals(lines);
+        var W = 1240, PAD = 72, innerW = W - PAD * 2;
+        var colQty = W - PAD - 540, colUnit = W - PAD - 270, colAmt = W - PAD;
+        var nameW = colQty - PAD - 36;
+        var measure = document.createElement("canvas").getContext("2d");
+        var FONT = "'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif";
+        /* 높이 계산 */
+        var rows = [];
+        if (!lines.length) rows.push({ type: "empty" });
+        SEC_ORDER.forEach(function (sec) {
+          var secRows = lines.filter(function (l) { return l.sec === sec; });
+          if (!secRows.length) return;
+          rows.push({ type: "sec", title: SEC_TITLE[sec],
+                      sum: secRows.reduce(function (s, l) { return s + l.amount; }, 0) });
+          secRows.forEach(function (l) {
+            measure.font = "400 27px " + FONT;
+            var name = quoteLineName(l);
+            if (l.kind === "auto") name += " [자동 포함]";
+            else if (l.kind === "service") name += " [서비스]";
+            else if (l.kind === "discount") name += " [할인]";
+            var wrapped = wrapCanvasText(measure, name, nameW);
+            rows.push({ type: "line", l: l, wrapped: wrapped, h: Math.max(46, wrapped.length * 36 + 18) });
+          });
+        });
+        var H = 330 + 64 + rows.reduce(function (s, r) {
+          return s + (r.type === "sec" ? 52 : r.type === "empty" ? 90 : r.h);
+        }, 0) + 250 + 300;
+        var canvas = document.createElement("canvas");
+        canvas.width = W; canvas.height = H;
+        var ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, W, H);
+        ctx.textBaseline = "alphabetic";
+        var y = PAD + 34;
+        ctx.fillStyle = "#1B4D3E"; ctx.font = "900 40px " + FONT; ctx.textAlign = "left";
+        ctx.fillText(QUOTE_COMPANY.name, PAD, y);
+        ctx.fillStyle = "#1B201E"; ctx.font = "900 52px " + FONT; ctx.textAlign = "right";
+        ctx.fillText("견 적 서", W - PAD, y);
+        y += 42;
+        ctx.fillStyle = "#525B56"; ctx.font = "400 24px " + FONT; ctx.textAlign = "left";
+        ctx.fillText(QUOTE_COMPANY.addr, PAD, y);
+        ctx.textAlign = "right";
+        ctx.fillText("견적번호 " + dp.no, W - PAD, y);
+        y += 36;
+        ctx.textAlign = "left";
+        ctx.fillText(QUOTE_COMPANY.kakao + " · " + QUOTE_COMPANY.biz, PAD, y);
+        ctx.textAlign = "right";
+        ctx.fillText("견적일 " + dp.date, W - PAD, y);
+        y += 30;
+        ctx.fillStyle = "#1B4D3E"; ctx.fillRect(PAD, y, innerW, 5);
+        y += 52;
+        ctx.font = "700 27px " + FONT; ctx.fillStyle = "#1B201E"; ctx.textAlign = "left";
+        ctx.fillText("차종: 현대 스타리아 " + (BODY_LABEL[radioVal("body")] || "") +
+                     "   ·   연료: " + (FUEL_LABEL[radioVal("fuel")] || "") +
+                     "   ·   예상 견적 (부가세 별도 표기)", PAD, y);
+        y += 34;
+        /* 표 머리 */
+        ctx.fillStyle = "#1B4D3E"; ctx.fillRect(PAD, y, innerW, 56);
+        ctx.fillStyle = "#FFFFFF"; ctx.font = "800 26px " + FONT;
+        ctx.textAlign = "left"; ctx.fillText("품목", PAD + 18, y + 38);
+        ctx.textAlign = "center"; ctx.fillText("수량", colQty + 40, y + 38);
+        ctx.textAlign = "right"; ctx.fillText("단가", colUnit, y + 38);
+        ctx.fillText("금액", colAmt - 18, y + 38);
+        y += 56;
+        rows.forEach(function (r) {
+          if (r.type === "sec") {
+            ctx.fillStyle = "#EFECE5"; ctx.fillRect(PAD, y, innerW, 52);
+            ctx.fillStyle = "#1B4D3E"; ctx.font = "900 26px " + FONT; ctx.textAlign = "left";
+            ctx.fillText(r.title, PAD + 18, y + 36);
+            ctx.textAlign = "right"; ctx.fillText(fmtWon(r.sum), colAmt - 18, y + 36);
+            y += 52;
+          } else if (r.type === "empty") {
+            ctx.fillStyle = "#525B56"; ctx.font = "400 27px " + FONT; ctx.textAlign = "center";
+            ctx.fillText("아직 선택한 옵션이 없습니다.", W / 2, y + 56);
+            y += 90;
+          } else {
+            var l = r.l;
+            ctx.strokeStyle = "#DCD7CC"; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(PAD, y + r.h); ctx.lineTo(W - PAD, y + r.h); ctx.stroke();
+            ctx.fillStyle = l.kind === "discount" ? "#15803D" : "#1B201E";
+            ctx.font = "400 27px " + FONT; ctx.textAlign = "left";
+            r.wrapped.forEach(function (wl, i) { ctx.fillText(wl, PAD + 18, y + 40 + i * 36); });
+            ctx.textAlign = "center"; ctx.fillText(String(l.qty), colQty + 40, y + 40);
+            ctx.textAlign = "right";
+            ctx.fillText(l.kind === "service" ? "0원" : fmtWon(l.unit), colUnit, y + 40);
+            ctx.font = "800 27px " + FONT;
+            ctx.fillText(l.kind === "service" ? "0원 (서비스)" : fmtWon(l.amount), colAmt - 18, y + 40);
+            y += r.h;
+          }
+        });
+        /* 합계 */
+        y += 26;
+        ctx.fillStyle = "#1B201E"; ctx.fillRect(W - PAD - 560, y, 560, 3);
+        var totRows = [
+          ["공급가액 합계 (부가세 별도)", fmtWon(t.supply), false],
+          ["부가세 (10%)", fmtWon(t.vat), false],
+          ["총 합계 (부가세 포함)", fmtWon(t.grand), true],
+          ["부가세 별도 기준", fmtMan(t.supply), false]
+        ];
+        totRows.forEach(function (tr) {
+          y += tr[2] ? 58 : 46;
+          ctx.fillStyle = tr[2] ? "#1B4D3E" : "#525B56";
+          ctx.font = (tr[2] ? "900 34px " : "700 27px ") + FONT;
+          ctx.textAlign = "left"; ctx.fillText(tr[0], W - PAD - 560, y);
+          ctx.textAlign = "right"; ctx.fillText(tr[1], colAmt, y);
+        });
+        /* 안내 */
+        y += 44;
+        ctx.fillStyle = "#F6F4EF"; ctx.fillRect(PAD, y, innerW, 150);
+        ctx.strokeStyle = "#DCD7CC"; ctx.strokeRect(PAD, y, innerW, 150);
+        ctx.fillStyle = "#525B56"; ctx.font = "400 23px " + FONT; ctx.textAlign = "left";
+        var notes = [
+          "· 본 견적서는 현대 스타리아 기준 예상 견적이며, 실제 차량 상태·연식·옵션 구성에 따라",
+          "  최종 금액이 달라질 수 있습니다. 스타렉스는 소폭 차이가 있을 수 있습니다.",
+          "· 모든 금액은 부가세 별도가 기본이며, 총 합계는 부가세 10% 포함 금액입니다.",
+          "· 정확한 견적은 " + QUOTE_COMPANY.kakao + "으로 이 견적서를 보내 주세요."
+        ];
+        notes.forEach(function (n, i) { ctx.fillText(n, PAD + 22, y + 42 + i * 34); });
+        y += 150 + 52;
+        ctx.fillStyle = "#525B56"; ctx.font = "400 25px " + FONT; ctx.textAlign = "left";
+        ctx.fillText(QUOTE_COMPANY.name, PAD, y);
+        ctx.fillText(QUOTE_COMPANY.addr, PAD, y + 36);
+        ctx.fillStyle = "#1B201E"; ctx.font = "700 27px " + FONT; ctx.textAlign = "right";
+        ctx.fillText(dp.date + "   " + QUOTE_COMPANY.rep, W - PAD, y);
+        return { canvas: canvas, fileName: "몬스터캠핑-견적서-" + dp.file + ".png" };
+      }
+      $("#quoteImageBtn").addEventListener("click", function () {
+        update();
+        try {
+          var out = drawQuoteImage(lastLines);
+          out.canvas.toBlob(function (blob) {
+            if (!blob) { setQuoteStatus("이미지 생성에 실패했습니다. 인쇄 · PDF 저장을 이용해 주세요.", true); return; }
+            var file = null;
+            try { file = new File([blob], out.fileName, { type: "image/png" }); } catch (e) {}
+            if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+              navigator.share({ title: "몬스터 캠핑 스타리아 견적서", files: [file] }).then(function () {
+                setQuoteStatus("견적서 이미지를 공유했습니다. 카톡 ‘나와의 채팅’에 보내면 보관됩니다.");
+              }, function () { downloadQuoteImage(blob, out.fileName); });
+            } else {
+              downloadQuoteImage(blob, out.fileName);
+            }
+          }, "image/png");
+        } catch (e) {
+          setQuoteStatus("이미지 생성에 실패했습니다. 인쇄 · PDF 저장을 이용해 주세요.", true);
+        }
+      });
+      function downloadQuoteImage(blob, fileName) {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url; a.download = fileName;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        setQuoteStatus("견적서 이미지가 저장되었습니다. 다운로드 폴더(휴대폰은 갤러리/파일)에서 확인하세요.");
+      }
 
       /* ── 이벤트 ───────────────────────────────────────────────── */
       document.addEventListener("change", function (ev) {
@@ -1529,7 +2026,10 @@
       window.__estimate = {
         lines: function () { return lastLines.slice(); },
         total: function () { return lastLines.reduce(function (s, l) { return s + l.amount; }, 0); },
-        shareText: function () { return buildShareText(lastLines); }
+        shareText: function () { return buildShareText(lastLines); },
+        quoteTotals: function () { return quoteTotals(lastLines); },
+        openQuote: function () { openQuoteModal(); },
+        quoteImageDataUrl: function () { update(); return drawQuoteImage(lastLines).canvas.toDataURL("image/png"); }
       };
 
       update();
