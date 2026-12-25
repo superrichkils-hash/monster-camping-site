@@ -23,11 +23,11 @@ KST = ZoneInfo("Asia/Seoul")
 BOT_UA_KEYWORDS = ("bot", "crawler", "spider", "render", "curl", "python-requests")
 STAT_COLUMNS = ("page_views", "magazine_views", "coupang_clicks", "toss_clicks")
 TRACK_EVENTS = {"coupang_click": "coupang_clicks", "toss_click": "toss_clicks"}
-# 견적 계산기 '카톡으로 이 견적 보내기' 등 비제휴 UI 클릭은 일별 제휴 클릭 컬럼(coupang/toss)을
+# 견적 계산기 비제휴 UI 클릭은 일별 제휴 클릭 컬럼(coupang/toss)을
 # 건드리지 않고 카드별 클릭(card_clicks_pending)에만 별도 event 로 기록한다.
 # Google Sheet(card_clicks)로의 전송은 Apps Script CARD_EVENTS 가 허용하는 제휴 이벤트만 보낸다
-# (현재 스크립트는 coupang_click/toss_click 만 허용 → estimate_kakao_copy 는 로컬 집계만 됨).
-CARD_TRACK_EVENTS = set(TRACK_EVENTS) | {"estimate_kakao_copy"}
+# (현재 스크립트는 coupang_click/toss_click 만 허용 → estimate_quote_copy 는 로컬 집계만 됨).
+CARD_TRACK_EVENTS = set(TRACK_EVENTS) | {"estimate_quote_copy"}
 SHEET_CARD_EVENTS = set(TRACK_EVENTS)
 # 카드별 클릭 측정: 카드 식별자/페이지 경로는 저장 전에 엄격히 검증·정규화한다.
 # IP·UA·쿠키 등 개인정보는 어떤 형태로도 저장하지 않는다.
@@ -69,8 +69,9 @@ PAGES_FLUSH_MIN_INTERVAL = 30.0
 SITE_URL = "https://monstercamping.kr"
 BRAND_NAME = "몬스터 캠핑 & 동행 카라반"
 ADDRESS_TEXT = "경남 김해시 호계로 277 (대로변 현대오일뱅크 옆)"
-KAKAO_ID = "item119"
-KAKAO_CHANNEL_URL = "https://pf.kakao.com/_xlxenIb"
+PHONE = "010-5151-3630"
+PHONE_TEL_URL = "tel:01051513630"
+INQUIRY_URL = "/?tab=quote"
 NAVER_MAP_URL = "https://map.naver.com/v5/search/%EA%B2%BD%EB%82%A8%20%EA%B9%80%ED%95%B4%EC%8B%9C%20%ED%98%B8%EA%B3%84%EB%A1%9C%20277"
 
 # ---------------------------------------------------------------------------
@@ -126,7 +127,7 @@ SEED_POSTS = [
             },
             {
                 "q": "상담이나 견적 문의는 어떻게 하나요?",
-                "a": "사이트 내 견적·상담 폼이나 카카오톡 ID(item119)로 차종과 원하시는 용도·연락처를 남겨 주시면 확인 후 직접 연락드립니다."
+                "a": "전화 010-5151-3630 또는 사이트 내 견적·상담 폼으로 차종과 원하시는 용도·연락처를 남겨 주시면 확인 후 직접 연락드립니다."
             }
         ],
         "cta_model": "스타리아 EV 승용·차박 개조"
@@ -400,7 +401,7 @@ def _flush_card_clicks_pending():
                 return
             _cards_flush_state["last_attempt"] = now
         rows = _read_pending_card_clicks()
-        # Apps Script(card_clicks)가 허용하는 이벤트만 전송한다. estimate_kakao_copy 같은
+        # Apps Script(card_clicks)가 허용하는 이벤트만 전송한다. estimate_quote_copy 같은
         # 비제휴 이벤트는 시트에 버려질 수 있으므로 로컬 대기 큐에 그대로 남겨 둔다.
         rows = [r for r in rows if r["event"] in SHEET_CARD_EVENTS]
         if not rows:
@@ -858,7 +859,7 @@ def load():
         brand={
             "name": "몬스터 캠핑 & 동행 카라반",
             "ceo": "김상길 대표",
-            "kakao": "item119",
+            "phone": PHONE,
             "youtube_subs": "5.8만",
         },
         posts=fetch_posts(),
@@ -1012,7 +1013,7 @@ def track_affiliate_click():
     event = event.strip() if isinstance(event, str) else ""
     column = TRACK_EVENTS.get(event)
     if not column and event not in CARD_TRACK_EVENTS:
-        return jsonify(ok=False, error="event must be coupang_click, toss_click or estimate_kakao_copy"), 400
+        return jsonify(ok=False, error="event must be coupang_click, toss_click or estimate_quote_copy"), 400
     card = _sanitize_card_id(data.get("card"))
     page = _sanitize_page_path(data.get("page"))
     dry_run = data.get("dry_run") is True or str(request.headers.get("X-Test-Track", "")).strip() == "1"
@@ -1275,7 +1276,7 @@ def serve_home():
         "brand": {
             "name": BRAND_NAME,
             "ceo": "김상길 대표",
-            "kakao": KAKAO_ID,
+            "phone": PHONE,
             "youtube_subs": "5.8만",
         },
         "posts": posts,
@@ -1715,7 +1716,7 @@ MAGAZINE_TEMPLATE = Template("""<!DOCTYPE html>
       color: var(--text);
       border: 1px solid var(--border);
     }
-    .kakao-id {
+    .phone-num {
       display: inline-block;
       padding: 1px 8px;
       border-radius: 6px;
@@ -1782,9 +1783,9 @@ MAGAZINE_TEMPLATE = Template("""<!DOCTYPE html>
       $related_video_section
       <section class="cta-box">
         <h2>견적 · 상담 문의</h2>
-        <p>카카오톡 ID <span class="kakao-id">item119</span>로 차종과 원하시는 용도, 연락처를 남겨 주시면 확인 후 직접 연락드립니다.</p>
-        <a class="btn-primary" href="$kakao_url" target="_blank" rel="noopener">카카오톡으로 상담하기 (ID: item119)</a>
-        <p class="small">전화 상담은 받지 않습니다. 카카오톡 친구추가에서 ID item119를 검색해 주세요.</p>
+        <p>전화 <a class="phone-num" href="tel:01051513630">010-5151-3630</a> 또는 사이트 문의방으로 차종과 원하시는 용도, 연락처를 남겨 주시면 확인 후 직접 연락드립니다.</p>
+        <a class="btn-primary" href="$phone_tel_url" target="_blank" rel="noopener">전화 바로걸기 (010-5151-3630)</a>
+        <p class="small">전화 010-5151-3630 또는 사이트 문의방으로 연락 주세요.</p>
       </section>
       <section class="place-box">
         <h2>제작소 오시는 길</h2>
@@ -2314,7 +2315,7 @@ def render_magazine_page(post):
             f'<div class="faq-item"><h3>Q. {_esc(qa.get("q"))}</h3><p>A. {_render_text_with_links(qa.get("a"))}</p></div>'
         )
     if not faq_items:
-        faq_items.append('<div class="faq-item"><p>추가 문의는 카카오톡 ID item119로 남겨 주세요.</p></div>')
+        faq_items.append('<div class="faq-item"><p>추가 문의는 전화 010-5151-3630 또는 사이트 문의방으로 남겨 주세요.</p></div>')
 
     picks = select_picks_for_post(post)
     pick_keys = [key for key in picks["cards"][:2] if key in PICKS_CATALOG]
@@ -2347,7 +2348,7 @@ def render_magazine_page(post):
         body_sections="".join(body_sections),
         faq_items="".join(faq_items),
         related_video_section=related_video_section,
-        kakao_url=KAKAO_CHANNEL_URL,
+        phone_tel_url=PHONE_TEL_URL,
         address=_esc(ADDRESS_TEXT),
         map_url=NAVER_MAP_URL,
         picks_title=_esc(picks["title"].replace(" 2종", "")),
@@ -2660,7 +2661,7 @@ STATIC_PAGE_TEMPLATE = Template("""<!DOCTYPE html>
     }
     .btn-primary { background: var(--accent); color: var(--accent-ink); border: 1px solid var(--accent); }
     .btn-secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
-    .kakao-id {
+    .phone-num {
       display: inline-block;
       padding: 1px 8px;
       border-radius: 6px;
@@ -2742,7 +2743,7 @@ PRIVACY_PAGE_CONTENT = """<article class="content">
       <tr><th>대표자</th><td>김상길</td></tr><tr><th>사업자등록번호</th><td>802-06-00368</td></tr>
       <tr><th>소재지</th><td>경남 김해시 호계로 277 (대로변 현대오일뱅크 옆)</td></tr>
       <tr><th>웹사이트</th><td><a href="https://monstercamping.kr">https://monstercamping.kr</a></td></tr>
-      <tr><th>개인정보 상담 창구</th><td>카카오톡 ID item119 (전화 상담은 받지 않습니다)</td></tr>
+      <tr><th>개인정보 상담 창구</th><td>전화 010-5151-3630 또는 사이트 문의방</td></tr>
     </tbody>
   </table>
 
@@ -2754,7 +2755,7 @@ PRIVACY_PAGE_CONTENT = """<article class="content">
       </thead>
       <tbody>
         <tr><td>견적·상담 문의</td><td>성함(업체명), 연락처, 문의 분야(차종·용도·예산대), 문의 내용, 개인정보 수집·이용 동의 여부, 혜택 안내 수신 동의 여부</td><td>사이트 내 견적·상담 폼</td></tr>
-        <tr><td>카카오톡 상담</td><td>카카오톡 ID·프로필 이름, 대화 내용, 이용자가 직접 남긴 연락처 등</td><td>카카오톡 ID item119 또는 카카오톡 채널</td></tr>
+        <tr><td>전화 상담</td><td>연락처, 대화 내용 등</td><td>전화 010-5151-3630</td></tr>
         <tr><td>고객 소통방</td><td>닉네임, 차종/주제, 작성 내용</td><td>사이트 내 고객 소통방 게시판</td></tr>
         <tr><td>자동 수집 정보</td><td>접속 일시, 방문 페이지, 이용 브라우저·기기 정보, IP 주소(서버 접속 기록), 쿠키·광고 식별자</td><td>웹사이트 접속 시 자동 생성</td></tr>
       </tbody>
@@ -2820,7 +2821,7 @@ PRIVACY_PAGE_CONTENT = """<article class="content">
   </ul>
 
   <h2>8. 이용자의 권리·행사 방법</h2>
-  <p>이용자는 언제든지 자신의 개인정보에 대해 열람·정정·삭제·처리 정지 및 동의 철회를 요청할 수 있습니다. 카카오톡 ID <strong>item119</strong>로 요청하시면 본인 확인 후 지체 없이 처리합니다. 혜택 안내 수신에 동의하신 분은 언제든지 수신을 거부하거나 동의를 철회할 수 있으며, 철회 시 해당 정보는 더 이상 안내 발송에 이용되지 않고 파기합니다.</p>
+  <p>이용자는 언제든지 자신의 개인정보에 대해 열람·정정·삭제·처리 정지 및 동의 철회를 요청할 수 있습니다. 전화 <strong>010-5151-3630</strong> 또는 사이트 문의방으로 요청하시면 본인 확인 후 지체 없이 처리합니다. 혜택 안내 수신에 동의하신 분은 언제든지 수신을 거부하거나 동의를 철회할 수 있으며, 철회 시 해당 정보는 더 이상 안내 발송에 이용되지 않고 파기합니다.</p>
 
   <h2>9. 개인정보의 안전성 확보 조치</h2>
   <ul>
@@ -2834,7 +2835,7 @@ PRIVACY_PAGE_CONTENT = """<article class="content">
     <tbody>
       <tr><th>성명</th><td>김상길 대표</td></tr>
       <tr><th>소속</th><td>몬스터 캠핑 &amp; 동행 카라반</td></tr>
-      <tr><th>연락처</th><td>카카오톡 ID item119 (전화 상담은 받지 않습니다)</td></tr>
+      <tr><th>연락처</th><td>전화 010-5151-3630 또는 사이트 문의방</td></tr>
     </tbody>
   </table>
   <p>개인정보 처리에 관한 문의, 불만, 피해 구제 요청은 위 연락처로 보내 주시면 확인 후 답변드립니다.</p>
@@ -2853,8 +2854,8 @@ PRIVACY_PAGE_CONTENT = """<article class="content">
 
   <div class="contact-box">
     <h2>개인정보 관련 문의</h2>
-    <p>개인정보 열람·삭제·동의 철회 등은 카카오톡 ID <span class="kakao-id">item119</span>로 보내 주세요.</p>
-    <a class="btn-primary" href="https://pf.kakao.com/_xlxenIb" target="_blank" rel="noopener">카카오톡으로 문의하기 (ID: item119)</a>
+    <p>개인정보 열람·삭제·동의 철회 등은 전화 <span class="phone-num">010-5151-3630</span> 또는 사이트 문의방으로 보내 주세요.</p>
+    <a class="btn-primary" href="tel:01051513630">전화 바로걸기 (010-5151-3630)</a>
     <p class="small">※ 사업 소개와 상담 안내는 <a href="/about">사이트 소개</a> 페이지에서 확인할 수 있습니다.</p>
   </div>
 </article>"""
@@ -2897,14 +2898,14 @@ ABOUT_PAGE_CONTENT = """<article class="content">
   </ul>
 
   <h3>가격 안내 예시 (스타리아 EV)</h3>
-  <p>스타리아 EV 세팅은 목적에 따라 <strong>110만 원</strong>(11인승→9인승 승용 구조변경 실속 세팅), <strong>319만 원</strong>(1열 회전 가성비 세팅), <strong>765만 원</strong>(승용 구조변경·속도제한 해제 포함 풀 세팅) 등으로 구성됩니다. 차종·연식·옵션과 시점에 따라 최종 견적은 달라지므로, 정확한 금액은 카카오톡 상담으로 안내드립니다.</p>
+  <p>스타리아 EV 세팅은 목적에 따라 <strong>110만 원</strong>(11인승→9인승 승용 구조변경 실속 세팅), <strong>319만 원</strong>(1열 회전 가성비 세팅), <strong>765만 원</strong>(승용 구조변경·속도제한 해제 포함 풀 세팅) 등으로 구성됩니다. 차종·연식·옵션과 시점에 따라 최종 견적은 달라지므로, 정확한 금액은 전화 상담으로 안내드립니다.</p>
 
   <h2>이 사이트에서 할 수 있는 것</h2>
   <ul>
     <li><strong>홈 · 차종별 영상</strong>: 스타리아·스타렉스·스타리아 EV·카니발·PV5·정박형 카라반·캠핑용품의 유튜브 영상 모음</li>
     <li><strong>매거진</strong>: 개조 기준, 세금·유지비, 겨울 캠핑 장비 등 실전 정보를 핵심 요약과 Q&amp;A로 정리한 자체 매거진</li>
     <li><strong>고객 소통방</strong>: 출고 후기와 구조변경 팁을 차주분들끼리 나누는 공간</li>
-    <li><strong>견적·상담</strong>: 차종·용도·예산을 남기면 확인 후 카카오톡으로 직접 연락</li>
+    <li><strong>견적·상담</strong>: 차종·용도·예산을 남기면 확인 후 전화로 직접 연락</li>
     <li><strong><a href="/picks">오늘의 추천템</a></strong>: 차박·캠핑에 쓸 만한 제휴 상품 모음 (쿠팡 파트너스·토스쇼핑 활동으로 일정액의 수수료를 받을 수 있습니다)</li>
   </ul>
 
@@ -2925,11 +2926,11 @@ ABOUT_PAGE_CONTENT = """<article class="content">
   </ul>
 
   <div class="contact-box">
-    <h2>오시는 길 · 카카오톡 상담</h2>
+    <h2>오시는 길 · 전화 상담</h2>
     <p><strong>경남 김해시 호계로 277</strong> (대로변 현대오일뱅크 옆)</p>
-    <p class="small">※ 내비게이션이 회사 뒤쪽으로 안내할 수 있으니, 꼭 대로변 현대오일뱅크 옆으로 들어와 주세요. 방문 상담·출고는 카카오톡으로 먼저 일정을 잡아 주시면 편하게 안내해 드립니다.</p>
-    <p>전화 상담은 받지 않습니다. 카카오톡 ID <span class="kakao-id">item119</span>로 차종과 원하시는 용도, 연락처를 남겨 주시면 확인 후 직접 연락드립니다.</p>
-    <a class="btn-primary" href="https://pf.kakao.com/_xlxenIb" target="_blank" rel="noopener">카카오톡으로 상담하기 (ID: item119)</a>
+    <p class="small">※ 내비게이션이 회사 뒤쪽으로 안내할 수 있으니, 꼭 대로변 현대오일뱅크 옆으로 들어와 주세요. 방문 상담·출고는 전화로 먼저 일정을 잡아 주시면 편하게 안내해 드립니다.</p>
+    <p>전화 <a class="phone-num" href="tel:01051513630">010-5151-3630</a> 또는 사이트 문의방으로 차종과 원하시는 용도, 연락처를 남겨 주시면 확인 후 직접 연락드립니다.</p>
+    <a class="btn-primary" href="tel:01051513630">전화 바로걸기 (010-5151-3630)</a>
     <a class="btn-secondary" href="https://map.naver.com/v5/search/%EA%B2%BD%EB%82%A8%20%EA%B9%80%ED%95%B4%EC%8B%9C%20%ED%98%B8%EA%B3%84%EB%A1%9C%20277" target="_blank" rel="noopener">네이버 지도로 보기</a>
   </div>
 </article>"""
@@ -2998,7 +2999,7 @@ def serve_about():
     canonical = f"{SITE_URL}/about"
     html_str = _render_static_page(
         "사이트 소개",
-        "몬스터 캠핑 & 동행 카라반 사이트 소개. 경남 김해 제작소에서 스타리아·스타리아 EV·스타렉스·카니발·기아 PV5 캠핑카 개조와 정박형 카라반을 직접 제작합니다. 카카오톡 ID item119 상담, 오시는 길 안내.",
+        "몬스터 캠핑 & 동행 카라반 사이트 소개. 경남 김해 제작소에서 스타리아·스타리아 EV·스타렉스·카니발·기아 PV5 캠핑카 개조와 정박형 카라반을 직접 제작합니다. 전화 010-5151-3630 상담, 오시는 길 안내.",
         canonical,
         ABOUT_PAGE_CONTENT,
         _build_about_json_ld(canonical),

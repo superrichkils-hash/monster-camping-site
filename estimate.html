@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>스타리아 자동 견적 계산기 | 몬스터 캠핑 &amp; 동행 카라반</title>
-  <meta name="description" content="현대 스타리아 캠핑카·차박 개조 옵션을 고르면 실시간으로 예상 견적이 계산됩니다. 시트·바닥·전기·냉난방·타프 옵션과 자동 할인 규칙 반영, 부가세 별도/포함 토글, 카톡 견적 요약 복사." />
+  <meta name="description" content="현대 스타리아 캠핑카·차박 개조 옵션을 고르면 실시간으로 예상 견적이 계산됩니다. 시트·바닥·전기·냉난방·타프 옵션과 자동 할인 규칙 반영, 부가세 별도/포함 토글, 견적서 미리보기·PDF/이미지 다운로드." />
   <link rel="canonical" href="https://monstercamping.kr/estimate" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="몬스터 캠핑 &amp; 동행 카라반" />
   <meta property="og:title" content="스타리아 자동 견적 계산기" />
-  <meta property="og:description" content="옵션을 체크하면 실시간 합계가 계산됩니다. 카톡으로 이 견적 보내기 버튼으로 요약 복사 → ID item119 상담." />
+  <meta property="og:description" content="옵션을 체크하면 실시간 합계가 계산됩니다. 견적서 미리보기·다운로드, 문의 전화 010-5151-3630." />
   <meta property="og:url" content="https://monstercamping.kr/estimate" />
   <meta property="og:image" content="https://monstercamping.kr/hero-staria.png" />
   <meta name="theme-color" content="#1B4D3E" />
@@ -347,14 +347,14 @@
     .vat-switch input:focus-visible + .vat-track { outline: 2px solid #F3BC4F; outline-offset: 2px; }
     .vat-text { font-size: 12px; font-weight: 800; line-height: 1.2; color: #F4F1E8; }
     .vat-text small { font-size: 10px; font-weight: 700; opacity: 0.75; }
-    .kakao-btn {
+    .phone-btn {
       display: flex; align-items: center; justify-content: center; gap: 8px;
       width: 100%; min-height: 50px; padding: 10px 16px; border-radius: 13px; border: 0;
-      background: #FEE500; color: #191600; font-size: 16px; font-weight: 900; letter-spacing: -0.01em;
+      background: #1B4D3E; color: #FFFFFF; font-size: 16px; text-decoration: none; font-weight: 900; letter-spacing: -0.01em;
       cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
     }
-    .kakao-btn:active { transform: scale(0.985); }
-    .kakao-btn .ico { font-size: 17px; line-height: 1; }
+    .phone-btn:active { transform: scale(0.985); }
+    .phone-btn .ico { font-size: 17px; line-height: 1; }
     @media (min-width: 820px) {
       .estimate-bar-inner { flex-direction: row; align-items: center; gap: 18px; padding: 0 20px; }
       .bar-top { flex: 1 1 auto; gap: 20px; justify-content: flex-start; }
@@ -362,7 +362,7 @@
       .bar-label { font-size: 12.5px; }
       .bar-amount { font-size: 28px; }
       .bar-sub { font-size: 12px; }
-      .kakao-btn { width: auto; flex: 0 0 auto; min-width: 280px; }
+      .phone-btn { width: auto; flex: 0 0 auto; min-width: 280px; }
     }
 
     /* ── modal ───────────────────────────────────────────────────────── */
@@ -394,7 +394,7 @@
     }
     .modal-actions { display: flex; flex-direction: column; gap: 8px; }
     .btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; padding: 10px 16px; border-radius: 12px; font-size: 15px; font-weight: 800; text-align: center; text-decoration: none; cursor: pointer; }
-    .btn-primary { background: #FEE500; color: #191600; border: 1px solid #E6CF00; }
+    .btn-primary { background: #1B4D3E; color: #FFFFFF; border: 1px solid #1B4D3E; }
     .btn-secondary { background: var(--accent); color: #fff; border: 1px solid var(--accent); }
     .btn-ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
     .modal-note { margin: 10px 0 0; font-size: 11.5px; line-height: 1.6; color: var(--muted); }
@@ -402,26 +402,34 @@
 
     /* ── 견적서 출력 (미리보기 · 인쇄/PDF · 이미지 · 공유) ───────────── */
     .bar-actions { display: flex; gap: 8px; }
-    .bar-actions .kakao-btn { flex: 1 1 auto; width: auto; }
+    .bar-actions .phone-btn { flex: 0 0 auto; width: auto; }
     .quote-open-btn {
-      flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 6px;
-      min-height: 50px; padding: 10px 14px; border-radius: 13px;
-      border: 1.5px solid rgba(243, 188, 79, 0.65); background: rgba(243, 188, 79, 0.12);
-      color: #F3BC4F; font-size: 15px; font-weight: 900; letter-spacing: -0.01em; cursor: pointer;
-      white-space: nowrap;
+      flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 54px; padding: 12px 16px; border-radius: 13px;
+      border: 0; background: #F3BC4F;
+      color: #132A23; font-size: 16.5px; font-weight: 900; letter-spacing: -0.01em; cursor: pointer;
+      white-space: nowrap; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
     }
     .quote-open-btn:active { transform: scale(0.985); }
     @media (min-width: 820px) {
       .bar-actions { flex: 0 0 auto; }
-      .bar-actions .kakao-btn { min-width: 260px; }
+      .bar-actions .phone-btn { min-width: 230px; }
     }
     .summary-quote-btn {
       display: flex; align-items: center; justify-content: center; gap: 6px;
-      width: 100%; min-height: 48px; margin-top: 12px; padding: 10px 14px; border-radius: 12px;
-      border: 1.5px solid var(--accent); background: rgba(27, 77, 62, 0.07);
-      color: var(--accent); font-size: 14.5px; font-weight: 900; cursor: pointer;
+      width: 100%; min-height: 54px; margin-top: 12px; padding: 12px 14px; border-radius: 12px;
+      border: 0; background: #F3BC4F;
+      color: #132A23; font-size: 16px; font-weight: 900; cursor: pointer;
     }
     .summary-quote-btn:active { transform: scale(0.985); }
+    .summary-contact { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .summary-phone-btn, .summary-inquiry-btn {
+      display: flex; align-items: center; justify-content: center; min-height: 48px;
+      padding: 10px 8px; border-radius: 12px; font-size: 14px; font-weight: 900;
+      text-align: center; text-decoration: none;
+    }
+    .summary-phone-btn { background: var(--accent); color: #fff; }
+    .summary-inquiry-btn { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
 
     .modal-box-wide { max-width: 860px; }
     .quote-status { min-height: 20px; margin: 0 0 10px; font-size: 13px; font-weight: 800; color: var(--accent); }
@@ -429,7 +437,7 @@
     .quote-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
     @media (min-width: 700px) { .quote-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     .quote-actions .btn { min-height: 48px; font-size: 14px; padding: 9px 8px; }
-    .btn-kakao { background: #FEE500; color: #191600; border: 1px solid #E6CF00; }
+    .btn-phone { background: #1B4D3E; color: #FFFFFF; border: 1px solid #1B4D3E; }
     .quote-guide {
       margin: 0 0 12px; padding: 11px 13px; border-radius: 12px;
       background: var(--panel-2); border: 1px solid var(--border);
@@ -527,12 +535,12 @@
     <section class="hero-card" aria-labelledby="estimate-title">
       <span class="hero-eyebrow">STARIA ESTIMATE · 스타리아 견적 계산기</span>
       <h1 id="estimate-title">스타리아 자동 견적 계산기 <span class="hl">30초</span></h1>
-      <p class="hero-desc">차종과 연료를 고르고 원하는 옵션을 체크하면 합계가 실시간으로 계산됩니다. 선택한 옵션은 카톡 견적 요약으로 바로 복사할 수 있습니다.</p>
+      <p class="hero-desc">차종과 연료를 고르고 원하는 옵션을 체크하면 합계가 실시간으로 계산됩니다. 선택한 옵션은 견적서 양식으로 미리보고 PDF·이미지로 다운로드할 수 있습니다.</p>
       <p class="hero-notice" id="topNotice">현대 스타리아 기준 예상 견적 (부가세 별도) · 스타렉스는 소폭 차이가 있을 수 있습니다</p>
       <div class="hero-chips" aria-hidden="true">
         <span>부가세 별도 기준 · 포함(×1.1) 토글</span>
         <span>자동 규칙 내장 (시트·엠보·타프 할인)</span>
-        <span>카톡 ID item119 · 견적 요약 복사</span>
+        <span>문의 010-5151-3630 · 견적서 다운로드</span>
       </div>
     </section>
 
@@ -990,8 +998,12 @@
             <div class="srow active" id="sumVatExRow"><span>합계 (부가세 별도)</span><strong id="sumVatEx">0만 원</strong></div>
             <div class="srow" id="sumVatIncRow"><span>부가세 포함 (×1.1)</span><strong id="sumVatInc">0만 원</strong></div>
           </div>
-          <button type="button" class="summary-quote-btn" id="quoteOpenBtnSummary">🧾 견적서 미리보기 · 저장 · 공유</button>
-          <p class="summary-note">※ 현대 스타리아 기준 예상 견적 (부가세 별도) · 스타렉스는 소폭 차이가 있을 수 있습니다.<br />정확한 견적은 카카오톡 ID item119로 문의해 주세요.</p>
+          <button type="button" class="summary-quote-btn" id="quoteOpenBtnSummary">🧾 견적서 미리보기 · 다운로드</button>
+          <div class="summary-contact">
+            <a class="summary-phone-btn" href="tel:01051513630">📞 010-5151-3630 전화 바로걸기</a>
+            <a class="summary-inquiry-btn" href="/?tab=quote">✉️ 사이트 문의방</a>
+          </div>
+          <p class="summary-note">※ 현대 스타리아 기준 예상 견적 (부가세 별도) · 스타렉스는 소폭 차이가 있을 수 있습니다.<br />정확한 견적은 전화 010-5151-3630 또는 사이트 문의방으로 문의해 주세요.</p>
         </section>
       </aside>
     </div>
@@ -1006,12 +1018,12 @@
         <a href="/about">사이트 소개</a>
         <a href="/privacy">개인정보처리방침</a>
       </nav>
-      <div class="site-footer-brand">몬스터 캠핑 &amp; 동행 카라반 · 김상길 대표 · 경남 김해시 호계로 277 (대로변 현대오일뱅크 옆) · 카카오톡 ID item119 · 사업자등록번호 802-06-00368</div>
+      <div class="site-footer-brand">몬스터 캠핑 &amp; 동행 카라반 · 김상길 대표 · 경남 김해시 호계로 277 (대로변 현대오일뱅크 옆) · 문의 010-5151-3630 · 사업자등록번호 802-06-00368</div>
       <p class="site-footer-note">※ 본 견적은 현대 스타리아 기준 예상 금액이며, 실제 차량 상태·옵션 구성에 따라 달라질 수 있습니다. 부가세는 별도입니다.</p>
     </div>
   </footer>
 
-  <!-- 하단 고정 바: 실시간 합계 + 부가세 토글 + 카톡으로 이 견적 보내기 -->
+  <!-- 하단 고정 바: 실시간 합계 + 부가세 토글 + 견적서 다운로드 + 전화 바로걸기 -->
   <div class="estimate-bar" id="estimateBar" role="region" aria-label="실시간 견적 합계">
     <div class="estimate-bar-inner">
       <div class="bar-top">
@@ -1027,33 +1039,8 @@
         </label>
       </div>
       <div class="bar-actions">
-        <button type="button" class="quote-open-btn" id="quoteOpenBtnBar">🧾 견적서</button>
-        <button type="button" class="kakao-btn" id="kakaoCopyBtn" data-card="estimate-kakao-copy" data-track="estimate_kakao_copy">
-          <span class="ico" aria-hidden="true">💬</span> 카톡으로 이 견적 보내기
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 카톡 복사 안내 모달 (item119) -->
-  <div class="modal-backdrop" id="kakao-modal" role="dialog" aria-modal="true" aria-labelledby="kakao-modal-title">
-    <div class="modal-box">
-      <div class="modal-head">
-        <div>
-          <span class="eyebrow-chip ok" id="kakaoCopyStatus">복사 완료</span>
-          <h2 id="kakao-modal-title">카카오톡으로 이 견적 보내기</h2>
-        </div>
-        <button type="button" class="modal-close-x" id="kakaoModalCloseX" aria-label="닫기">✕</button>
-      </div>
-      <div class="modal-body">
-        <p class="modal-lead">선택하신 옵션 요약이 클립보드에 복사되었습니다. 카카오톡에서 <strong>ID item119</strong>를 검색한 뒤 대화방에 붙여넣기(Ctrl+V / 길게 눌러 붙여넣기)로 보내 주세요.</p>
-        <pre class="share-text" id="kakaoShareText"></pre>
-        <div class="modal-actions">
-          <a class="btn btn-primary" href="https://pf.kakao.com/_xlxenIb" target="_blank" rel="noopener">카카오톡 채널 열기 · item119</a>
-          <button type="button" class="btn btn-secondary" id="kakaoRecopyBtn">요약 다시 복사</button>
-          <button type="button" class="btn btn-ghost" id="kakaoModalCloseBtn">닫기</button>
-        </div>
-        <p class="modal-note">※ 카카오톡 친구추가에서 <strong>item119</strong>를 검색하면 채널로 바로 상담할 수 있습니다. 전화 상담은 받지 않습니다.</p>
+        <button type="button" class="quote-open-btn" id="quoteOpenBtnBar">🧾 견적서 미리보기·다운로드</button>
+        <a class="phone-btn" href="tel:01051513630"><span class="ico" aria-hidden="true">📞</span> 010-5151-3630 전화하기</a>
       </div>
     </div>
   </div>
@@ -1075,13 +1062,12 @@
           <button type="button" class="btn btn-secondary" id="quoteImageBtn">🖼 이미지로 저장</button>
           <button type="button" class="btn btn-secondary" id="quoteShareBtn">📤 공유하기</button>
           <button type="button" class="btn btn-ghost" id="quoteCopyBtn">📋 견적 텍스트 복사</button>
-          <button type="button" class="btn btn-kakao" id="quoteKakaoMineBtn">💬 내 카톡에 보내기</button>
-          <button type="button" class="btn btn-kakao" id="quoteKakaoItemBtn">💬 item119로 보내기</button>
+          <a class="btn btn-phone" href="tel:01051513630">📞 010-5151-3630 전화 바로걸기</a>
+          <a class="btn btn-ghost" href="/?tab=quote">✉️ 사이트 문의방</a>
         </div>
         <p class="quote-guide no-print">
-          <strong>내 카톡에 보관:</strong> [내 카톡에 보내기]를 누르면 견적 내용이 복사되고 공유 창이 열립니다. 카카오톡 → <strong>나와의 채팅</strong>을 고르면 내 카톡에 견적서가 남습니다.<br />
-          <strong>대표님께 전달:</strong> [item119로 보내기]를 누르면 견적 내용이 복사된 뒤 카카오톡 채널이 열립니다. 대화방에 <strong>붙여넣기</strong>만 하면 그대로 전달됩니다. (카카오톡 ID <strong>item119</strong> 검색도 가능합니다)<br />
-          <strong>파일로 보관:</strong> [인쇄 · PDF 저장]에서 대상을 ‘PDF로 저장’으로 고르거나, [이미지로 저장]으로 사진 파일로 받아 두세요.
+          <strong>파일로 보관:</strong> [인쇄 · PDF 저장]에서 대상을 ‘PDF로 저장’으로 고르거나, [이미지로 저장]으로 사진 파일로 받아 두세요.<br />
+          <strong>문의:</strong> 전화 <strong>010-5151-3630</strong> 또는 사이트 문의방으로 연락 주세요.
         </p>
         <div class="quote-sheet-wrap">
           <div class="quote-sheet" id="quoteSheet"></div>
@@ -1493,7 +1479,7 @@
         $("#sumVatIncRow").classList.toggle("active", included);
       }
 
-      /* ── 카톡 견적 요약 텍스트 ─────────────────────────────────── */
+      /* ── 견적 요약 텍스트 ─────────────────────────────────── */
       function buildShareText(lines) {
         var total = lines.reduce(function (s, l) { return s + l.amount; }, 0);
         var vatTotal = Math.round(total * 1.1);
@@ -1524,7 +1510,7 @@
         out.push("- 부가세 포함(×1.1): " + fmtMan(vatTotal));
         out.push("");
         out.push("※ 현대 스타리아 기준 예상 견적 (부가세 별도) · 스타렉스는 소폭 차이가 있을 수 있습니다.");
-        out.push("※ 카카오톡 ID item119로 문의해 주세요.");
+        out.push("※ 문의: 전화 010-5151-3630 또는 사이트 문의방");
         return out.join("\n");
       }
 
@@ -1551,76 +1537,14 @@
         } catch (e) { return false; }
       }
 
-      /* ── 모달 ──────────────────────────────────────────────────── */
-      function openModal() {
-        $("#kakao-modal").classList.add("open");
-        document.body.classList.add("modal-open");
-      }
-      function closeModal() {
-        $("#kakao-modal").classList.remove("open");
-        document.body.classList.remove("modal-open");
-      }
-
-      $("#kakaoModalCloseX").addEventListener("click", closeModal);
-      $("#kakaoModalCloseBtn").addEventListener("click", closeModal);
-      $("#kakao-modal").addEventListener("click", function (e) {
-        if (e.target === this) closeModal();
-      });
-      document.addEventListener("keydown", function (e) {
-        if (e.key !== "Escape") return;
-        if ($("#kakao-modal").classList.contains("open")) closeModal();
-        if ($("#quote-modal").classList.contains("open")) closeQuoteModal();
-      });
-
-      $("#kakaoCopyBtn").addEventListener("click", function () {
-        update();
-        var text = buildShareText(lastLines);
-        var btn = this;
-        copyText(text).then(function (ok) {
-          $("#kakaoShareText").textContent = text;
-          var st = $("#kakaoCopyStatus");
-          if (ok) {
-            st.textContent = "복사 완료";
-            st.className = "eyebrow-chip ok";
-          } else {
-            st.textContent = "복사 차단됨 — 아래 텍스트를 직접 복사해 주세요";
-            st.className = "eyebrow-chip warn";
-          }
-          openModal();
-        });
-        try {
-          var payload = JSON.stringify({
-            event: "estimate_kakao_copy",
-            card: btn.dataset.card || "estimate-kakao-copy",
-            page: window.location.pathname || "/estimate"
-          });
-          if (navigator.sendBeacon) {
-            navigator.sendBeacon("/api/track", new Blob([payload], { type: "application/json" }));
-          } else if (window.fetch) {
-            fetch("/api/track", {
-              method: "POST", keepalive: true,
-              headers: { "Content-Type": "application/json" }, body: payload
-            }).catch(function () {});
-          }
-        } catch (e) {}
-      });
-
-      $("#kakaoRecopyBtn").addEventListener("click", function () {
-        copyText($("#kakaoShareText").textContent).then(function (ok) {
-          var st = $("#kakaoCopyStatus");
-          if (ok) { st.textContent = "복사 완료"; st.className = "eyebrow-chip ok"; }
-          else { st.textContent = "복사 차단됨 — 아래 텍스트를 직접 복사해 주세요"; st.className = "eyebrow-chip warn"; }
-        });
-      });
-
       /* ── 견적서 양식 (A4 미리보기 · 인쇄/PDF · 이미지 · 공유) ────── */
       var QUOTE_COMPANY = {
         name: "몬스터 캠핑 & 동행 카라반",
         rep: "김상길 대표",
         addr: "경남 김해시 호계로 277 (대로변 현대오일뱅크 옆)",
-        kakao: "카카오톡 ID item119",
+        phone: "전화 010-5151-3630",
         biz: "사업자등록번호 802-06-00368",
-        channel: "https://pf.kakao.com/_xlxenIb"
+        inquiry: "/?tab=quote"
       };
 
       function quoteTotals(lines) {
@@ -1648,14 +1572,14 @@
         html += '<div class="qs-head"><div>' +
           '<div class="qs-brand">' + esc(QUOTE_COMPANY.name) + "</div>" +
           '<div class="qs-brand-sub">' + esc(QUOTE_COMPANY.addr) + "<br />" +
-          esc(QUOTE_COMPANY.kakao) + " · " + esc(QUOTE_COMPANY.biz) + "</div></div>" +
+          esc(QUOTE_COMPANY.phone) + " · " + esc(QUOTE_COMPANY.biz) + "</div></div>" +
           '<div class="qs-doc"><div class="qs-doc-title">견적서</div>' +
           '<div class="qs-doc-meta">견적번호 ' + esc(dp.no) + "<br />견적일 " + esc(dp.date) + "</div></div></div>";
         html += '<dl class="qs-meta">' +
           '<div class="qs-meta-row"><dt>차종</dt><dd>' + esc(bodyLabel) + "</dd></div>" +
           '<div class="qs-meta-row"><dt>연료</dt><dd>' + esc(fuelLabel) + "</dd></div>" +
           '<div class="qs-meta-row"><dt>견적 구분</dt><dd>예상 견적 (부가세 별도 표기)</dd></div>' +
-          '<div class="qs-meta-row"><dt>문의</dt><dd>' + esc(QUOTE_COMPANY.kakao) + "</dd></div></dl>";
+          '<div class="qs-meta-row"><dt>문의</dt><dd>' + esc(QUOTE_COMPANY.phone) + "</dd></div></dl>";
         html += '<table class="qs-table"><thead><tr>' +
           '<th scope="col">품목</th><th scope="col" class="ctr">수량</th>' +
           '<th scope="col" class="num">단가</th><th scope="col" class="num">금액</th></tr></thead><tbody>';
@@ -1688,7 +1612,7 @@
         html += '<div class="qs-notes"><strong>안내</strong><br />' +
           "· 본 견적서는 현대 스타리아 기준 <strong>예상 견적</strong>이며, 실제 차량 상태·연식·옵션 구성에 따라 최종 금액이 달라질 수 있습니다. 스타렉스는 소폭 차이가 있을 수 있습니다.<br />" +
           "· 모든 금액은 <strong>부가세 별도</strong>가 기본이며, 위 총 합계는 부가세 10%를 포함한 금액입니다.<br />" +
-          "· 정확한 견적과 일정은 <strong>" + esc(QUOTE_COMPANY.kakao) + "</strong>으로 이 견적서를 보내 주시면 확인 후 안내드립니다.</div>";
+          "· 정확한 견적과 일정은 <strong>" + esc(QUOTE_COMPANY.phone) + "</strong>으로 이 견적서를 보내 주시면 확인 후 안내드립니다.</div>";
         html += '<div class="qs-sign"><div>' + esc(QUOTE_COMPANY.name) + "<br />" + esc(QUOTE_COMPANY.addr) + "</div>" +
           '<div class="qs-sign-name">' + esc(dp.date) + "<br /><strong>" + esc(QUOTE_COMPANY.rep) + "</strong></div></div>";
         $("#quoteSheet").innerHTML = html;
@@ -1719,6 +1643,9 @@
       $("#quote-modal").addEventListener("click", function (e) {
         if (e.target === this) closeQuoteModal();
       });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && $("#quote-modal").classList.contains("open")) closeQuoteModal();
+      });
 
       $("#quotePrintBtn").addEventListener("click", function () {
         update();
@@ -1735,7 +1662,7 @@
       $("#quoteCopyBtn").addEventListener("click", function () {
         update();
         copyText(buildShareText(lastLines)).then(function (ok) {
-          setQuoteStatus(ok ? "견적 텍스트가 복사되었습니다. 카톡·메모 등에 붙여넣어 보관하세요."
+          setQuoteStatus(ok ? "견적 텍스트가 복사되었습니다. 메모 등에 붙여넣어 보관하세요."
                              : "복사가 차단되었습니다. 아래 견적서를 길게 눌러 직접 복사해 주세요.", !ok);
         });
       });
@@ -1755,24 +1682,12 @@
           });
         } else {
           copied.then(function (ok) {
-            setQuoteStatus(ok ? "이 기기는 공유 창을 지원하지 않아 견적 텍스트를 복사했습니다. 카톡에 붙여넣어 보내 주세요."
+            setQuoteStatus(ok ? "이 기기는 공유 창을 지원하지 않아 견적 텍스트를 복사했습니다. 붙여넣어 보관·전달하세요."
                                : "복사가 차단되었습니다. 견적 텍스트 복사 버튼을 이용해 주세요.", !ok);
           });
         }
       }
       $("#quoteShareBtn").addEventListener("click", function () { shareQuoteText(); });
-      $("#quoteKakaoMineBtn").addEventListener("click", function () {
-        shareQuoteText("카카오톡 ‘나와의 채팅’에 보내면 내 카톡에 견적서가 보관됩니다.");
-      });
-      $("#quoteKakaoItemBtn").addEventListener("click", function () {
-        update();
-        var text = buildShareText(lastLines);
-        copyText(text).then(function (ok) {
-          setQuoteStatus(ok ? "견적이 복사되었습니다. 열린 카카오톡 채널 대화방에 붙여넣어 보내 주세요. (ID item119)"
-                             : "복사가 차단되었습니다. 견적 텍스트를 직접 복사한 뒤 채널 대화방에 붙여넣어 주세요.", !ok);
-          window.open(QUOTE_COMPANY.channel, "_blank", "noopener");
-        });
-      });
 
       /* 견적서 이미지(PNG) — 외부 라이브러리 없이 캔버스로 직접 그림 */
       function wrapCanvasText(ctx, text, maxWidth) {
@@ -1833,7 +1748,7 @@
         ctx.fillText("견적번호 " + dp.no, W - PAD, y);
         y += 36;
         ctx.textAlign = "left";
-        ctx.fillText(QUOTE_COMPANY.kakao + " · " + QUOTE_COMPANY.biz, PAD, y);
+        ctx.fillText(QUOTE_COMPANY.phone + " · " + QUOTE_COMPANY.biz, PAD, y);
         ctx.textAlign = "right";
         ctx.fillText("견적일 " + dp.date, W - PAD, y);
         y += 30;
@@ -1903,7 +1818,7 @@
           "· 본 견적서는 현대 스타리아 기준 예상 견적이며, 실제 차량 상태·연식·옵션 구성에 따라",
           "  최종 금액이 달라질 수 있습니다. 스타렉스는 소폭 차이가 있을 수 있습니다.",
           "· 모든 금액은 부가세 별도가 기본이며, 총 합계는 부가세 10% 포함 금액입니다.",
-          "· 정확한 견적은 " + QUOTE_COMPANY.kakao + "으로 이 견적서를 보내 주세요."
+          "· 정확한 견적은 " + QUOTE_COMPANY.phone + "로 문의 주세요."
         ];
         notes.forEach(function (n, i) { ctx.fillText(n, PAD + 22, y + 42 + i * 34); });
         y += 150 + 52;
@@ -1924,7 +1839,7 @@
             try { file = new File([blob], out.fileName, { type: "image/png" }); } catch (e) {}
             if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
               navigator.share({ title: "몬스터 캠핑 스타리아 견적서", files: [file] }).then(function () {
-                setQuoteStatus("견적서 이미지를 공유했습니다. 카톡 ‘나와의 채팅’에 보내면 보관됩니다.");
+                setQuoteStatus("견적서 이미지를 공유했습니다.");
               }, function () { downloadQuoteImage(blob, out.fileName); });
             } else {
               downloadQuoteImage(blob, out.fileName);
