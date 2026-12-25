@@ -9,7 +9,7 @@ import threading
 import time
 import urllib.parse
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timedelta
 from string import Template
 from xml.sax.saxutils import escape as xml_escape
 from zoneinfo import ZoneInfo
@@ -26,6 +26,7 @@ TRACK_EVENTS = {"coupang_click": "coupang_clicks", "toss_click": "toss_clicks"}
 # 카드별 클릭 측정: 카드 식별자/페이지 경로는 저장 전에 엄격히 검증·정규화한다.
 # IP·UA·쿠키 등 개인정보는 어떤 형태로도 저장하지 않는다.
 CARD_ID_RE = re.compile(r"^[a-z0-9][a-z0-9\-_]{0,79}$")
+SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9\-_]{0,79}$")
 PAGE_PATH_RE = re.compile(r"^/[A-Za-z0-9\-_/]*$")
 DAY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 # Daily stats live permanently in the Google Sheet "monstercamping-stats" (tab: stats),
@@ -49,6 +50,15 @@ _cards_flush_lock = threading.Lock()
 _cards_flush_state_lock = threading.Lock()
 _cards_flush_state = {"last_attempt": 0.0}
 CARDS_FLUSH_MIN_INTERVAL = 30.0
+# 매거진 글별 조회수(글별 slug 카운트): 기존 data-card 와 동일하게 IP·UA 를 저장하지 않는다.
+# 로컬 SQLite(magazine_page_views)는 즉시 조회용 로컬 집계이자 Apps Script v5(page_views 탭)로
+# 전송 전인 대기 큐다. v5 가 적용을 확인(page_views_applied)하기 전까지는 대기 건을 유지한다.
+_pages_cache = {"ts": 0.0, "days": None, "pages": None}
+_pages_cache_lock = threading.Lock()
+_pages_flush_lock = threading.Lock()
+_pages_flush_state_lock = threading.Lock()
+_pages_flush_state = {"last_attempt": 0.0}
+PAGES_FLUSH_MIN_INTERVAL = 30.0
 
 SITE_URL = "https://monstercamping.kr"
 BRAND_NAME = "몬스터 캠핑 & 동행 카라반"
@@ -422,6 +432,131 @@ def increment_card_click(card, page, event):
     threading.Thread(target=_flush_card_clicks_pending, daemon=True).start()
 
 
+def _sanitize_slug(value):
+    r"""매거진 slug: ^[a-z0-9][a-z0-9\-_]{0,79}$ 만 통과, 불일치는 빈 문자열."""
+    if not isinstance(value, str):
+        return ""
+    value = value.strip()
+    return value if SLUG_RE.match(value) else ""
+
+
+def _stats_api_get_pages(days=14):
+    """Apps Script 에서 매거진 글별 조회수를 읽는다. 반환: (상태, 페이지별 목록).
+    상태: 'ok' | 'unsupported'(v5 이전 스크립트) | 'unavailable'(연결 실패/설정 없음)
+    """
+    if not STATS_API_URL or not STATS_API_TOKEN:
+        return "unavailable", []
+    query = urllib.parse.urlencode({"token": STATS_API_TOKEN, "action": "pages", "days": days})
+    req = urllib.request.Request(f"{STATS_API_URL}?{query}", headers={"Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=STATS_API_TIMEOUT) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except Exception:
+        return "unavailable", []
+    if not isinstance(data, dict):
+        return "unavailable", []
+    if data.get("ok") and isinstance(data.get("pages"), list):
+        cleaned = []
+        for row in data["pages"]:
+            if not isinstance(row, dict):
+                continue
+            day = str(row.get("day") or "").strip()[:10]
+            slug = _sanitize_slug(row.get("slug"))
+            if not slug or not DAY_RE.match(day):
+                continue
+            views = max(int(row.get("views") or 0), 0)
+            if views <= 0:
+                continue
+            cleaned.append({"day": day, "slug": slug, "views": views})
+        return "ok", cleaned
+    if str(data.get("error") or "").strip() == "unknown action":
+        return "unsupported", []  # v5 이전 Apps Script(page_views 미지원)
+    return "unavailable", []
+
+
+def _stats_api_post_pages(day, entries):
+    """글별 조회수 대기 건을 Apps Script 로 전송. v5 스크립트가 적용을 확인(page_views_applied)한
+    경우에만 True. 구버전 스크립트는 이 필드를 반환하지 않으므로 대기 건을 지우지 않는다."""
+    if not STATS_API_URL or not STATS_API_TOKEN or not entries:
+        return False
+    payload = {"token": STATS_API_TOKEN, "day": day, "magazine_page_views": entries}
+    req = urllib.request.Request(
+        STATS_API_URL,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=STATS_API_TIMEOUT) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except Exception:
+        return False
+    return bool(isinstance(data, dict) and data.get("ok") and data.get("page_views_applied"))
+
+
+def _read_pending_page_views():
+    try:
+        with get_db() as conn:
+            rows = conn.execute(
+                "SELECT day, slug, views FROM magazine_page_views WHERE views > 0 "
+                "ORDER BY day, rowid"
+            ).fetchall()
+    except sqlite3.Error:
+        return []
+    return [
+        {"day": r["day"], "slug": r["slug"], "views": int(r["views"] or 0)}
+        for r in rows
+    ]
+
+
+def _flush_page_views_pending():
+    """글별 조회수 대기 큐를 Apps Script 로 전송(백그라운드 스레드)."""
+    if not _pages_flush_lock.acquire(timeout=10):
+        return
+    try:
+        now = time.time()
+        with _pages_flush_state_lock:
+            if now - _pages_flush_state["last_attempt"] < PAGES_FLUSH_MIN_INTERVAL:
+                return
+            _pages_flush_state["last_attempt"] = now
+        rows = _read_pending_page_views()
+        if not rows:
+            return
+        by_day = {}
+        for r in rows:
+            by_day.setdefault(r["day"], []).append({"slug": r["slug"], "views": r["views"]})
+        for day, entries in by_day.items():
+            if not _stats_api_post_pages(day, entries):
+                return  # v5 미적용/실패: 대기 건 유지, 다음 기회에 재시도
+            with get_db() as conn:
+                for e in entries:
+                    conn.execute(
+                        "UPDATE magazine_page_views SET views = MAX(views - ?, 0) "
+                        "WHERE day = ? AND slug = ?",
+                        (e["views"], day, e["slug"]),
+                    )
+                conn.execute("DELETE FROM magazine_page_views WHERE views <= 0")
+    finally:
+        _pages_flush_lock.release()
+
+
+def increment_magazine_page_view(slug):
+    slug = _sanitize_slug(slug)
+    if not slug:
+        return
+    day = kst_today()
+    try:
+        with get_db() as conn:
+            conn.execute(
+                "INSERT INTO magazine_page_views (day, slug, views) VALUES (?, ?, 1) "
+                "ON CONFLICT(day, slug) DO UPDATE SET views = views + 1",
+                (day, slug),
+            )
+    except sqlite3.Error:
+        return
+    threading.Thread(target=_flush_page_views_pending, daemon=True).start()
+
+
 def _read_pending_stats():
     try:
         with get_db() as conn:
@@ -597,6 +732,16 @@ def init_db():
                 event TEXT NOT NULL,
                 count INTEGER NOT NULL DEFAULT 0,
                 PRIMARY KEY (day, card, page, event)
+            )
+            """
+        )
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS magazine_page_views (
+                day TEXT NOT NULL,
+                slug TEXT NOT NULL,
+                views INTEGER NOT NULL DEFAULT 0,
+                PRIMARY KEY (day, slug)
             )
             """
         )
@@ -992,6 +1137,103 @@ def get_card_stats():
     ]
     summary.sort(key=lambda r: r["count"], reverse=True)
     return jsonify(ok=True, cards=cards, summary=summary, pending_count=pending_count, days=days)
+
+
+@app.get("/api/stats/pages")
+def get_page_stats():
+    try:
+        days = int(request.args.get("days", "14"))
+    except (TypeError, ValueError):
+        days = 14
+    days = max(1, min(days, 90))
+    with _pages_cache_lock:
+        cached = _pages_cache["pages"]
+        fresh = (
+            cached is not None
+            and _pages_cache["days"] == days
+            and (time.time() - _pages_cache["ts"]) < STATS_CACHE_TTL
+        )
+        snapshot = [dict(r) for r in cached] if fresh else None
+    if fresh:
+        status, stored = "ok", snapshot
+    else:
+        status, fetched = _stats_api_get_pages(days)
+        if status == "ok":
+            stored = fetched
+            with _pages_cache_lock:
+                _pages_cache["pages"] = [dict(r) for r in fetched]
+                _pages_cache["days"] = days
+                _pages_cache["ts"] = time.time()
+        else:
+            stored = []
+
+    pending = _read_pending_page_views()
+    if pending:
+        threading.Thread(target=_flush_page_views_pending, daemon=True).start()
+
+    cutoff = (datetime.now(KST) - timedelta(days=days - 1)).strftime("%Y-%m-%d")
+    merged = {}
+    for row in stored + pending:
+        day = str(row.get("day") or "")
+        slug = _sanitize_slug(row.get("slug"))
+        if not day or day < cutoff or not slug:
+            continue
+        key = (day, slug)
+        merged[key] = merged.get(key, 0) + int(row.get("views") or 0)
+    pending_count = sum(
+        int(r.get("views") or 0)
+        for r in pending
+        if r.get("day") and r["day"] >= cutoff
+    )
+
+    posts = {p["slug"] or p["id"]: p for p in fetch_posts()}
+    summary_map = {}
+    daily_map = {}
+    for (day, slug), views in merged.items():
+        if views <= 0:
+            continue
+        summary_map[slug] = summary_map.get(slug, 0) + views
+        day_entry = daily_map.setdefault(day, {"day": day, "views": 0, "pages": []})
+        day_entry["views"] += views
+        day_entry["pages"].append({"slug": slug, "views": views})
+    summary = []
+    for slug, views in summary_map.items():
+        post = posts.get(slug) or {}
+        summary.append({
+            "slug": slug,
+            "title": post.get("title") or "",
+            "category": post.get("category") or "",
+            "views": views,
+        })
+    summary.sort(key=lambda r: (-r["views"], r["slug"]))
+    daily = []
+    for day in sorted(daily_map.keys(), reverse=True):
+        entry = daily_map[day]
+        entry["pages"].sort(key=lambda r: (-r["views"], r["slug"]))
+        daily.append(entry)
+
+    if status != "ok":
+        message = (
+            "Apps Script page_views 확장(v5) 배포 전입니다 (로컬 집계 포함)"
+            if status == "unsupported"
+            else "통계 저장소에 연결할 수 없습니다 (로컬 집계 포함)"
+        )
+        return jsonify(
+            ok=True,
+            days=days,
+            pending_count=pending_count,
+            summary=summary,
+            daily=daily,
+            pending_sync=True,
+            message=message,
+        )
+    return jsonify(
+        ok=True,
+        days=days,
+        pending_count=pending_count,
+        summary=summary,
+        daily=daily,
+    )
 
 
 @app.get("/picks")
@@ -2154,9 +2396,16 @@ def serve_magazine_post(slug):
     post = fetch_post_by_slug(slug)
     if not post:
         return Response(NOT_FOUND_TEMPLATE.substitute(), status=404, mimetype="text/html; charset=utf-8")
-    if not is_bot_request():
+    dry_run = str(request.headers.get("X-Test-Track", "")).strip() == "1" or str(
+        request.args.get("dry_run", "")
+    ).strip().lower() in ("1", "true", "yes")
+    if not dry_run and not is_bot_request():
         increment_daily_stat("magazine_views")
-    return Response(render_magazine_page(post), mimetype="text/html; charset=utf-8")
+        increment_magazine_page_view(post.get("slug") or post.get("id") or slug)
+    resp = Response(render_magazine_page(post), mimetype="text/html; charset=utf-8")
+    if dry_run:
+        resp.headers["X-Dry-Run"] = "1"
+    return resp
 
 
 @app.get("/hero-staria.png")
