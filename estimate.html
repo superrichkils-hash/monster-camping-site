@@ -514,6 +514,13 @@
 
           <div class="group-label">추가 시트 옵션</div>
           <div class="opt-list">
+            <div class="opt-item" id="structuralOnlyItem">
+              <label class="opt">
+                <input type="checkbox" class="opt-input" id="structural_only" data-price="500000" data-name="구조변경 비용 (캠핑카 / 승용 공통 · 시트 교체 없음)" />
+                <span class="opt-main"><span class="opt-name">구조변경만 <span class="chip chip-auto" id="structuralOnlyChip">시트 교체 없이 선택 가능</span></span><span class="opt-desc" id="structuralOnlyDesc">시트 교체 없이 구조변경만 진행할 때 선택 · 구조변경 비용 50만 원이 합계에 반영됩니다</span></span>
+                <span class="opt-price">50만 원</span>
+              </label>
+            </div>
             <div class="opt-item">
               <label class="opt">
                 <input type="checkbox" class="opt-input" id="seat_remove2" data-kind="auto" data-price="150000" data-name="2열 시트 제거 · 에어백 경고등 센서 해제 (2열 시트 제거 시)" />
@@ -1030,6 +1037,13 @@
         var seatOn = seat !== "none";
         $("#seatAutoPanel").hidden = !seatOn;
         $("#seatHint").hidden = seatOn;
+        var structuralOnlyInput = $("#structural_only");
+        structuralOnlyInput.disabled = seatOn;
+        $("#structuralOnlyItem").classList.toggle("locked", seatOn);
+        $("#structuralOnlyChip").textContent = seatOn ? "시트 선택 시 자동 포함" : "시트 교체 없이 선택 가능";
+        $("#structuralOnlyDesc").textContent = seatOn
+          ? "선택한 시트 견적에 구조변경 비용 50만 원이 이미 자동 포함되어 중복 계산하지 않습니다"
+          : "시트 교체 없이 구조변경만 진행할 때 선택 · 구조변경 비용 50만 원이 합계에 반영됩니다";
         var needSize = seat === "mkg" || seat === "stech";
         $("#seatSizeToggle").hidden = !needSize;
         $$("#seatSizeToggle button").forEach(function (b) {
@@ -1165,6 +1179,8 @@
           add("seat", "안전벨트 경고등 처리 (검사용 · 수동/전동 공통)", m(10), "auto");
           add("seat", "실내 문 열림 스위치 (트렁크·슬라이딩 도어)", 0, "service");
           add("seat", "트렁크 손잡이", 0, "service");
+        } else {
+          addCheck(lines, "structural_only", "seat");
         }
         addCheck(lines, "seat_remove2", "seat");
         addCheck(lines, "seat_assist_indep", "seat");
