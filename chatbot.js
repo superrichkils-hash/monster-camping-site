@@ -1,12 +1,11 @@
-/* monstercamping 상담봇 v9 (견적 KB + 중고카라반 + 쿠팡 파트너스 추천) */
+/* monstercamping 상담봇 v10 (견적 KB + 중고카라반 + 쿠팡 파트너스 추천) */
 (function(){
 var css="\n\n.mcbot-fab{position:fixed;right:18px;bottom:18px;z-index:99998;background:#ffd21f;color:#111;border:0;border-radius:999px;padding:16px 20px;font-weight:800;cursor:pointer}\n.mcbot-panel{position:fixed;right:14px;bottom:82px;z-index:99999;width:min(410px,calc(100vw - 28px));height:min(680px,calc(100dvh - 96px));max-height:calc(100dvh - 96px);background:#fff;color:#17202a;border-radius:22px;overflow:hidden;display:none;flex-direction:column;box-shadow:0 24px 70px #000a}.mcbot-panel.open{display:flex}\n.mcbot-head{background:#17202a;color:#fff;padding:16px 18px}.mcbot-head span{display:block;color:#b9c4cd;font-size:13px;margin-top:3px}.mcbot-log{flex:1 1 auto;min-height:120px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:16px;background:#f3f6f8}\n.mcbot-msg{max-width:88%;padding:11px 13px;border-radius:16px;margin:0 0 10px;line-height:1.55;font-size:15px;white-space:pre-line}.mcbot-bot{background:#fff;border:1px solid #dde5eb;border-bottom-left-radius:4px}.mcbot-me{background:#ffd21f;margin-left:auto;border-bottom-right-radius:4px;font-weight:700}\n.mcbot-quick{padding:10px 12px;background:#fff;display:flex;flex-wrap:wrap;gap:7px}.mcbot-quick button{border:1.5px solid #17202a;background:#fff;border-radius:999px;padding:8px 11px;font-weight:700;cursor:pointer}\n.mcbot-form{display:flex;flex:0 0 auto;gap:8px;padding:12px;background:#fff;border-top:1px solid #e3e9ee}.mcbot-form input{flex:1;min-width:0;border:1.5px solid #cbd5dd;border-radius:999px;padding:12px 14px;font-size:15px}.mcbot-form button{background:#ffd21f;border:0;border-radius:999px;padding:0 18px;font-weight:800;cursor:pointer}\n.mcbot-close{float:right;background:#fff;border:0;border-radius:999px;width:34px;height:34px;font-size:20px;font-weight:900;cursor:pointer}@media(max-width:640px){.mcbot-panel{left:0;right:auto;top:0;bottom:auto;width:100vw;height:100dvh;max-height:100dvh;border-radius:0}.mcbot-panel.kb-open .mcbot-quick,.mcbot-panel.kb-open .mcbot-actions,.mcbot-panel.kb-open .mcbot-note{display:none}.mcbot-panel.kb-open .mcbot-head{padding:10px 14px}.mcbot-panel.kb-open .mcbot-head span{display:none}.mcbot-form{padding-bottom:calc(12px + env(safe-area-inset-bottom))}.mcbot-log{min-height:0}.mcbot-quick{max-height:92px;overflow-y:auto}.mcbot-form input{font-size:16px}.mcbot-fab{bottom:calc(76px + env(safe-area-inset-bottom))}}.mcbot-note{font-size:12px;color:#71808c;padding:0 14px 12px;background:#fff;line-height:1.5}.mcbot-actions{display:flex;gap:7px;padding:0 12px 10px;background:#fff}.mcbot-actions a{flex:1;text-align:center;border:1.5px solid #17202a;color:#17202a;border-radius:999px;padding:9px;text-decoration:none;font-weight:800;font-size:14px}\n";
 var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
-var wrap=document.createElement('div');wrap.innerHTML="<button type=\"button\" class=\"mcbot-fab\" id=\"mcbot-fab\" aria-label=\"캠핑카 상담 열기\">💬 캠핑카 상담</button>\n<section class=\"mcbot-panel\" id=\"mcbot-panel\"><div class=\"mcbot-head\"><button type=\"button\" class=\"mcbot-close\" id=\"mcbot-close\" aria-label=\"상담 닫기\">×</button><b>캠핑카 제작 상담</b><span>견적 프로그램 옵션·가격 기준으로 답합니다</span></div>\n<div class=\"mcbot-log\" id=\"mcbot-log\"></div><div class=\"mcbot-quick\" id=\"mcbot-quick\"></div>\n<div class=\"mcbot-actions\"><a href=\"https://monstercamping.kr/estimate\">견적 계산기</a><a href=\"tel:01051513630\">📞 010-5151-3630</a><a href=\"https://monstercamping.kr/?tab=quote\">문의방</a></div>\n<form class=\"mcbot-form\" id=\"mcbot-form\"><input id=\"mcbot-q\" placeholder=\"예: 전동 팝업이랑 배터리 600Ah 얼마예요?\" autocomplete=\"off\"><button type=\"submit\" id=\"mcbot-send\">전송</button></form>\n<div class=\"mcbot-note\">금액은 부가세 별도 예상 견적입니다. 최종 견적은 차량 상태·연식 확인 후 전화 상담으로 확정합니다.</div></section>";document.body.appendChild(wrap);
+var wrap=document.createElement('div');wrap.innerHTML="<button type=\"button\" class=\"mcbot-fab\" id=\"mcbot-fab\" aria-label=\"캠핑카 상담 열기\">💬 캠핑카 상담</button>\n<section class=\"mcbot-panel\" id=\"mcbot-panel\"><div class=\"mcbot-head\"><button type=\"button\" class=\"mcbot-close\" id=\"mcbot-close\" aria-label=\"상담 닫기\">×</button><b>캠핑카 제작 상담</b><span>견적 프로그램 옵션·가격 기준으로 답합니다</span></div>\n<div class=\"mcbot-log\" id=\"mcbot-log\"></div><div class=\"mcbot-quick\" id=\"mcbot-quick\"></div>\n<div class=\"mcbot-actions\"><a href=\"https://monstercamping.kr/estimate\">견적 계산기</a><a href=\"tel:01051513630\">📞 010-5151-3630</a><a href=\"https://monstercamping.kr/?tab=quote\">문의방</a></div>\n<form class=\"mcbot-form\" id=\"mcbot-form\"><input id=\"mcbot-q\" placeholder=\"예: 전동 팝업이랑 배터리 600Ah 얼마예요?\" autocomplete=\"off\"><button type=\"submit\" id=\"mcbot-send\">전송</button></form>\n<div class=\"mcbot-note\">금액은 예상 견적입니다. 최종 견적은 차량 상태·연식 확인 후 전화 상담으로 확정합니다.</div></section>";document.body.appendChild(wrap);
 
 const KB={
   "source": "monstercamping /estimate estimate.html",
-  "vat": "별도 기준, 포함은 x1.1",
   "phone": "010-5151-3630",
   "items": [
     {
@@ -836,7 +835,7 @@ function generic(q){
  else if(has('냉장고')&&!/(45|55|3도어|받침대)/.test(q))list('냉장고 가격입니다.',['fridge:coolrun45','fridge:coolrun55','fridge:door3']);
  else if(has('태양광')&&!has('하드')&&!has('플렉시블'))list('태양광 가격입니다.',['solar:hard','solar:flex']);
  else if(has('커튼')&&!has('1열')&&!has('2열')&&!has('3열'))list('프라이버시 커튼 가격입니다.',['curtain1','curtain23']);
- if(lines.length)return lines.join('\n')+'\n부가세 별도입니다.';
+ if(lines.length)return lines.join('\n');
  return null}
 function answer(q){
  let g=generic(q);if(g)return g;
@@ -845,7 +844,7 @@ function answer(q){
  if(/풀세트/.test(q)&&!items.length){items=['rail_normal:one','tarp','roomtent','poles'].map(k=>KB.items.find(x=>x.key===k))}
  if(!items.length){
    if(/위치|주소|어디/.test(q))return '경남 김해시 호계로 277, 대로변 현대오일뱅크 옆입니다.\n문의는 전화 010-5151-3630으로 주세요.';
-   if(/부가세/.test(q))return '견적 프로그램 금액은 부가세 별도 기준입니다. 부가세 포함 금액은 별도 금액 × 1.1입니다.';
+   if(/부가세/.test(q))return '금액은 견적 프로그램 기준으로 안내해 드립니다.\n자세한 금액은 전화 010-5151-3630으로 문의 주세요.';
    return '그 내용은 견적 프로그램에 없어 정확히 답하기 어렵습니다.\n전화 010-5151-3630으로 문의 주시면 바로 확인해 드리겠습니다.'}
  let seat=items.find(x=>x.key.startsWith('seat:'));
  if(seat&&items.some(x=>x.key==='side_parts:steel')&&seat.key==='seat:mkg'){warn.push('MKG 멀티시트는 올 철제 사이드 파츠와 함께 시공할 수 없어 철제 파츠는 합계에서 제외했습니다.');items=items.filter(x=>x.key!=='side_parts:steel')}
@@ -867,7 +866,7 @@ function answer(q){
  if(fullset){lines.push('- 타프 풀세트 할인: -10만 원');total-=100000}
  else if(railBoth){lines.push('- 타프 레일 양쪽 할인: -10만 원');total-=100000}
  let out=(warn.length?'⚠️ '+warn.join('\n⚠️ ')+'\n\n':'')+lines.join('\n');
- out+='\n\n합계(부가세 별도): '+man(total)+' ('+won(total)+')\n부가세 포함: '+man(Math.round(total*1.1));
+ out+='\n\n합계: '+man(total)+' ('+won(total)+')';
  return out}
 function ask(q){let panel=document.getElementById('mcbot-panel');if(panel)panel.classList.add('open');add(q,'me');let typing=document.createElement('div');typing.className='mcbot-msg mcbot-bot';typing.textContent='답변을 확인하고 있습니다…';log.appendChild(typing);log.scrollTop=log.scrollHeight;setTimeout(()=>{let out;try{out=answer(q)}catch(err){out='죄송합니다. 답변 중 오류가 생겼습니다. 전화 010-5151-3630으로 문의해 주세요.'}typing.textContent=out;log.scrollTop=log.scrollHeight},250)}
 let savedScrollY=0;
