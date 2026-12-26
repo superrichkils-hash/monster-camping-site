@@ -1294,7 +1294,7 @@ def inject_chatbot(resp):
         ):
             body = resp.get_data(as_text=True)
             if "/chatbot.js" not in body and "</body>" in body:
-                resp.set_data(body.replace("</body>", '<script src="/chatbot.js" defer></script></body>', 1))
+                resp.set_data(body.replace("</body>", '<script src="/chatbot.js?v=7" defer></script></body>', 1))
     except Exception:
         pass
     return resp
