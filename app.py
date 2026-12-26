@@ -1849,6 +1849,12 @@ MAGAZINE_TEMPLATE = Template("""<!DOCTYPE html>
       font-weight: 800;
       user-select: all;
     }
+    .cta-box p a:not(.phone-num) {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
     .small { font-size: 15px; color: var(--muted); line-height: 1.7; }
     .bottom-nav {
       display: flex;
@@ -1907,9 +1913,9 @@ MAGAZINE_TEMPLATE = Template("""<!DOCTYPE html>
       $related_video_section
       <section class="cta-box">
         <h2>견적 · 상담 문의</h2>
-        <p>전화 <a class="phone-num" href="tel:01051513630">010-5151-3630</a> 또는 사이트 문의방으로 차종과 원하시는 용도, 연락처를 남겨 주시면 확인 후 직접 연락드립니다.</p>
+        <p>전화 <a class="phone-num" href="tel:01051513630">010-5151-3630</a> 또는 <a href="/?tab=quote">사이트 문의방</a>으로 차종과 원하시는 용도, 연락처를 남겨 주시면 확인 후 직접 연락드립니다.</p>
         <a class="btn-primary" href="$phone_tel_url" target="_blank" rel="noopener">전화 바로걸기 (010-5151-3630)</a>
-        <p class="small">전화 010-5151-3630 또는 사이트 문의방으로 연락 주세요.</p>
+        <p class="small">전화 010-5151-3630 또는 <a href="/?tab=quote">사이트 문의방</a>으로 연락 주세요.</p>
       </section>
       <section class="place-box">
         <h2>제작소 오시는 길</h2>
