@@ -1247,6 +1247,59 @@ def get_page_stats():
     )
 
 
+@app.get("/chatbot.js")
+def serve_chatbot_js():
+    with open(os.path.join(BASE_DIR, "chatbot.js"), "r", encoding="utf-8") as f:
+        return Response(f.read(), mimetype="application/javascript; charset=utf-8")
+
+
+def _chatbot_store(kind, text):
+    text = str(text or "").strip()[:300]
+    if not text:
+        return jsonify(ok=False), 400
+    with get_db() as conn:
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS chatbot_requests "
+            "(id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT, text TEXT, created_at TEXT)"
+        )
+        conn.execute(
+            "INSERT INTO chatbot_requests (kind, text, created_at) VALUES (?, ?, ?)",
+            (kind, text, datetime.now(KST).isoformat()),
+        )
+    return jsonify(ok=True)
+
+
+@app.post("/api/chatbot/unknown")
+def chatbot_unknown():
+    return _chatbot_store("unknown", (request.get_json(silent=True) or {}).get("question"))
+
+
+@app.post("/api/chatbot/product-request")
+def chatbot_product_request():
+    return _chatbot_store("product", (request.get_json(silent=True) or {}).get("product"))
+
+
+@app.get("/api/chatbot/kb")
+def chatbot_kb():
+    return jsonify(items=[])
+
+
+@app.after_request
+def inject_chatbot(resp):
+    try:
+        if (
+            resp.mimetype == "text/html"
+            and not request.path.startswith("/admin")
+            and resp.status_code == 200
+        ):
+            body = resp.get_data(as_text=True)
+            if "/chatbot.js" not in body and "</body>" in body:
+                resp.set_data(body.replace("</body>", '<script src="/chatbot.js" defer></script></body>', 1))
+    except Exception:
+        pass
+    return resp
+
+
 @app.route("/estimate")
 def serve_estimate():
     if not is_bot_request():
