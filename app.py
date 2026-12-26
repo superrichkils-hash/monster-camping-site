@@ -25,9 +25,10 @@ STAT_COLUMNS = ("page_views", "magazine_views", "coupang_clicks", "toss_clicks")
 TRACK_EVENTS = {"coupang_click": "coupang_clicks", "toss_click": "toss_clicks"}
 # 견적 계산기 비제휴 UI 클릭은 일별 제휴 클릭 컬럼(coupang/toss)을
 # 건드리지 않고 카드별 클릭(card_clicks_pending)에만 별도 event 로 기록한다.
+# (estimate_click = 매거진 CTA의 /estimate 버튼 클릭, estimate_quote_copy = 견적 요약 복사)
 # Google Sheet(card_clicks)로의 전송은 Apps Script CARD_EVENTS 가 허용하는 제휴 이벤트만 보낸다
-# (현재 스크립트는 coupang_click/toss_click 만 허용 → estimate_quote_copy 는 로컬 집계만 됨).
-CARD_TRACK_EVENTS = set(TRACK_EVENTS) | {"estimate_quote_copy"}
+# (현재 스크립트는 coupang_click/toss_click 만 허용 → estimate_click/estimate_quote_copy 는 로컬 집계만 됨).
+CARD_TRACK_EVENTS = set(TRACK_EVENTS) | {"estimate_quote_copy", "estimate_click"}
 SHEET_CARD_EVENTS = set(TRACK_EVENTS)
 # 카드별 클릭 측정: 카드 식별자/페이지 경로는 저장 전에 엄격히 검증·정규화한다.
 # IP·UA·쿠키 등 개인정보는 어떤 형태로도 저장하지 않는다.
@@ -1013,7 +1014,7 @@ def track_affiliate_click():
     event = event.strip() if isinstance(event, str) else ""
     column = TRACK_EVENTS.get(event)
     if not column and event not in CARD_TRACK_EVENTS:
-        return jsonify(ok=False, error="event must be coupang_click, toss_click or estimate_quote_copy"), 400
+        return jsonify(ok=False, error="event must be coupang_click, toss_click, estimate_quote_copy or estimate_click"), 400
     card = _sanitize_card_id(data.get("card"))
     page = _sanitize_page_path(data.get("page"))
     dry_run = data.get("dry_run") is True or str(request.headers.get("X-Test-Track", "")).strip() == "1"
@@ -1700,6 +1701,76 @@ MAGAZINE_TEMPLATE = Template("""<!DOCTYPE html>
     }
     .inline-pick .affiliate-notice { margin: 0 0 10px; }
     .inline-pick .pick-card { background: var(--panel-2); }
+    /* 매거진 상위 3편 1클릭 직행 CTA (/estimate 큰 버튼 + 쿠팡 직행 링크 + 공정위 고지) */
+    .direct-cta {
+      margin: 24px 0 26px;
+      padding: 18px 16px 16px;
+      background: var(--panel);
+      border: 2px solid var(--accent);
+      border-radius: 16px;
+      box-shadow: 0 6px 18px rgba(20, 25, 22, 0.08);
+    }
+    .direct-cta-eyebrow {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(27, 77, 62, 0.1);
+      border: 1px solid rgba(27, 77, 62, 0.35);
+      color: var(--accent);
+    }
+    .direct-cta h2 {
+      margin: 10px 0 12px;
+      padding-left: 0;
+      border-left: 0;
+      font-size: 21px;
+      line-height: 1.35;
+    }
+    .direct-estimate-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 60px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.35;
+      text-align: center;
+      text-decoration: none;
+    }
+    .direct-estimate-btn .arrow { font-size: 18px; }
+    .direct-links {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (min-width: 600px) {
+      .direct-links { grid-template-columns: 1fr 1fr; }
+    }
+    .direct-link {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      min-height: 56px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--accent);
+      background: var(--bg);
+      color: var(--text);
+      text-decoration: none;
+    }
+    .direct-link-name { font-size: 16px; font-weight: 800; line-height: 1.4; }
+    .direct-link-go { font-size: 15px; font-weight: 800; line-height: 1.4; color: var(--accent); }
+    .direct-cta .affiliate-notice { margin: 12px 0 0; }
     .related-video {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -1874,13 +1945,14 @@ MAGAZINE_TEMPLATE = Template("""<!DOCTYPE html>
         const link = target && target.closest ? target.closest("a[href]") : null;
         if (!link) return;
         let eventName = link.getAttribute("data-track");
-        if (eventName !== "coupang_click" && eventName !== "toss_click") {
+        if (eventName !== "coupang_click" && eventName !== "toss_click" && eventName !== "estimate_click") {
           const href = link.getAttribute("href") || "";
           if (href.indexOf("link.coupang.com") !== -1) eventName = "coupang_click";
           else if (href.indexOf("toss.shopping") !== -1) eventName = "toss_click";
           else eventName = null;
         }
         if (!eventName) return;
+        if (eventName === "estimate_click" && !link.getAttribute("data-card")) return;
         try {
           const body = JSON.stringify({
             event: eventName,
@@ -2152,7 +2224,12 @@ def _render_pick_card(item, card_id=""):
     is_external = item["url"].startswith("http")
     track_attr = f' data-track="{_esc(item["track"])}"' if item.get("track") else ""
     card_attr = f' data-card="{_esc(card_id)}"' if card_id and item.get("track") else ""
-    target_attr = ' target="_blank" rel="noopener"' if is_external else ""
+    # 쿠팡 파트너스 링크는 rel="sponsored noopener" (공정위 고지 문구는 호출부에서 함께 출력)
+    if is_external:
+        rel = "sponsored noopener" if str(item["url"]).startswith("https://link.coupang.com/") else "noopener"
+        target_attr = f' target="_blank" rel="{rel}"'
+    else:
+        target_attr = ""
     price_html = ""
     if item.get("price"):
         discount_html = f'<span class="discount">{_esc(item["discount"])}</span>' if item.get("discount") else ""
@@ -2180,6 +2257,44 @@ PICK_CARD_KEYWORDS = {
     "fridge": ("냉장고", "냉장", "온장"),
     "powerbank": ("파워뱅크",),
     "dcdc": ("dc-dc", "주행충전기", "알터네이터"),
+}
+
+# 매거진 상위 3편 1클릭 직행 CTA (2026-12-27 대표님 승인):
+# - 본문 중간에 /estimate 견적 계산기 큰 버튼 + 관련 쿠팡 직행 링크 2개 + 공정위 고지 블록을 둔다.
+# - 쿠팡 링크는 PICKS_CATALOG에 이미 배포된 검증 완료 상품(상품 키)만 재사용하고, 클릭 추적용
+#   data-card 식별자만 글별로 새로 붙인다(임의 URL·가격·후기 추가 없음).
+# - posts DB(posts_data.json)는 이 필드를 싣지 않으므로, MAGAZINE_VIDEO_MAP처럼 슬러그 기준 슬롯으로 둔다.
+MAGAZINE_DIRECT_CTA = {
+    "staria-ev-9seater": {
+        "after_section": 2,
+        "heading": "스타리아 EV 개조 견적·차박 준비물 바로가기",
+        "estimate_label": "내 스타리아 EV 개조 견적 바로 계산하기",
+        "estimate_card": "mag-ev9-estimate",
+        "links": (
+            {"product": "curtain", "card": "mag-ev9-curtain"},
+            {"product": "smat", "card": "mag-ev9-smat"},
+        ),
+    },
+    "staria-hybrid-power": {
+        "after_section": 2,
+        "heading": "스타리아 하이브리드 전원 세팅 견적·준비물 바로가기",
+        "estimate_label": "내 스타리아 하이브리드 전원·개조 견적 계산하기",
+        "estimate_card": "mag-hyb-estimate",
+        "links": (
+            {"product": "powerbank", "card": "mag-hyb-powerbank"},
+            {"product": "dcdc", "card": "mag-hyb-dcdc"},
+        ),
+    },
+    "camper-depreciation-new-vs-used-guide": {
+        "after_section": 3,
+        "heading": "신차 개조 견적 비교·차박 준비물 바로가기",
+        "estimate_label": "신차 개조 견적 직접 비교하기",
+        "estimate_card": "mag-dep-estimate",
+        "links": (
+            {"product": "co_alarm", "card": "mag-dep-coalarm"},
+            {"product": "curtain", "card": "mag-dep-curtain"},
+        ),
+    },
 }
 
 # 매거진 주제와 확실히 맞는 자사 유튜브 영상만 index.html·posts_data.json에 이미 검증된 ID로 연결한다.
@@ -2252,6 +2367,53 @@ def _magazine_card_id(slug, position, pick_key):
     cleaned = re.sub(r"[^a-z0-9\-_]+", "-", raw).strip("-")
     cleaned = re.sub(r"-{2,}", "-", cleaned)
     return cleaned if CARD_ID_RE.match(cleaned) else ""
+
+
+def _render_direct_cta(post):
+    """매거진 상위 3편용 1클릭 직행 CTA 블록.
+
+    /estimate 견적 계산기 큰 버튼 + PICKS_CATALOG 의 검증 완료 쿠팡 직행 링크(최대 2개) + 공정위 고지.
+    반환: (html, after_section) — 대상 글이 아니면 (None, None).
+    """
+    slug = str(post.get("slug") or post.get("id") or "")
+    cfg = MAGAZINE_DIRECT_CTA.get(slug)
+    if not cfg:
+        return None, None
+    link_html = []
+    for entry in cfg.get("links") or ():
+        item = PICKS_CATALOG.get(entry.get("product") or "")
+        card = _sanitize_card_id(entry.get("card") or "")
+        if not item or not item.get("track") or not card:
+            continue
+        url = str(item.get("url") or "")
+        if not url.startswith("https://link.coupang.com/"):
+            continue
+        link_html.append(
+            f'<a class="direct-link" href="{_esc(url)}" data-track="{_esc(item["track"])}" '
+            f'data-card="{_esc(card)}" target="_blank" rel="sponsored noopener">'
+            f'<span class="direct-link-name">{_esc(item["name"])}</span>'
+            '<span class="direct-link-go">쿠팡에서 보기 <span class="arrow" aria-hidden="true">→</span></span>'
+            '</a>'
+        )
+    if not link_html:
+        return None, None
+    estimate_card = _sanitize_card_id(cfg.get("estimate_card") or "")
+    estimate_track_attr = f' data-track="estimate_click" data-card="{_esc(estimate_card)}"' if estimate_card else ""
+    block = (
+        '<section class="direct-cta" aria-labelledby="direct-cta-title">'
+        '<span class="direct-cta-eyebrow">1클릭 바로가기</span>'
+        f'<h2 id="direct-cta-title">{_esc(cfg["heading"])}</h2>'
+        f'<a class="direct-estimate-btn" href="/estimate"{estimate_track_attr}>{_esc(cfg["estimate_label"])} '
+        '<span class="arrow" aria-hidden="true">→</span></a>'
+        f'<div class="direct-links">{"".join(link_html)}</div>'
+        f'<p class="affiliate-notice" role="note">※ {_esc(PICKS_DISCLOSURE)}</p>'
+        '</section>'
+    )
+    try:
+        after_section = int(cfg.get("after_section", 0))
+    except (TypeError, ValueError):
+        after_section = 0
+    return block, after_section
 
 
 def _render_related_video(post):
@@ -2373,6 +2535,8 @@ def render_magazine_page(post):
     picks = select_picks_for_post(post)
     pick_keys = [key for key in picks["cards"][:2] if key in PICKS_CATALOG]
     remaining_keys = pick_keys
+    # 본문 삽입은 raw_sections 인덱스 기준으로 모은 뒤, 뒤쪽 위치부터 끼워 넣어 인덱스가 밀리지 않게 한다.
+    insertions = []
     if pick_keys:
         first_key = pick_keys[0]
         mid_idx = _choose_mid_card_section_index(raw_sections, first_key) if raw_sections else None
@@ -2380,12 +2544,24 @@ def render_magazine_page(post):
             mid_idx = len(body_sections) - 1
         # 첫 번째 핵심 상품 카드(고지 문구 포함)는 본문 중간에, 나머지 카드는 하단 섹션에 중복 없이
         inline_card_id = _magazine_card_id(slug, "inline", first_key)
-        body_sections.insert(mid_idx + 1, _render_inline_pick(PICKS_CATALOG[first_key], inline_card_id))
+        insertions.append((mid_idx + 1, _render_inline_pick(PICKS_CATALOG[first_key], inline_card_id)))
         remaining_keys = pick_keys[1:]
+    direct_cta_html, direct_cta_after = _render_direct_cta(post)
+    if direct_cta_html and body_sections:
+        insert_at = min(max(direct_cta_after, 0), len(body_sections) - 1) + 1
+        insertions.append((insert_at, direct_cta_html))
+    for insert_at, block_html in sorted(insertions, key=lambda item: item[0], reverse=True):
+        body_sections.insert(insert_at, block_html)
     bottom_cards = "".join(
         _render_pick_card(PICKS_CATALOG[key], _magazine_card_id(slug, "bottom", key)) for key in remaining_keys
     )
     picks_bottom_grid = f'<div class="picks-grid">{bottom_cards}</div>' if bottom_cards else ""
+    if bottom_cards and any(
+        str(PICKS_CATALOG[key].get("url") or "").startswith("https://link.coupang.com/") for key in remaining_keys
+    ):
+        picks_bottom_grid = (
+            f'<p class="affiliate-notice" role="note">※ {_esc(PICKS_DISCLOSURE)}</p>' + picks_bottom_grid
+        )
     related_video_section = _render_related_video(post)
 
     return MAGAZINE_TEMPLATE.substitute(
